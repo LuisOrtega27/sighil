@@ -2,13 +2,12 @@ import pool from "../database.js";
 import { ROLES } from "../lib/roles.js";
 
 /* Columnas protegidas: se gestionan en el servidor, nunca desde el payload.
-   En la tabla real cod_n es la PK auto-incremental y modification es interna.
+   En la tabla real id es la PK auto-incremental y modification es interna.
    user_id/finalizado controlan el alta del transcriptor (ver updateInspeccion). */
 const COLUMNAS_PROTEGIDAS = new Set([
     "id",
     "user_id",
     "finalizado",
-    "cod_n",
     "modification",
     "created_at",
     "updated_at",
@@ -29,7 +28,7 @@ const obtenerColumnasPermitidas = async () => {
     );
 };
 
-/* Consulta para el modal "Editar ficha": acepta cod_n con o sin ceros. */
+/* Consulta para el modal "Editar ficha": acepta id con o sin ceros. */
 const getInspeccion = async (req, res) => {
     const id = Number(req.params.id);
 
@@ -39,7 +38,7 @@ const getInspeccion = async (req, res) => {
 
     try {
         const [rows] = await pool.query(
-            "SELECT * FROM ficha_eoh WHERE cod_n = ?",
+            "SELECT * FROM ficha_eoh WHERE id = ?",
             [id]
         );
 
@@ -54,21 +53,25 @@ const getInspeccion = async (req, res) => {
     }
 };
 
-/* Modal "Ver fichas": busqueda por cod_n, ficha_n o fecha de transcripcion.
+/* Modal "Ver fichas": busqueda por id, ficha_n o fecha de transcripcion.
    Los filtros que llegan se combinan con OR; sin filtros devuelve todas las
    filas. Se usa SELECT * porque el modal muestra todos los campos de la ficha. */
 const searchInspecciones = async (req, res) => {
-    const { cod_n: codN, ficha_n: fichaN, fecha } = req.query ?? {};
+    const { id: idParam, ficha_n: fichaN, fecha } = req.query ?? {};
+
+    if (req.query?.cod_n !== undefined) {
+        return res.status(400).json({ message: "cod_n ya no existe; usa id" });
+    }
 
     const conditions = [];
     const values = [];
 
-    if (codN !== undefined && String(codN).trim() !== "") {
-        const raw = String(codN).trim();
+    if (idParam !== undefined && String(idParam).trim() !== "") {
+        const raw = String(idParam).trim();
         if (!/^\d+$/.test(raw)) {
-            return res.status(400).json({ message: "cod_n debe ser numérico" });
+            return res.status(400).json({ message: "id debe ser numérico" });
         }
-        conditions.push("cod_n = ?");
+        conditions.push("id = ?");
         values.push(Number(raw));
     }
 
@@ -90,7 +93,7 @@ const searchInspecciones = async (req, res) => {
 
     try {
         const [rows] = await pool.query(
-            `SELECT * FROM ficha_eoh${where} ORDER BY fecha_transcripcion DESC, cod_n DESC`,
+            `SELECT * FROM ficha_eoh${where} ORDER BY fecha_transcripcion DESC, id DESC`,
             values
         );
 
@@ -101,21 +104,18 @@ const searchInspecciones = async (req, res) => {
     }
 };
 
-/* Paso 1: crear la fila vacia y devolver el codigo de 6 digitos.
+/* Paso 1: crear la fila vacia y devolver su id.
    Se guarda el autor para que el transcriptor solo pueda completar su borrador. */
 const createInspeccion = async (req, res) => {
     try {
-        /* cod_n es INT AUTO_INCREMENT: la fila nueva ya recibe su id.
-           Al cliente se le devuelve con ceros a la izquierda para el input. */
+        /* id es INT AUTO_INCREMENT: la fila nueva ya recibe su id.
+           La UI se encarga de mostrarlo con ceros a la izquierda. */
         const [result] = await pool.query(
             "INSERT INTO ficha_eoh (user_id) VALUES (?)",
             [req.user?.id ?? null]
         );
 
-        const id = result.insertId;
-        const codN = String(id).padStart(6, "0");
-
-        res.status(201).json({ id, cod_n: codN });
+        res.status(201).json({ id: result.insertId });
     } catch (error) {
         console.log(error);
         res.status(500).json({ message: "internal server error" });
@@ -148,7 +148,7 @@ const updateInspeccion = async (req, res) => {
             .map(([nombre]) => `\`${nombre}\` = ?`)
             .join(", ");
         const valores = entradas.map(([, valor]) => valor);
-        let condicion = "cod_n = ?";
+        let condicion = "id = ?";
         const parametros = [...valores, id];
 
         if (esTranscriptor) {
@@ -172,14 +172,11 @@ const updateInspeccion = async (req, res) => {
         }
 
         const [rows] = await pool.query(
-            "SELECT cod_n FROM ficha_eoh WHERE cod_n = ?",
+            "SELECT id FROM ficha_eoh WHERE id = ?",
             [id]
         );
 
-        res.status(200).json({
-            id: rows[0].cod_n,
-            cod_n: String(rows[0].cod_n).padStart(6, "0"),
-        });
+        res.status(200).json({ id: rows[0].id });
     } catch (error) {
         console.log(error);
         res.status(500).json({ message: "internal server error" });

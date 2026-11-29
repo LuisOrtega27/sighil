@@ -49,8 +49,9 @@ export const SIROH_SECTION_ACCESS = Object.freeze({
   morfometria: CONSULTA,
 })
 
-/* "Editar ficha" / "Abrir" requieren permiso de escritura sobre una fila
-   ya existente: el transcriptor no puede entrar aquí. */
+/* "Editar ficha" requiere permiso de escritura sobre una fila ya existente.
+   "Abrir" desde "Ver fichas" usa SIROH_SECTION_ACCESS.siroh: el transcriptor
+   puede cargar la ficha, pero el formulario queda en modo consulta. */
 export const SIROH_EDIT_ACCESS = Object.freeze(EDICION)
 
 export const canAccess = (allowedRoles, role) => {

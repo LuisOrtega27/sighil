@@ -197,12 +197,14 @@ export const Siroh = () => {
   const handleOpenFicha = useCallback((ficha) => {
     setEditFichaOpen(false);
     setViewFichasOpen(false);
-    navigate(`/siroh/siroh?edit=${ficha.cod_n}`, { state: { ficha } });
+    navigate(`/siroh/siroh?edit=${ficha.id}`, { state: { ficha } });
   }, [navigate]);
 
   /* "Editar ficha" exige permiso de edición, distinto del permiso de alta:
      el transcriptor crea fichas pero no modifica las ya existentes. */
   const puedeEditarFicha = canAccess(SIROH_EDIT_ACCESS, role);
+  /* "Ver fichas" permite abrir cualquier registro en modo consulta. */
+  const puedeAbrirFicha = canAccess(SIROH_SECTION_ACCESS.siroh, role);
   const sidebarItems = SIROH_ITEMS.map((item) =>
     item.key !== "siroh"
       ? item
@@ -277,7 +279,7 @@ export const Siroh = () => {
           }
         >
           <ViewFichasModal
-            canEdit={puedeEditarFicha}
+            canOpen={puedeAbrirFicha}
             onClose={handleViewFichasClose}
             onOpen={handleOpenFicha}
           />

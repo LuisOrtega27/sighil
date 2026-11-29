@@ -7,14 +7,13 @@
    resetExtras() / onCargar().
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createInspeccion, updateInspeccion } from "../../api/siroh";
 
 /* La BD guarda estos campos, pero no son editables desde los controles del form. */
 const CAMPOS_INTERNOS = new Set([
     "id",
     "user_id",
-    "cod_n",
     "ficha_n",
     "modification",
     "created_at",
@@ -88,7 +87,7 @@ const escribirCampo = (campo, valor) => {
 };
 
 export const useSirohForm = ({ refs, resetExtras, onCargar }) => {
-  const { form: formRef, cod: codRef, east: eastRef, north: northRef, ficha: fichaRef } = refs;
+  const { form: formRef, id: idRef, east: eastRef, north: northRef, ficha: fichaRef } = refs;
 
   const [mapOpen, setMapOpen] = useState(false);
   const [mapInitial, setMapInitial] = useState({ e: "", n: "" });
@@ -97,15 +96,31 @@ export const useSirohForm = ({ refs, resetExtras, onCargar }) => {
   const [creating, setCreating] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [saveMessage, setSaveMessage] = useState(null);
+  /* Una ficha abierta desde "Ver fichas" se muestra de solo lectura para
+     quien no tiene permiso de edición; no se puede enviar. */
+  const [soloLectura, setSoloLectura] = useState(false);
+
+  /* Deshabilita los controles del formulario (no los botones) mientras se
+     está en modo consulta, sin envolver el JSX en un fieldset. */
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+
+    form.querySelectorAll("input, select, textarea").forEach((control) => {
+      const tipo = String(control.type).toLowerCase();
+      if (tipo === "button" || tipo === "submit" || tipo === "reset") return;
+      control.disabled = soloLectura;
+    });
+  }, [soloLectura, formRef]);
 
   const construirPayload = () => {
     const formData = new FormData(formRef.current);
     const payload = {};
 
     for (const [name, valor] of formData.entries()) {
-      /* cod_n lo asigna el backend; los selects de catalogo no tienen name
+      /* id lo asigna el backend; los selects de catalogo no tienen name
          y por eso FormData ya los ignora. */
-      if (name === "cod_n") continue;
+      if (name === "id") continue;
       const value =
         typeof valor === "string" && valor.trim() === "" ? null : valor;
       payload[name] = Array.isArray(value) ? value.join(",") : value;
@@ -151,9 +166,10 @@ export const useSirohForm = ({ refs, resetExtras, onCargar }) => {
     setMapInitial({ e: "", n: "" });
     setFichaPrefix("");
     setInspeccionId(null);
+    setSoloLectura(false);
 
     if (fichaRef.current) fichaRef.current.value = "";
-    if (codRef.current) codRef.current.value = "";
+    if (idRef.current) idRef.current.value = "";
 
     resetExtras?.();
   };
@@ -170,18 +186,22 @@ export const useSirohForm = ({ refs, resetExtras, onCargar }) => {
   };
 
   const handleCrearRegistro = async () => {
-    if (creating || inspeccionId) return;
+    /* En modo consulta el botón sirve para salir de la ficha cargada y
+       empezar una nueva; en cualquier otro caso ya hay un borrador activo. */
+    if (creating || (inspeccionId && !soloLectura)) return;
+    if (soloLectura) limpiarFormulario();
 
     setCreating(true);
     setSaveMessage(null);
 
     try {
       const registro = await createInspeccion();
-      if (codRef.current) codRef.current.value = registro.cod_n;
+      const codigo = String(registro.id).padStart(6, "0");
+      if (idRef.current) idRef.current.value = codigo;
       setInspeccionId(registro.id);
       setSaveMessage({
         tipo: "ok",
-        texto: `Registro creado con código ${registro.cod_n}.`,
+        texto: `Registro creado con código ${codigo}.`,
       });
     } catch {
       setSaveMessage({
@@ -196,7 +216,7 @@ export const useSirohForm = ({ refs, resetExtras, onCargar }) => {
   /* Carga una fila existente devuelta por GET /inspecciones/:id. El payload
      se escribe por name; los catalogos dependientes los resuelve la vista
      mediante onCargar (SirohForm necesita sincronizar cuenca/subcuenca). */
-  const cargarInspeccion = useCallback(async (ficha) => {
+  const cargarInspeccion = useCallback(async (ficha, { soloLectura: modoConsulta = false } = {}) => {
     if (!ficha) return;
 
     const form = formRef.current;
@@ -207,9 +227,10 @@ export const useSirohForm = ({ refs, resetExtras, onCargar }) => {
       });
     }
 
-    const codigo = Number(ficha.cod_n);
-    if (codRef.current) codRef.current.value = String(codigo).padStart(6, "0");
-    setInspeccionId(codigo);
+    const id = Number(ficha.id);
+    if (idRef.current) idRef.current.value = String(id).padStart(6, "0");
+    setInspeccionId(id);
+    setSoloLectura(modoConsulta);
 
     const fichaValor = texto(ficha.ficha_n);
     if (fichaRef.current) fichaRef.current.value = fichaValor;
@@ -218,14 +239,23 @@ export const useSirohForm = ({ refs, resetExtras, onCargar }) => {
     setMapInitial({ e: texto(ficha.coor_utm__e), n: texto(ficha.coor_utm__n) });
     setSaveMessage({
       tipo: "ok",
-      texto: `Ficha ${String(codigo).padStart(6, "0")} cargada correctamente.`,
+      texto: modoConsulta
+        ? `Ficha ${String(id).padStart(6, "0")} cargada en modo consulta. No puedes enviarla.`
+        : `Ficha ${String(id).padStart(6, "0")} cargada correctamente.`,
     });
 
     await onCargar?.(ficha);
-  }, [formRef, codRef, fichaRef, onCargar]);
+  }, [formRef, idRef, fichaRef, onCargar]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (soloLectura) {
+      setSaveMessage({
+        tipo: "error",
+        texto: "No puedes enviar una ficha cargada. Crea un nuevo registro para guardar.",
+      });
+      return;
+    }
     if (!inspeccionId || submitting) return;
 
     setSubmitting(true);
@@ -258,6 +288,7 @@ export const useSirohForm = ({ refs, resetExtras, onCargar }) => {
     inspeccionId,
     creating,
     submitting,
+    soloLectura,
     saveMessage,
     setSaveMessage,
     // handlers

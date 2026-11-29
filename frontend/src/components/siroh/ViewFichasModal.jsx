@@ -1,7 +1,7 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    siroh/ViewFichasModal.jsx
    Modal del boton "Ver fichas" del submenu SIROH. Busca registros anteriores
-   por cod_n, ficha_n o fecha_transcripcion (combinados con OR) y muestra
+   por id, ficha_n o fecha_transcripcion (combinados con OR) y muestra
    todas las columnas de la ficha en una tabla con scroll horizontal.
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
 
@@ -9,7 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { searchInspecciones } from "../../api/siroh";
 
-const EMPTY_FILTERS = { cod_n: "", ficha_n: "", fecha: "" };
+const EMPTY_FILTERS = { id: "", ficha_n: "", fecha: "" };
 
 const inputCls = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-sub focus:ring-1 focus:ring-sub"
 const thCls = "whitespace-nowrap border-b border-slate-300 px-2.5 py-2 text-left text-[10px] font-bold uppercase tracking-wide text-slate-600"
@@ -17,14 +17,14 @@ const tdCls = "whitespace-nowrap border-b border-slate-100 px-2.5 py-2 text-[11p
 
 const formatCell = (column, value) => {
   if (value === null || value === undefined || value === "") return "—";
-  if (column === "cod_n") return String(value).padStart(6, "0");
+  if (column === "id") return String(value).padStart(6, "0");
   if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}T/.test(value)) {
     return value.slice(0, 10);
   }
   return String(value);
 };
 
-const ViewFichasModal = ({ onClose, onOpen, canEdit = true }) => {
+const ViewFichasModal = ({ onClose, onOpen, canOpen = true }) => {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [results, setResults] = useState([]);
   const [searched, setSearched] = useState(false);
@@ -100,7 +100,7 @@ const ViewFichasModal = ({ onClose, onOpen, canEdit = true }) => {
               Ver fichas
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-500">
-              Busca registros anteriores por número (cod_n), código (ficha_n) o fecha de transcripción. Los filtros se combinan con OR.
+              Busca registros anteriores por número (id), código (ficha_n) o fecha de transcripción. Los filtros se combinan con OR.
             </p>
           </div>
           <button
@@ -120,14 +120,14 @@ const ViewFichasModal = ({ onClose, onOpen, canEdit = true }) => {
           className="mt-5 grid gap-3 sm:grid-cols-[1fr_2fr_1fr_auto_auto] sm:items-end"
         >
           <label className="flex flex-col text-xs font-semibold text-slate-600">
-            Número (cod_n)
+            Número (id)
             <input
-              name="cod_n"
+              name="id"
               type="text"
               inputMode="numeric"
               autoComplete="off"
               placeholder="Ej. 9 o 000009"
-              value={filters.cod_n}
+              value={filters.id}
               onChange={handleChange}
               className={inputCls}
             />
@@ -195,7 +195,7 @@ const ViewFichasModal = ({ onClose, onOpen, canEdit = true }) => {
             <table className="w-max border-collapse">
               <thead className="sticky top-0 bg-slate-100">
                 <tr>
-                  {canEdit && (
+                  {canOpen && (
                     <th className={`${thCls} sticky left-0 z-10 bg-slate-100`}>Acción</th>
                   )}
                   {columns.map((column) => (
@@ -205,8 +205,8 @@ const ViewFichasModal = ({ onClose, onOpen, canEdit = true }) => {
               </thead>
               <tbody>
                 {results.map((row) => (
-                  <tr key={row.cod_n} className="border-b border-slate-100">
-                    {canEdit && (
+                  <tr key={row.id} className="border-b border-slate-100">
+                    {canOpen && (
                       <td className={`${tdCls} sticky left-0 z-10 bg-white`}>
                         <button
                           type="button"

@@ -1,6 +1,6 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    useSirohEdit.js
-   Aplica una ficha existente cuando la URL trae ?edit=<cod_n>. El modal ya
+   Aplica una ficha existente cuando la URL trae ?edit=<id>. El modal ya
    consulto el registro y lo pasa por location.state; si la URL se abre directo,
    se hace la consulta de respaldo. Al terminar limpia el query/state.
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
@@ -10,11 +10,14 @@ import { useLocation, useSearchParams } from "react-router-dom";
 
 import { getInspeccion } from "../../api/siroh";
 import { useAuth } from "../../context/auth";
-import { canAccess, SIROH_EDIT_ACCESS } from "../../auth/permissions";
+import { canAccess, SIROH_EDIT_ACCESS, SIROH_SECTION_ACCESS } from "../../auth/permissions";
 
 export const useSirohEdit = ({ cargarInspeccion, setSaveMessage }) => {
   const { role } = useAuth();
-  const puedeEditar = canAccess(SIROH_EDIT_ACCESS, role);
+  /* Cualquier rol con acceso a fichas puede cargarla; solo admin/editor
+     conserva la edición. Los demás la abren en modo consulta. */
+  const puedeCargar = canAccess(SIROH_SECTION_ACCESS.siroh, role);
+  const soloLectura = !canAccess(SIROH_EDIT_ACCESS, role);
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const editId = searchParams.get("edit");
@@ -22,13 +25,11 @@ export const useSirohEdit = ({ cargarInspeccion, setSaveMessage }) => {
   useEffect(() => {
     if (!editId) return undefined;
 
-    /* El transcriptor puede dar de alta fichas, pero no cargar una existente
-       para modificarla. Se limpia la URL y se avisa sin consultar al backend. */
-    if (!puedeEditar) {
+    if (!puedeCargar) {
       setSearchParams({}, { replace: true, state: {} });
       setSaveMessage({
         tipo: "error",
-        texto: "Tu rol no puede editar fichas existentes. Puedes crear una nueva ficha.",
+        texto: "Tu rol no puede cargar fichas existentes.",
       });
       return undefined;
     }
@@ -39,7 +40,7 @@ export const useSirohEdit = ({ cargarInspeccion, setSaveMessage }) => {
       try {
         const ficha = location.state?.ficha ?? (await getInspeccion(editId));
         if (!active) return;
-        await cargarInspeccion(ficha);
+        await cargarInspeccion(ficha, { soloLectura });
       } catch {
         if (active) {
           setSaveMessage({
@@ -56,7 +57,7 @@ export const useSirohEdit = ({ cargarInspeccion, setSaveMessage }) => {
     return () => {
       active = false;
     };
-  }, [editId, puedeEditar, location.state, cargarInspeccion, setSaveMessage, setSearchParams]);
+  }, [editId, puedeCargar, soloLectura, location.state, cargarInspeccion, setSaveMessage, setSearchParams]);
 
   return editId;
 };

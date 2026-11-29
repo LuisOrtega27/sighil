@@ -2,7 +2,7 @@ import { Router } from "express";
 
 import authRequired from "../middlewares/authRequired.js";
 import roleRequired from "../middlewares/roleRequired.js";
-import { ROLES_ALTA, ROLES_EDICION } from "../lib/roles.js";
+import { ROLES_ALTA } from "../lib/roles.js";
 import {
     getInspeccion,
     searchInspecciones,
@@ -14,10 +14,10 @@ const router = Router();
 
 router.use(authRequired);
 
-/* La busqueda es de solo lectura; el detalle por id alimenta el modal de
-   edicion, por eso queda reservado a administrador/editor. */
+/* Tanto la busqueda como el detalle por id son de solo lectura: alimentan
+   "Ver fichas" y la carga del formulario (edicion o consulta). */
 router.get("/inspecciones", roleRequired(...ROLES_ALTA), searchInspecciones);
-router.get("/inspecciones/:id", roleRequired(...ROLES_EDICION), getInspeccion);
+router.get("/inspecciones/:id", roleRequired(...ROLES_ALTA), getInspeccion);
 
 /* El transcriptor puede crear y completar su borrador; el controlador
    impide que modifique fichas ajenas o ya cerradas. */

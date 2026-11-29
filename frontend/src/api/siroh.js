@@ -5,7 +5,7 @@ export const getInspeccion = async (id) => {
     return data;
 };
 
-/* Filtros: { cod_n, ficha_n, fecha }. El backend los combina con OR. */
+/* Filtros: { id, ficha_n, fecha }. El backend los combina con OR. */
 export const searchInspecciones = async (filters) => {
     const { data } = await client.get("/siroh/inspecciones", { params: filters });
     return data;

@@ -1,7 +1,7 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    siroh/EditFichaModal.jsx
    Modal del boton "Editar ficha" del sidebar (y del formulario plano).
-   Pide el cod_n de la fila, valida que exista en el backend y entrega la
+   Pide el id de la fila, valida que exista en el backend y entrega la
    ficha completa al componente que abrira el formulario en modo edicion.
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
 
@@ -71,7 +71,7 @@ const EditFichaModal = ({ onClose, onLoaded }) => {
 
         <form onSubmit={handleSubmit} noValidate className="mt-5">
           <label htmlFor="edit-ficha-id" className="flex flex-col text-xs font-semibold text-slate-600">
-            ID de la ficha (cod_n)
+            ID de la ficha
             <input
               id="edit-ficha-id"
               name="edit-ficha-id"

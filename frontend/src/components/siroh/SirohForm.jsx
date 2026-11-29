@@ -21,7 +21,7 @@
      como "id cuenca - codigo subcuenca - id parroquia - abreviatura - NN";
      solo los ultimos 2 digitos son editables por el usuario.
    - Guardado en dos pasos: "Nuevo registro" crea la fila en ficha_eoh y
-     devuelve cod_n = LPAD(id, 6, '0'); el submit actualiza esa fila con
+     devuelve su id; la UI lo muestra con LPAD(id, 6, '0'); el submit actualiza esa fila con
      los name del formulario como columnas. */
 
 import {
@@ -158,7 +158,7 @@ const SirohForm = () => {
   const eastRef = useRef(null);
   const northRef = useRef(null);
   const fichaRef = useRef(null);
-  const codRef = useRef(null);
+  const idRef = useRef(null);
 
   /* Al cargar una ficha existente se reconstruyen los selects dependientes
      desde el prefijo guardado en ficha_n: CC-SSS-PPP-ABB-NN. */
@@ -233,6 +233,7 @@ const SirohForm = () => {
     inspeccionId,
     creating,
     submitting,
+    soloLectura,
     saveMessage,
     setSaveMessage,
     cargarInspeccion,
@@ -245,7 +246,7 @@ const SirohForm = () => {
   } = useSirohForm({
     refs: {
       form: formRef,
-      cod: codRef,
+      id: idRef,
       east: eastRef,
       north: northRef,
       ficha: fichaRef,
@@ -402,6 +403,12 @@ const SirohForm = () => {
       </div>
 
       <form ref={formRef} id="form-siroh" className="siroh-form relative max-h-4/5 overflow-y-scroll" onSubmit={handleSubmit}>
+        {soloLectura && (
+          <p role="status" className="mb-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
+            Modo consulta: la ficha cargada es de solo lectura. Pulsa “Nuevo registro” para crear una ficha nueva.
+          </p>
+        )}
+
         {/* ================= 1. CONTROL E INSPECTORES ================= */}
         <div id="view-s-id" ref={setViewRef} className="siroh-view">
           <SectionTitle>Control de la Inspección</SectionTitle>
@@ -430,12 +437,12 @@ const SirohForm = () => {
               />
             </Field>
 
-            <Field label="CODIGO Nº:" htmlFor="cod_n">
+            <Field label="CODIGO Nº:" htmlFor="id">
               <input
                 type="text"
-                name="cod_n"
-                id="cod_n"
-                ref={codRef}
+                name="id"
+                id="id"
+                ref={idRef}
                 pattern="\d{6}"
                 required
                 readOnly
@@ -444,12 +451,12 @@ const SirohForm = () => {
               <button
                 type="button"
                 onClick={handleCrearRegistro}
-                disabled={creating || Boolean(inspeccionId)}
+                disabled={creating || (Boolean(inspeccionId) && !soloLectura)}
                 className={`cursor-pointer rounded border-none text-xs font-bold uppercase text-white transition-colors mr-0.5 bg-secondary px-2 py-1 text-[11px] hover:bg-primary mt-1 disabled:opacity-50`}
               >
                 {creating
                   ? "Creando…"
-                  : inspeccionId
+                  : inspeccionId && !soloLectura
                     ? "Registro creado"
                     : "Nuevo registro"}
               </button>
@@ -1141,11 +1148,13 @@ const SirohForm = () => {
           <button
             type="submit"
             className={`cursor-pointer rounded border-none text-xs font-bold uppercase text-white transition-colors w-full bg-success px-5 py-2.5 text-[13px] hover:bg-[#047857] disabled:opacity-60`}
-            disabled={submitting || !inspeccionId}
+            disabled={submitting || !inspeccionId || soloLectura}
           >
             {submitting
               ? "Guardando…"
-              : "💾 Registrar Inspección Completa en Base de Datos SIROH"}
+              : soloLectura
+                ? "No disponible en modo consulta"
+                : "💾 Registrar Inspección Completa en Base de Datos SIROH"}
           </button>
           <SaveMessage message={saveMessage} className="mt-2 text-center text-xs" />
         </div>

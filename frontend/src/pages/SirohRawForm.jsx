@@ -92,11 +92,11 @@ export const SirohRawForm = () => {
   const handleEditFichaClose = useCallback(() => setEditFichaOpen(false), []);
   const handleEditFichaLoaded = useCallback((ficha) => {
     setEditFichaOpen(false);
-    navigate(`/siroh-raw-Form?edit=${ficha.cod_n}`, { state: { ficha } });
+    navigate(`/siroh-raw-Form?edit=${ficha.id}`, { state: { ficha } });
   }, [navigate]);
 
   const formRef = useRef(null);
-  const codRef = useRef(null);
+  const idRef = useRef(null);
   const eastRef = useRef(null);
   const northRef = useRef(null);
   const fichaLabelRef = useRef(null);
@@ -112,6 +112,7 @@ export const SirohRawForm = () => {
     inspeccionId,
     creating,
     submitting,
+    soloLectura,
     saveMessage,
     setSaveMessage,
     cargarInspeccion,
@@ -125,7 +126,7 @@ export const SirohRawForm = () => {
   } = useSirohForm({
     refs: {
       form: formRef,
-      cod: codRef,
+      id: idRef,
       east: eastRef,
       north: northRef,
       ficha: fichaRef,
@@ -198,10 +199,10 @@ export const SirohRawForm = () => {
                     type="button"
                     id="main_menu__createRegistry"
                     onClick={handleCrearRegistro}
-                    disabled={creating || Boolean(inspeccionId)}
+                    disabled={creating || (Boolean(inspeccionId) && !soloLectura)}
                     className={`${NAV_BUTTON} disabled:opacity-50`}
                   >
-                    {creating ? "Creando…" : inspeccionId ? "Registro creado" : "Nuevo"}
+                    {creating ? "Creando…" : inspeccionId && !soloLectura ? "Registro creado" : "Nuevo"}
                   </button>
                   <SaveMessage
                     message={saveMessage}
@@ -228,6 +229,11 @@ export const SirohRawForm = () => {
 
         </nav>
 
+        {soloLectura && (
+            <p role="status" className="mx-5 mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
+                Modo consulta: la ficha cargada es de solo lectura. Pulsa “Nuevo” para crear una ficha nueva.
+            </p>
+        )}
 
         <form ref={formRef} onSubmit={handleSubmit} onReset={handleReset} className="main_form flex flex-col gap-10 p-5" id="main_form">
 
@@ -312,8 +318,8 @@ export const SirohRawForm = () => {
 
                         <input type="hidden" name="modification" id="modification" value="00"/>
                         
-                        <label htmlFor="cod_n" className={`${LABEL_NOWRAP} header_codigo-cod_n`}>CODIGO Nº:</label>
-                        <input type="text" className={INPUT_DISABLED} name="cod_n" id="cod_n" ref={codRef} tabIndex="-1" pattern="\d{6}" required readOnly/>
+                        <label htmlFor="id" className={`${LABEL_NOWRAP} header_codigo-id`}>CODIGO Nº:</label>
+                        <input type="text" className={INPUT_DISABLED} name="id" id="id" ref={idRef} tabIndex="-1" pattern="\d{6}" required readOnly/>
 
                         <div className="flex items-center gap-1 border border-black p-0.5">
                             <label htmlFor="header_codigo__huso">HUSO:</label>
@@ -1075,10 +1081,10 @@ export const SirohRawForm = () => {
                     <button
                       type="submit"
                       id="main_form-submit"
-                      disabled={submitting || !inspeccionId}
+                      disabled={submitting || !inspeccionId || soloLectura}
                       className="btn_submit rounded bg-[#2288ee] px-6 py-2 font-bold text-white transition hover:bg-[#1a6cb8] active:scale-95 disabled:opacity-60"
                     >
-                      {submitting ? "Guardando…" : "ENVIAR"}
+                      {submitting ? "Guardando…" : soloLectura ? "NO DISPONIBLE" : "ENVIAR"}
                     </button>
                     <button type="reset" className="btn_reset rounded bg-[#e2e8f0] px-6 py-2 font-bold text-ink transition hover:bg-[#cbd5e1] active:scale-95">REINICIAR</button>
                 </div>
