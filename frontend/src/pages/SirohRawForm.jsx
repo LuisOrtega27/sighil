@@ -8,6 +8,8 @@ import {
 import { FaArrowLeft, FaDrawPolygon, FaMapLocationDot } from "react-icons/fa6";
 import { Link, useNavigate } from "react-router-dom";
 
+import { useAuth } from "../context/auth";
+import { canAccess, SIROH_EDIT_ACCESS } from "../auth/permissions";
 import { INSTITUTION } from "../config/institution";
 import { SaveMessage } from "../components/siroh/SaveMessage";
 import { useSirohForm } from "../components/siroh/useSirohForm";
@@ -80,6 +82,8 @@ const RadioOption = ({ id, name, value, label, first = false, required = false }
 const NAV_BUTTON = "rounded bg-[#2288ee] px-4 py-2 font-bold text-white transition hover:bg-[#1a6cb8] active:scale-95";
 
 export const SirohRawForm = () => {
+  const { role } = useAuth();
+  const puedeEditarFicha = canAccess(SIROH_EDIT_ACCESS, role);
   const [demarcacionOpen, setDemarcacionOpen] = useState(false);
   const [editFichaOpen, setEditFichaOpen] = useState(false);
   const [fichaSnapshot, setFichaSnapshot] = useState("");
@@ -177,16 +181,18 @@ export const SirohRawForm = () => {
                     Volver a SIROH
                   </Link>
                 </li>
-                <li>
-                  <button
-                    type="button"
-                    id="main_menu__editFicha"
-                    onClick={() => setEditFichaOpen(true)}
-                    className={NAV_BUTTON}
-                  >
-                    Editar ficha
-                  </button>
-                </li>
+                {puedeEditarFicha && (
+                  <li>
+                    <button
+                      type="button"
+                      id="main_menu__editFicha"
+                      onClick={() => setEditFichaOpen(true)}
+                      className={NAV_BUTTON}
+                    >
+                      Editar ficha
+                    </button>
+                  </li>
+                )}
                 <li className="relative">
                   <button
                     type="button"
@@ -1116,7 +1122,7 @@ export const SirohRawForm = () => {
           </Suspense>
         )}
 
-        {editFichaOpen && (
+        {puedeEditarFicha && editFichaOpen && (
           <Suspense
             fallback={
               <div className="fixed inset-0 z-2000 flex items-center justify-center bg-slate-950/70 text-sm text-white">

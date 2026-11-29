@@ -239,10 +239,10 @@ export const useSirohForm = ({ refs, resetExtras, onCargar }) => {
         tipo: "ok",
         texto: "Inspección registrada correctamente.",
       });
-    } catch {
+    } catch (error) {
       setSaveMessage({
         tipo: "error",
-        texto: "No se pudo guardar la inspección. Intente nuevamente.",
+        texto: error.response?.data?.message ?? "No se pudo guardar la inspección. Intente nuevamente.",
       });
     } finally {
       setSubmitting(false);

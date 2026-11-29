@@ -24,7 +24,7 @@ const formatCell = (column, value) => {
   return String(value);
 };
 
-const ViewFichasModal = ({ onClose, onOpen }) => {
+const ViewFichasModal = ({ onClose, onOpen, canEdit = true }) => {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [results, setResults] = useState([]);
   const [searched, setSearched] = useState(false);
@@ -195,7 +195,9 @@ const ViewFichasModal = ({ onClose, onOpen }) => {
             <table className="w-max border-collapse">
               <thead className="sticky top-0 bg-slate-100">
                 <tr>
-                  <th className={`${thCls} sticky left-0 z-10 bg-slate-100`}>Acción</th>
+                  {canEdit && (
+                    <th className={`${thCls} sticky left-0 z-10 bg-slate-100`}>Acción</th>
+                  )}
                   {columns.map((column) => (
                     <th key={column} className={thCls}>{column}</th>
                   ))}
@@ -204,15 +206,17 @@ const ViewFichasModal = ({ onClose, onOpen }) => {
               <tbody>
                 {results.map((row) => (
                   <tr key={row.cod_n} className="border-b border-slate-100">
-                    <td className={`${tdCls} sticky left-0 z-10 bg-white`}>
-                      <button
-                        type="button"
-                        onClick={() => onOpen(row)}
-                        className="rounded border border-primary px-2 py-1 text-[10px] font-bold text-primary transition hover:bg-primary hover:text-white"
-                      >
-                        Abrir
-                      </button>
-                    </td>
+                    {canEdit && (
+                      <td className={`${tdCls} sticky left-0 z-10 bg-white`}>
+                        <button
+                          type="button"
+                          onClick={() => onOpen(row)}
+                          className="rounded border border-primary px-2 py-1 text-[10px] font-bold text-primary transition hover:bg-primary hover:text-white"
+                        >
+                          Abrir
+                        </button>
+                      </td>
+                    )}
                     {columns.map((column) => (
                       <td key={column} className={tdCls}>
                         {formatCell(column, row[column])}

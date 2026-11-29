@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import authRequired from "../middlewares/authRequired.js";
 import roleRequired from "../middlewares/roleRequired.js";
+import { ROLES_ALTA, ROLES_EDICION } from "../lib/roles.js";
 import {
     getInspeccion,
     searchInspecciones,
@@ -11,11 +12,16 @@ import {
 
 const router = Router();
 
-router.use(authRequired, roleRequired(1, 2));
+router.use(authRequired);
 
-router.get("/inspecciones", searchInspecciones);
-router.get("/inspecciones/:id", getInspeccion);
-router.post("/inspecciones", createInspeccion);
-router.patch("/inspecciones/:id", updateInspeccion);
+/* La busqueda es de solo lectura; el detalle por id alimenta el modal de
+   edicion, por eso queda reservado a administrador/editor. */
+router.get("/inspecciones", roleRequired(...ROLES_ALTA), searchInspecciones);
+router.get("/inspecciones/:id", roleRequired(...ROLES_EDICION), getInspeccion);
+
+/* El transcriptor puede crear y completar su borrador; el controlador
+   impide que modifique fichas ajenas o ya cerradas. */
+router.post("/inspecciones", roleRequired(...ROLES_ALTA), createInspeccion);
+router.patch("/inspecciones/:id", roleRequired(...ROLES_ALTA), updateInspeccion);
 
 export default router;

@@ -1,10 +1,13 @@
 import pool from "../database.js";
+import { ROLES } from "../lib/roles.js";
 
 /* Columnas protegidas: se gestionan en el servidor, nunca desde el payload.
-   En la tabla real cod_n es la PK auto-incremental y modification es interna. */
+   En la tabla real cod_n es la PK auto-incremental y modification es interna.
+   user_id/finalizado controlan el alta del transcriptor (ver updateInspeccion). */
 const COLUMNAS_PROTEGIDAS = new Set([
     "id",
     "user_id",
+    "finalizado",
     "cod_n",
     "modification",
     "created_at",
@@ -98,12 +101,16 @@ const searchInspecciones = async (req, res) => {
     }
 };
 
-/* Paso 1: crear la fila vacia y devolver el codigo de 6 digitos. */
+/* Paso 1: crear la fila vacia y devolver el codigo de 6 digitos.
+   Se guarda el autor para que el transcriptor solo pueda completar su borrador. */
 const createInspeccion = async (req, res) => {
     try {
         /* cod_n es INT AUTO_INCREMENT: la fila nueva ya recibe su id.
            Al cliente se le devuelve con ceros a la izquierda para el input. */
-        const [result] = await pool.query("INSERT INTO ficha_eoh () VALUES ()");
+        const [result] = await pool.query(
+            "INSERT INTO ficha_eoh (user_id) VALUES (?)",
+            [req.user?.id ?? null]
+        );
 
         const id = result.insertId;
         const codN = String(id).padStart(6, "0");
@@ -115,10 +122,13 @@ const createInspeccion = async (req, res) => {
     }
 };
 
-/* Paso 2: actualizar la fila creada con los name -> valor del formulario. */
+/* Paso 2: actualizar la fila creada con los name -> valor del formulario.
+   El transcriptor no edita fichas: solo completa su propio borrador
+   (user_id = él y finalizado = 0) y la fila queda cerrada tras este UPDATE. */
 const updateInspeccion = async (req, res) => {
     const { id } = req.params;
     const payload = req.body ?? {};
+    const esTranscriptor = Number(req.user?.rol_id) === ROLES.TRANSCRIPTOR;
 
     if (Number.isNaN(Number(id))) {
         return res.status(400).json({ message: "invalid inspeccion id" });
@@ -134,19 +144,31 @@ const updateInspeccion = async (req, res) => {
             return res.status(400).json({ message: "no valid fields to update" });
         }
 
-        const asignaciones = entradas
+        let asignaciones = entradas
             .map(([nombre]) => `\`${nombre}\` = ?`)
             .join(", ");
         const valores = entradas.map(([, valor]) => valor);
+        let condicion = "cod_n = ?";
+        const parametros = [...valores, id];
+
+        if (esTranscriptor) {
+            asignaciones += ", `finalizado` = 1";
+            condicion += " AND user_id = ? AND finalizado = 0";
+            parametros.push(req.user.id);
+        }
 
         const [result] = await pool.query(
             `UPDATE ficha_eoh SET ${asignaciones}
-             WHERE cod_n = ?`,
-            [...valores, id]
+             WHERE ${condicion}`,
+            parametros
         );
 
         if (!result.affectedRows) {
-            return res.status(404).json({ message: "inspeccion not found" });
+            return res.status(esTranscriptor ? 403 : 404).json({
+                message: esTranscriptor
+                    ? "Solo puedes completar una vez los registros que creaste."
+                    : "inspeccion not found",
+            });
         }
 
         const [rows] = await pool.query(

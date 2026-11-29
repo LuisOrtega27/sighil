@@ -17,7 +17,7 @@
 import { lazy, Suspense, useCallback, useState } from "react";
 import { Navigate, Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/auth";
-import { canAccess, SIROH_SECTION_ACCESS } from "../auth/permissions";
+import { canAccess, SIROH_EDIT_ACCESS, SIROH_SECTION_ACCESS } from "../auth/permissions";
 import { INSTITUTION } from "../config/institution";
 import "../components/siroh/siroh.css";
 import Sidebar from "../components/Sidebar";
@@ -200,9 +200,9 @@ export const Siroh = () => {
     navigate(`/siroh/siroh?edit=${ficha.cod_n}`, { state: { ficha } });
   }, [navigate]);
 
-  /* El submenu "Editar ficha" solo existe para quien puede escribir en SIROH.
-     Se deriva del array exportado sin mutarlo. */
-  const puedeEditarFicha = canAccess(SIROH_SECTION_ACCESS.siroh, role);
+  /* "Editar ficha" exige permiso de edición, distinto del permiso de alta:
+     el transcriptor crea fichas pero no modifica las ya existentes. */
+  const puedeEditarFicha = canAccess(SIROH_EDIT_ACCESS, role);
   const sidebarItems = SIROH_ITEMS.map((item) =>
     item.key !== "siroh"
       ? item
@@ -253,7 +253,7 @@ export const Siroh = () => {
         <Outlet />
       </main>
 
-      {editFichaOpen && (
+      {puedeEditarFicha && editFichaOpen && (
         <Suspense
           fallback={
             <div className="fixed inset-0 z-2000 flex items-center justify-center bg-slate-950/70 text-sm text-white">
@@ -277,6 +277,7 @@ export const Siroh = () => {
           }
         >
           <ViewFichasModal
+            canEdit={puedeEditarFicha}
             onClose={handleViewFichasClose}
             onOpen={handleOpenFicha}
           />

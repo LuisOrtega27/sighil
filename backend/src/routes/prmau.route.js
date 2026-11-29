@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import authRequired from "../middlewares/authRequired.js";
 import roleRequired from "../middlewares/roleRequired.js";
+import { ROLES_ALTA } from "../lib/roles.js";
 import {
   getVulnParroquias,
   getVulnSectores,
@@ -21,8 +22,8 @@ router.get("/catalogos/sectores", getVulnSectores);
 router.get("/catalogos/manzanas", getVulnManzanas);
 router.get("/catalogos/organizaciones", getVulnOrganizaciones);
 
-// Envío de formularios PRMAU (gestión: admin/editor).
-router.post("/vulnerabilidad", roleRequired(1, 2), submitVulnerabilidad);
-router.post("/socioeconomico", roleRequired(1, 2), submitSocioeconomico);
+// Envío de formularios PRMAU (alta: admin/editor/transcriptor).
+router.post("/vulnerabilidad", roleRequired(...ROLES_ALTA), submitVulnerabilidad);
+router.post("/socioeconomico", roleRequired(...ROLES_ALTA), submitSocioeconomico);
 
 export default router;
