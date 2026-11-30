@@ -121,7 +121,8 @@ export const Login = () => {
                     <input 
                       type="email" 
                       placeholder="ej. usuario@gmail.com"
-                      {...register("email", {
+                      maxLength={50}
+                      {...register("correo", {
                         required: {value: true, message: "El correo institucional es obligatorio"},
                         pattern: {value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Introduce un correo válido"}
                       })} 
@@ -140,7 +141,7 @@ export const Login = () => {
                       type="password" 
                       placeholder="••••••••••••"
                       required
-                      {...register("password", {required: {value: true, message: "La contraseña es obligatoria"}})}
+                      {...register("contrasena", {required: {value: true, message: "La contraseña es obligatoria"}})}
                       className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-blue-500 transition-colors font-mono user-valid:border-red-500" />
                     <FaLock className="absolute left-3.5 top-3.5 text-slate-500" />
                   </div>
@@ -183,8 +184,9 @@ export const Login = () => {
                       placeholder="Ej. Juan"
                       pattern=".{4,}"
                       required
-                      {...register("fname", {
-                        required: {value: true, message:"name is required"},
+                      maxLength={100}
+                      {...register("nombre", {
+                        required: {value: true, message: "El nombre es obligatorio"},
                         pattern: {value: /.{4,}/, message: "El nombre debe tener al menos 4 caracteres"}
                       })} 
                       className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none transition-colors invalid:border-red-500" />
@@ -196,7 +198,8 @@ export const Login = () => {
                       placeholder="Ej. Pérez"
                       pattern=".{4,}"
                       required
-                      {...register("lname", {
+                      maxLength={50}
+                      {...register("apellido", {
                         required: {value: true, message: "El apellido es obligatorio"},
                         pattern: {value: /.{4,}/, message: "El apellido debe tener al menos 4 caracteres"}
                       })} 
@@ -229,10 +232,10 @@ export const Login = () => {
                       maxLength={12}
                       pattern="^\d{4}-\d{7}"
                       required
-                      {...register("phone", {
-                        required: {value: true, message: "C.I. is required"},
-                        maxLength: {value: 12, message: "12 characters max"},
-                        pattern: {value: /^\d{4}-\d{7}/, message: "value does not match the pattern"}
+                      {...register("telefono", {
+                        required: {value: true, message: "El teléfono es obligatorio"},
+                        maxLength: {value: 12, message: "Máximo 12 caracteres"},
+                        pattern: {value: /^\d{4}-\d{7}/, message: "El formato debe ser 0000-0000000"}
                       })} 
                       className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none transition-colors font-mono invalid:border-red-500" />
                   </div>
@@ -245,8 +248,9 @@ export const Login = () => {
                     type="email" 
                     placeholder="jperez@alcaldia.gob"
                     required
-                    {...register("email", {
-                      required: {value: true, message: "email is required"},
+                    maxLength={50}
+                    {...register("correo", {
+                      required: {value: true, message: "El correo es obligatorio"},
                       pattern: {value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Introduce un correo válido"}
                     })} 
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none transition-colors font-mono invalid:border-red-500" />
@@ -271,9 +275,9 @@ export const Login = () => {
                       type="password" 
                       placeholder="••••••••"
                       required
-                      {...register("password", {
-                        required: {value: true, message: "the pasword is required"},
-                        minLength: {value: 6, message: "the password must have alt least 6 characters"},
+                      {...register("contrasena", {
+                        required: {value: true, message: "La contraseña es obligatoria"},
+                        minLength: {value: 6, message: "La contraseña debe tener al menos 6 caracteres"},
                       })}  
                       className={`
                         w-full bg-slate-950 
@@ -288,6 +292,7 @@ export const Login = () => {
                     <label className="block text-[10px] uppercase font-mono tracking-wider text-slate-400 mb-1">Confirmar</label>
                     <input 
                       type="password" 
+                      name="confirmarContrasena"
                       placeholder="••••••••"
                       required
                       className={`
@@ -298,7 +303,7 @@ export const Login = () => {
                         focus:outline-none 
                         ${passMatch ? "border-emerald-500" : "border-alert"}
                         transition-colors`}
-                        onChange={e=> e.target.value === getValues("password") ? setPassMatch(true) : setPassMatch(false)}/>
+                        onChange={e=> e.target.value === getValues("contrasena") ? setPassMatch(true) : setPassMatch(false)}/>
                   </div>
                 </div>
 

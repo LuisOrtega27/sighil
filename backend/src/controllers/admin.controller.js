@@ -6,17 +6,17 @@ import pool from "../database.js";
    tabla/columna de las estadisticas, que ademas vienen de una lista fija). */
 
 const ROLES = Object.freeze({ ADMIN: 1 });
-const STATUSES = new Set(["pendiente", "activado", "desactivado"]);
+const ESTATUSES = new Set(["pendiente", "activado", "desactivado"]);
 const CI_PATTERN = /^\d{1,2}\.\d{3}\.\d{3}$/;
 const PHONE_PATTERN = /^\d{4}-\d{7}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 6;
 
 const USER_SELECT = `
-    SELECT u.id, u.fname, u.lname, u.ci, u.phone, u.email,
-           u.direccion_id, d.name AS direccion,
-           u.rol_id, r.nombre AS rol, u.status, u.created_at
-      FROM users u
+    SELECT u.id, u.nombre, u.apellido, u.ci, u.telefono, u.correo,
+           u.direccion_id, d.nombre AS direccion,
+           u.rol_id, r.nombre AS rol, u.estatus, u.fcreacion
+      FROM usuarios u
       LEFT JOIN direcciones d ON d.id = u.direccion_id
       LEFT JOIN roles r ON r.id = u.rol_id
 `;
@@ -29,46 +29,49 @@ const FORM_SOURCES = [
         dateColumn: "fecha_transcripcion",
     },
     {
-        key: "prmau_vulnerabilidad",
+        key: "fich_vf",
         label: "Vulnerabilidad Física (PRMAU)",
-        table: "prmau_ficha_vulnerabilidad",
-        dateColumn: "created_at",
+        table: "fich_vf",
+        // fch_transcrip es varchar y guarda D/M/YYYY o D/M/YY.
+        dateExpression:
+            "COALESCE(STR_TO_DATE(NULLIF(`fch_transcrip`, ''), '%d/%m/%Y'), STR_TO_DATE(NULLIF(`fch_transcrip`, ''), '%d/%m/%y'))",
     },
     {
-        key: "prmau_socioeconomico",
+        key: "ficha_se",
         label: "Socioeconómico (PRMAU)",
-        table: "prmau_ficha_socioeconomica",
-        dateColumn: "created_at",
+        table: "ficha_se",
+        dateExpression:
+            "COALESCE(STR_TO_DATE(NULLIF(`FCH_TRANSCRIPCION`, ''), '%d/%m/%Y'), STR_TO_DATE(NULLIF(`FCH_TRANSCRIPCION`, ''), '%d/%m/%y'))",
     },
 ];
 
 const isValidId = (value) => Number.isInteger(Number(value)) && Number(value) > 0;
 
 const normalizeUser = (body) => ({
-    fname: typeof body?.fname === "string" ? body.fname.trim() : "",
-    lname: typeof body?.lname === "string" ? body.lname.trim() : "",
+    nombre: typeof body?.nombre === "string" ? body.nombre.trim() : "",
+    apellido: typeof body?.apellido === "string" ? body.apellido.trim() : "",
     ci: typeof body?.ci === "string" ? body.ci.trim() : "",
-    phone: typeof body?.phone === "string" ? body.phone.trim() : "",
-    email: typeof body?.email === "string" ? body.email.trim().toLowerCase() : "",
+    telefono: typeof body?.telefono === "string" ? body.telefono.trim() : "",
+    correo: typeof body?.correo === "string" ? body.correo.trim().toLowerCase() : "",
     direccion_id: body?.direccion_id,
-    status: typeof body?.status === "string" ? body.status.trim() : "",
+    estatus: typeof body?.estatus === "string" ? body.estatus.trim() : "",
 });
 
 const validateUserData = (values) => {
-    if (!values.fname || !values.lname || !values.ci || !values.phone || !values.email) {
+    if (!values.nombre || !values.apellido || !values.ci || !values.telefono || !values.correo) {
         return "Todos los campos personales son obligatorios";
     }
     if (!CI_PATTERN.test(values.ci)) return "La cédula debe tener el formato 00.000.000";
-    if (!PHONE_PATTERN.test(values.phone)) return "El teléfono debe tener el formato 0000-0000000";
-    if (!EMAIL_PATTERN.test(values.email)) return "Introduce un correo válido";
+    if (!PHONE_PATTERN.test(values.telefono)) return "El teléfono debe tener el formato 0000-0000000";
+    if (!EMAIL_PATTERN.test(values.correo)) return "Introduce un correo válido";
     if (!isValidId(values.direccion_id)) return "Selecciona un área o departamento válido";
-    if (!STATUSES.has(values.status)) return "Estatus no válido";
+    if (!ESTATUSES.has(values.estatus)) return "Estatus no válido";
     return null;
 };
 
-const ensureUnique = async (email, ci, excludeId = null) => {
-    const params = [email, ci];
-    let sql = "SELECT id FROM users WHERE (email = ? OR ci = ?)";
+const ensureUnique = async (correo, ci, excludeId = null) => {
+    const params = [correo, ci];
+    let sql = "SELECT id FROM usuarios WHERE (correo = ? OR ci = ?)";
     if (excludeId !== null) {
         sql += " AND id <> ?";
         params.push(excludeId);
@@ -108,29 +111,29 @@ const getUser = async (req, res) => {
 
 const createUser = async (req, res) => {
     const values = normalizeUser(req.body);
-    const { rol_id: rolId, password } = req.body ?? {};
+    const { rol_id: rolId, contrasena } = req.body ?? {};
 
     const invalid = validateUserData(values);
     if (invalid) return res.status(400).json({ message: invalid });
     if (!isValidId(rolId)) return res.status(400).json({ message: "Rol no válido" });
-    if (typeof password !== "string" || password.length < 6) {
-        return res.status(400).json({ message: "La contraseña debe tener al menos 6 caracteres" });
+    if (typeof contrasena !== "string" || contrasena.length < MIN_PASSWORD_LENGTH) {
+        return res.status(400).json({ message: `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres` });
     }
 
     try {
         const [roles] = await pool.query("SELECT id FROM roles WHERE id = ?", [rolId]);
         if (!roles.length) return res.status(400).json({ message: "Rol no válido" });
-        if (!(await ensureUnique(values.email, values.ci))) {
+        if (!(await ensureUnique(values.correo, values.ci))) {
             return res.status(409).json({ message: "El correo o la cédula ya están registrados" });
         }
 
-        const passwordHash = await bcrypt.hash(password, 10);
+        const passwordHash = await bcrypt.hash(contrasena, 10);
         const [result] = await pool.query(
-            `INSERT INTO users
-                (rol_id, fname, lname, direccion_id, ci, phone, email, password, status)
+            `INSERT INTO usuarios
+                (rol_id, nombre, apellido, direccion_id, ci, telefono, correo, contrasena, estatus)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [rolId, values.fname, values.lname, values.direccion_id, values.ci,
-             values.phone, values.email, passwordHash, values.status]
+            [rolId, values.nombre, values.apellido, values.direccion_id, values.ci,
+             values.telefono, values.correo, passwordHash, values.estatus]
         );
 
         res.status(201).json(await findUser(result.insertId));
@@ -153,17 +156,17 @@ const updateUser = async (req, res) => {
         const existing = await findUser(req.params.id);
         if (!existing) return res.status(404).json({ message: "user not found" });
 
-        if (!(await ensureUnique(values.email, values.ci, req.params.id))) {
+        if (!(await ensureUnique(values.correo, values.ci, req.params.id))) {
             return res.status(409).json({ message: "El correo o la cédula ya están registrados" });
         }
 
         await pool.query(
-            `UPDATE users
-                SET fname = ?, lname = ?, ci = ?, phone = ?, email = ?,
-                    direccion_id = ?, status = ?
+            `UPDATE usuarios
+                SET nombre = ?, apellido = ?, ci = ?, telefono = ?, correo = ?,
+                    direccion_id = ?, estatus = ?
               WHERE id = ?`,
-            [values.fname, values.lname, values.ci, values.phone, values.email,
-             values.direccion_id, values.status, req.params.id]
+            [values.nombre, values.apellido, values.ci, values.telefono, values.correo,
+             values.direccion_id, values.estatus, req.params.id]
         );
 
         res.status(200).json(await findUser(req.params.id));
@@ -185,7 +188,7 @@ const changeRole = async (req, res) => {
         const [roles] = await pool.query("SELECT id FROM roles WHERE id = ?", [rolId]);
         if (!roles.length) return res.status(400).json({ message: "Rol no válido" });
 
-        const [rows] = await pool.query("SELECT rol_id FROM users WHERE id = ?", [req.params.id]);
+        const [rows] = await pool.query("SELECT rol_id FROM usuarios WHERE id = ?", [req.params.id]);
         const target = rows[0];
         if (!target) return res.status(404).json({ message: "user not found" });
 
@@ -198,7 +201,7 @@ const changeRole = async (req, res) => {
         }
         if (wasAdmin && !willBeAdmin) {
             const [admins] = await pool.query(
-                "SELECT COUNT(*) AS total FROM users WHERE rol_id = ?",
+                "SELECT COUNT(*) AS total FROM usuarios WHERE rol_id = ?",
                 [ROLES.ADMIN]
             );
             if (Number(admins[0].total) <= 1) {
@@ -206,7 +209,7 @@ const changeRole = async (req, res) => {
             }
         }
 
-        await pool.query("UPDATE users SET rol_id = ? WHERE id = ?", [rolId, req.params.id]);
+        await pool.query("UPDATE usuarios SET rol_id = ? WHERE id = ?", [rolId, req.params.id]);
         res.status(200).json(await findUser(req.params.id));
     } catch (error) {
         console.log(error.message);
@@ -224,11 +227,11 @@ const changeUserPassword = async (req, res) => {
         return res.status(403).json({ message: "Usa Mi perfil para cambiar tu propia clave" });
     }
 
-    const { newPassword, confirmPassword } = req.body ?? {};
-    if (typeof newPassword !== "string" || newPassword.length < MIN_PASSWORD_LENGTH) {
+    const { contrasenaNueva, confirmarContrasena } = req.body ?? {};
+    if (typeof contrasenaNueva !== "string" || contrasenaNueva.length < MIN_PASSWORD_LENGTH) {
         return res.status(400).json({ message: `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres` });
     }
-    if (newPassword !== confirmPassword) {
+    if (contrasenaNueva !== confirmarContrasena) {
         return res.status(400).json({ message: "Las contraseñas no coinciden" });
     }
 
@@ -236,9 +239,9 @@ const changeUserPassword = async (req, res) => {
         const existing = await findUser(req.params.id);
         if (!existing) return res.status(404).json({ message: "user not found" });
 
-        const passwordHash = await bcrypt.hash(newPassword, 10);
+        const passwordHash = await bcrypt.hash(contrasenaNueva, 10);
         await pool.query(
-            "UPDATE users SET password = ? WHERE id = ?",
+            "UPDATE usuarios SET contrasena = ? WHERE id = ?",
             [passwordHash, req.params.id]
         );
 
@@ -255,7 +258,7 @@ const deleteUser = async (req, res) => {
     }
 
     try {
-        const [rows] = await pool.query("SELECT rol_id FROM users WHERE id = ?", [req.params.id]);
+        const [rows] = await pool.query("SELECT rol_id FROM usuarios WHERE id = ?", [req.params.id]);
         const target = rows[0];
         if (!target) return res.status(404).json({ message: "user not found" });
 
@@ -264,7 +267,7 @@ const deleteUser = async (req, res) => {
         }
         if (Number(target.rol_id) === ROLES.ADMIN) {
             const [admins] = await pool.query(
-                "SELECT COUNT(*) AS total FROM users WHERE rol_id = ?",
+                "SELECT COUNT(*) AS total FROM usuarios WHERE rol_id = ?",
                 [ROLES.ADMIN]
             );
             if (Number(admins[0].total) <= 1) {
@@ -272,7 +275,7 @@ const deleteUser = async (req, res) => {
             }
         }
 
-        await pool.query("DELETE FROM users WHERE id = ?", [req.params.id]);
+        await pool.query("DELETE FROM usuarios WHERE id = ?", [req.params.id]);
         res.status(200).json({ message: "usuario eliminado" });
     } catch (error) {
         console.log(error.message);
@@ -333,12 +336,14 @@ const formStats = async (source, dateKeys) => {
         return { ...base, message: "Tabla no disponible — pendiente de migración" };
     }
 
+    const dateExpression = source.dateExpression ?? "??";
+    const params = source.dateExpression ? [source.table] : [source.dateColumn, source.table];
     const [rows] = await pool.query(
-        `SELECT DATE_FORMAT(??, '%Y-%m-%d') AS dia, COUNT(*) AS total
+        `SELECT DATE_FORMAT(${dateExpression}, '%Y-%m-%d') AS dia, COUNT(*) AS total
            FROM ??
           GROUP BY dia
           ORDER BY dia`,
-        [source.dateColumn, source.table]
+        params
     );
 
     const sinFecha = rows

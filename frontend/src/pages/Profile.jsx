@@ -67,7 +67,7 @@ export const Profile = () => {
   const onSubmit = handleSubmit(async (values) => {
     try {
       /* El servidor solo acepta el correo: nunca enviamos el formulario completo. */
-      const updated = await updateProfile({ email: values.email })
+      const updated = await updateProfile({ correo: values.correo })
       setProfile(updated)
       reset(updated)
       await refreshUser()
@@ -80,9 +80,9 @@ export const Profile = () => {
   const onChangePassword = handlePasswordSubmit(async (values) => {
     try {
       await changePassword({
-        currentPassword: values.currentPassword,
-        newPassword: values.newPassword,
-        confirmPassword: values.confirmPassword,
+        contrasenaActual: values.contrasenaActual,
+        contrasenaNueva: values.contrasenaNueva,
+        confirmarContrasena: values.confirmarContrasena,
       })
       resetPassword()
       toast.success("Tu clave se actualizó correctamente")
@@ -128,7 +128,7 @@ export const Profile = () => {
                       type="text"
                       className={readonlyCls}
                       disabled
-                      {...register("fname")}
+                      {...register("nombre")}
                     />
                   </ProfileField>
 
@@ -137,7 +137,7 @@ export const Profile = () => {
                       type="text"
                       className={readonlyCls}
                       disabled
-                      {...register("lname")}
+                      {...register("apellido")}
                     />
                   </ProfileField>
                 </div>
@@ -161,16 +161,17 @@ export const Profile = () => {
                       maxLength={12}
                       className={readonlyCls}
                       disabled
-                      {...register("phone")}
+                      {...register("telefono")}
                     />
                   </ProfileField>
                 </div>
 
-                <ProfileField label="Correo institucional" error={errors.email?.message}>
+                <ProfileField label="Correo institucional" error={errors.correo?.message}>
                   <input
                     type="email"
+                    maxLength={50}
                     className={inputCls}
-                    {...register("email", {
+                    {...register("correo", {
                       required: { value: true, message: "El correo es obligatorio" },
                       pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Introduce un correo válido" },
                     })}
@@ -222,7 +223,7 @@ export const Profile = () => {
                 <div>
                   <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Usuario</dt>
                   <dd className="mt-0.5 font-semibold text-slate-800">
-                    {profile.fname} {profile.lname}
+                    {profile.nombre} {profile.apellido}
                   </dd>
                 </div>
                 <div>
@@ -238,8 +239,8 @@ export const Profile = () => {
                 <div>
                   <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Estatus</dt>
                   <dd className="mt-1">
-                    <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${profile.status === "activado" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
-                      {profile.status ?? "—"}
+                    <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${profile.estatus === "activado" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
+                      {profile.estatus ?? "—"}
                     </span>
                   </dd>
                 </div>
@@ -260,37 +261,37 @@ export const Profile = () => {
               </p>
 
               <form className="mt-6 grid gap-4 sm:grid-cols-3" onSubmit={onChangePassword} noValidate>
-                <ProfileField label="Clave actual" error={passwordErrors.currentPassword?.message}>
+                <ProfileField label="Clave actual" error={passwordErrors.contrasenaActual?.message}>
                   <input
                     type="password"
                     autoComplete="current-password"
                     className={inputCls}
-                    {...registerPassword("currentPassword", {
+                    {...registerPassword("contrasenaActual", {
                       required: { value: true, message: "Introduce tu clave actual" },
                     })}
                   />
                 </ProfileField>
 
-                <ProfileField label="Nueva clave" error={passwordErrors.newPassword?.message}>
+                <ProfileField label="Nueva clave" error={passwordErrors.contrasenaNueva?.message}>
                   <input
                     type="password"
                     autoComplete="new-password"
                     className={inputCls}
-                    {...registerPassword("newPassword", {
+                    {...registerPassword("contrasenaNueva", {
                       required: { value: true, message: "Introduce la nueva clave" },
                       minLength: { value: 6, message: "Mínimo 6 caracteres" },
                     })}
                   />
                 </ProfileField>
 
-                <ProfileField label="Confirmar nueva clave" error={passwordErrors.confirmPassword?.message}>
+                <ProfileField label="Confirmar nueva clave" error={passwordErrors.confirmarContrasena?.message}>
                   <input
                     type="password"
                     autoComplete="new-password"
                     className={inputCls}
-                    {...registerPassword("confirmPassword", {
+                    {...registerPassword("confirmarContrasena", {
                       required: { value: true, message: "Confirma la nueva clave" },
-                      validate: (value) => value === getPasswordValues("newPassword") || "Las claves no coinciden",
+                      validate: (value) => value === getPasswordValues("contrasenaNueva") || "Las claves no coinciden",
                     })}
                   />
                 </ProfileField>

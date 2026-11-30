@@ -10,8 +10,13 @@ Content-Type: application/json
 
 {
     "rol_id": 1,
-    "nombre": "Usuario de Prueba 2",
-    "email": "usuario.prueba2@gmail.com",
+    "nombre": "Usuario",
+    "apellido": "de Prueba",
+    "direccion_id": 7,
+    "ci": "12.345.678",
+    "correo": "usuario.prueba2@gmail.com",
+    "telefono": "0412-1234567",
+    "contrasena": "123456",
     "estatus": "desactivado"
 }
 
@@ -20,9 +25,12 @@ PUT http://localhost:4000/api/users/4
 Content-Type: application/json
 
 {
-    "rol_id": 1,
-    "nombre": "Usuario de Editado",
-    "email": "usuario.editado@gmail.com",
+    "nombre": "Usuario",
+    "apellido": "Editado",
+    "direccion_id": 7,
+    "ci": "12.345.678",
+    "correo": "usuario.editado@gmail.com",
+    "telefono": "0412-1234567",
     "estatus": "desactivado"
 }
 
@@ -34,8 +42,8 @@ POST http://localhost:4000/api/auth/login
 Content-Type: application/json
 
 {
-    "email": "usuario@ejemplo.com",
-    "password": "123456",
+    "correo": "usuario@ejemplo.com",
+    "contrasena": "123456",
     "remember": true
 }
 
@@ -46,39 +54,38 @@ GET http://localhost:4000/api/auth/me
 POST http://localhost:4000/api/auth/logout
 
 ### getProfile (requiere la cookie del login)
-GET http://localhost:4001/api/profile
+GET http://localhost:4000/api/profile
 
 ### updateProfile (solo se actualiza el correo; los demas campos se ignoran)
-PUT http://localhost:4001/api/profile
+PUT http://localhost:4000/api/profile
 Content-Type: application/json
 
 {
-    "email": "usuario@ejemplo.com",
-    "fname": "CAMBIO IGNORADO"
+    "correo": "usuario@ejemplo.com",
+    "nombre": "CAMBIO IGNORADO"
 }
 
 ### changeUserPassword (solo admin; el id debe ser de OTRO usuario)
-PATCH http://localhost:4001/api/admin/users/2/password
+PATCH http://localhost:4000/api/admin/users/2/password
 Content-Type: application/json
 
 {
-    "newPassword": "nuevaClave123",
-    "confirmPassword": "nuevaClave123"
+    "contrasenaNueva": "nuevaClave123",
+    "confirmarContrasena": "nuevaClave123"
 }
 
 ### changePassword (requiere la clave actual)
-PUT http://localhost:4001/api/profile/password
+PUT http://localhost:4000/api/profile/password
 Content-Type: application/json
 
 {
-    "currentPassword": "123456",
-    "newPassword": "nuevaClave123",
-    "confirmPassword": "nuevaClave123"
+    "contrasenaActual": "123456",
+    "contrasenaNueva": "nuevaClave123",
+    "confirmarContrasena": "nuevaClave123"
 }
 
 ### searchInspecciones (filtros combinados con OR; requiere cookie)
-GET http://localhost:4001/api/siroh/inspecciones?id=9&ficha_n=01-02&fecha=2026-11-26
+GET http://localhost:4000/api/siroh/inspecciones?id=9&ficha_n=01-02&fecha=2026-11-26
 
 ### searchInspecciones (sin filtros = todas las fichas)
-GET http://localhost:4001/api/siroh/inspecciones
-# write-test-2
+GET http://localhost:4000/api/siroh/inspecciones

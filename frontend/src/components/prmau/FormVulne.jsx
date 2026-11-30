@@ -18,8 +18,6 @@ import { useFormSubmit } from "./useFormSubmit"
 
 import { useEffect, useState } from "react"
 import {
-    getVulnManzanas,
-    getVulnOrganizaciones,
     getVulnParroquias,
     getVulnSectores,
     submitVulnerabilidad,
@@ -60,7 +58,7 @@ export const FormVulne = () => {
         1. El codigo catastral debe ser de 36 caracteres en total (contando los guiones)
             01-001-012-U01-001-003-000-000-00-00
             
-        2. El usuario puede escribir en el input del codigo catastral a partir del caracter 23 (despues del guion de la manzana)
+        2. El usuario puede escribir en el input del codigo catastral a partir del caracter 23 (despues del guion del sector)
         
         3. Se debe respetar el formato del codigo catastral. (maximo de caracterees y guiones)
 
@@ -70,17 +68,13 @@ export const FormVulne = () => {
     // las listas se actualizan conectando con la base de datos
     const [listParroquias, setListParroquias] = useState([])
     const [listSectores, setListSectores] = useState([])
-    const [listManzanas, setListManzanas] = useState([])
-    const [listOrganizaciones, setListOrganizaciones] = useState([])
 
     // los filtros usan el id para filtrar usando la llave foranea
     const [parroquiaFilter, setParroquiaFilter] = useState(0)
-    const [sectorFilter, setSectorFilter] = useState(0)
 
     // se controla el valor de los campos para activar el input de codigo catastral
     const [parroquia, setParroquia] = useState(null)
     const [sector, setSector] = useState(null)
-    const [manzana, setManzana] = useState(null)
 
     const { submitStatus, submitting, handleSubmit } = useFormSubmit({
         submit: submitVulnerabilidad,
@@ -110,7 +104,7 @@ export const FormVulne = () => {
 
     }, [])
 
-    // Buscar sectores y organizaciones
+    // Buscar sectores
     useEffect(()=>{
         
         if(parroquiaFilter === 0) return
@@ -126,68 +120,34 @@ export const FormVulne = () => {
         }
         fetchSectores()
 
-        const fetchOrganizaciones = async ()=>{
-            try {
-                const result = await getVulnOrganizaciones(parroquiaFilter)
-                setListOrganizaciones(Array.isArray(result) ? result : [])
-            } catch {
-                // TODO(backend): cargar organizaciones desde la API de vulnerabilidad.
-                setListOrganizaciones([])
-            }
-        }
-        fetchOrganizaciones()
-
     }, [parroquiaFilter])
 
-    // Buscar Manzanas
-    useEffect(()=>{
-        if(sectorFilter === 0) return
-
-        const fetchManzanas = async ()=>{
-            try {
-                const result = await getVulnManzanas(sectorFilter)
-                setListManzanas(Array.isArray(result) ? result : [])
-            } catch {
-                // TODO(backend): cargar manzanas desde la API de vulnerabilidad.
-                setListManzanas([])
-            }
-        }
-        fetchManzanas()
-        
-    },[sectorFilter])
-
     const handleParroquia = (e)=>{
-        let [id, cod] = e.target.value.split(",")
+        const [id, cod] = e.target.value.split(",")
+        const parroquiaId = parseInt(id, 10) || 0
 
-        let arr = [ ...codCatastro]
-        arr[2] = cod || "000"
-
-        setParroquia(e.target.value)
-        setCodCatastro(arr)
-        setParroquiaFilter(parseInt(id, 10) || 0)
+        setParroquia(parroquiaId ? e.target.value : null)
+        setParroquiaFilter(parroquiaId)
+        setSector(null)
+        setListSectores([])
+        setCodCatastro((current) => {
+            const arr = [ ...current]
+            arr[2] = parroquiaId ? (cod || "000") : "000"
+            arr[4] = "000"
+            return arr
+        })
     }
 
     const handleSector = (e)=>{
-        
-        let [id, cod] = e.target.value.split(",")
+        const [id, cod] = e.target.value.split(",")
+        const sectorId = parseInt(id, 10) || 0
 
-        let arr = [ ...codCatastro]
-        arr[4] = cod || "000"
-        
-        setSector(e.target.value)
-        setCodCatastro(arr)
-        setSectorFilter(parseInt(id, 10) || 0)
-    }
-
-    const handleManzana = (e)=>{
-        
-        let cod = (e.target.value || "").split(",")[1]
-
-        let arr = [ ...codCatastro]
-        arr[5] = cod || "000"
-        
-        setManzana(e.target.value)
-        setCodCatastro(arr)
+        setSector(sectorId ? e.target.value : null)
+        setCodCatastro((current) => {
+            const arr = [ ...current]
+            arr[4] = sectorId ? (cod || "000") : "000"
+            return arr
+        })
     }
 
     const handleCodCatastral = (e)=>{
@@ -243,11 +203,9 @@ export const FormVulne = () => {
                     <FormSectionSubTitle text={"Informacion del catastro"}/>
                     <PrmauFormRow>
                         <FormSelect inputName="parroquia" label="Parroquia" optionList={listParroquias} actionHandler={handleParroquia}/>
-                        <FormSelect inputName="sector" label="Sector" optionList={listSectores} filter={parroquiaFilter} actionHandler={handleSector}/>
-                        <FormSelect inputName="manzana" label="Manzana" optionList={listManzanas} filter={parroquiaFilter} actionHandler={handleManzana}/>
+                        <FormSelect key={`sector-${parroquiaFilter}`} inputName="sector" label="Sector" optionList={listSectores} filter={parroquiaFilter} actionHandler={handleSector}/>
                     </PrmauFormRow>
                     <PrmauFormRow>
-                        <FormSelect inputName="organizacion" label="Organizacion" optionList={listOrganizaciones} filter={parroquiaFilter}/>
                         {/* CODIGO CATASTRAL Debo ver si pongo esto en un componente */}
                         <div className="flex flex-col">
                             <label className="
@@ -266,7 +224,7 @@ export const FormVulne = () => {
                                 type="text" 
                                 name="cod_catastral"
                                 id="cod_catastro"
-                                readOnly={ !(parroquia && sector && manzana) } // activar el input cuando se hayan seleccionando parroquia, sector y manzana
+                                readOnly={ !(parroquia && sector) } // activar el input al seleccionar parroquia y sector
                                 required
                                 value={codCatastro.join("-")}
                                 onChange={handleCodCatastral}

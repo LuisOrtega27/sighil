@@ -9,6 +9,7 @@ const COLUMNAS_PROTEGIDAS = new Set([
     "user_id",
     "finalizado",
     "modification",
+    "fecha_transcripcion",
     "created_at",
     "updated_at",
 ]);

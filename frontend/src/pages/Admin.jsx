@@ -15,7 +15,7 @@ import TopNavbar from "../components/TopNavbar"
 import { PROFILE_AREAS } from "../config/profile"
 import { useAuth } from "../context/auth"
 
-const STATUSES = ["pendiente", "activado", "desactivado"]
+const ESTATUSES = ["pendiente", "activado", "desactivado"]
 const RANGES = [
     { value: 7, label: "7 días" },
     { value: 30, label: "30 días" },
@@ -40,10 +40,10 @@ const formatDay = (key) => {
     return `${day}/${month}/${year}`
 }
 
-const statusCls = (status) =>
-    status === "activado"
+const statusCls = (estatus) =>
+    estatus === "activado"
         ? "bg-emerald-100 text-emerald-700"
-        : status === "pendiente"
+        : estatus === "pendiente"
             ? "bg-amber-100 text-amber-700"
             : "bg-slate-200 text-slate-600"
 
@@ -102,13 +102,13 @@ export const Admin = () => {
         setPasswordId(null)
         setEditingId(target.id)
         reset({
-            fname: target.fname ?? "",
-            lname: target.lname ?? "",
+            nombre: target.nombre ?? "",
+            apellido: target.apellido ?? "",
             ci: target.ci ?? "",
-            phone: target.phone ?? "",
-            email: target.email ?? "",
+            telefono: target.telefono ?? "",
+            correo: target.correo ?? "",
             direccion_id: target.direccion_id ?? "",
-            status: target.status ?? "pendiente",
+            estatus: target.estatus ?? "pendiente",
         })
     }
 
@@ -148,8 +148,8 @@ export const Admin = () => {
         setBusyId(passwordId)
         try {
             await changeAdminUserPassword(passwordId, {
-                newPassword: values.newPassword,
-                confirmPassword: values.confirmPassword,
+                contrasenaNueva: values.contrasenaNueva,
+                confirmarContrasena: values.confirmarContrasena,
             })
             setPasswordId(null)
             resetPasswordForm()
@@ -176,7 +176,7 @@ export const Admin = () => {
     }
 
     const handleDelete = async (target) => {
-        if (!window.confirm(`¿Eliminar al usuario ${target.fname} ${target.lname}?`)) return
+        if (!window.confirm(`¿Eliminar al usuario ${target.nombre} ${target.apellido}?`)) return
         setBusyId(target.id)
         try {
             await deleteAdminUser(target.id)
@@ -246,20 +246,20 @@ export const Admin = () => {
                                             {editingId === row.id ? (
                                                 <td colSpan={7} className="bg-slate-50 px-3 py-4">
                                                     <form onSubmit={onUpdate} noValidate className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                                                        <AdminField label="Nombre" error={errors.fname?.message}>
-                                                            <input type="text" className={inputCls} {...register("fname", { required: "Obligatorio", pattern: { value: /.{4,}/, message: "Mínimo 4 caracteres" } })} />
+                                                        <AdminField label="Nombre" error={errors.nombre?.message}>
+                                                            <input type="text" maxLength={100} className={inputCls} {...register("nombre", { required: "Obligatorio", pattern: { value: /.{4,}/, message: "Mínimo 4 caracteres" } })} />
                                                         </AdminField>
-                                                        <AdminField label="Apellido" error={errors.lname?.message}>
-                                                            <input type="text" className={inputCls} {...register("lname", { required: "Obligatorio", pattern: { value: /.{4,}/, message: "Mínimo 4 caracteres" } })} />
+                                                        <AdminField label="Apellido" error={errors.apellido?.message}>
+                                                            <input type="text" maxLength={50} className={inputCls} {...register("apellido", { required: "Obligatorio", pattern: { value: /.{4,}/, message: "Mínimo 4 caracteres" } })} />
                                                         </AdminField>
                                                         <AdminField label="Cédula" error={errors.ci?.message}>
                                                             <input type="text" maxLength={10} className={inputCls} {...register("ci", { required: "Obligatoria", pattern: { value: /^\d{1,2}\.\d{3}\.\d{3}$/, message: "Formato 00.000.000" } })} />
                                                         </AdminField>
-                                                        <AdminField label="Teléfono" error={errors.phone?.message}>
-                                                            <input type="text" maxLength={12} className={inputCls} {...register("phone", { required: "Obligatorio", pattern: { value: /^\d{4}-\d{7}$/, message: "Formato 0000-0000000" } })} />
+                                                        <AdminField label="Teléfono" error={errors.telefono?.message}>
+                                                            <input type="text" maxLength={12} className={inputCls} {...register("telefono", { required: "Obligatorio", pattern: { value: /^\d{4}-\d{7}$/, message: "Formato 0000-0000000" } })} />
                                                         </AdminField>
-                                                        <AdminField label="Correo" error={errors.email?.message}>
-                                                            <input type="email" className={inputCls} {...register("email", { required: "Obligatorio", pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Correo inválido" } })} />
+                                                        <AdminField label="Correo" error={errors.correo?.message}>
+                                                            <input type="email" maxLength={50} className={inputCls} {...register("correo", { required: "Obligatorio", pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Correo inválido" } })} />
                                                         </AdminField>
                                                         <AdminField label="Área" error={errors.direccion_id?.message}>
                                                             <select className={inputCls} {...register("direccion_id", { required: "Obligatoria" })}>
@@ -268,10 +268,10 @@ export const Admin = () => {
                                                                 ))}
                                                             </select>
                                                         </AdminField>
-                                                        <AdminField label="Estatus" error={errors.status?.message}>
-                                                            <select className={inputCls} {...register("status", { required: "Obligatorio" })}>
-                                                                {STATUSES.map((status) => (
-                                                                    <option key={status} value={status}>{status}</option>
+                                                        <AdminField label="Estatus" error={errors.estatus?.message}>
+                                                            <select className={inputCls} {...register("estatus", { required: "Obligatorio" })}>
+                                                                {ESTATUSES.map((estatus) => (
+                                                                    <option key={estatus} value={estatus}>{estatus}</option>
                                                                 ))}
                                                             </select>
                                                         </AdminField>
@@ -296,11 +296,11 @@ export const Admin = () => {
                                             ) : passwordId === row.id ? (
                                                 <td colSpan={7} className="bg-slate-50 px-3 py-4">
                                                     <form onSubmit={onPasswordSubmit} noValidate className="grid gap-3 sm:grid-cols-2">
-                                                        <AdminField label="Nueva clave" error={passwordErrors.newPassword?.message}>
-                                                            <input type="password" autoComplete="new-password" className={inputCls} {...registerPassword("newPassword", { required: "Obligatoria", minLength: { value: 6, message: "Mínimo 6 caracteres" } })} />
+                                                        <AdminField label="Nueva clave" error={passwordErrors.contrasenaNueva?.message}>
+                                                            <input type="password" autoComplete="new-password" className={inputCls} {...registerPassword("contrasenaNueva", { required: "Obligatoria", minLength: { value: 6, message: "Mínimo 6 caracteres" } })} />
                                                         </AdminField>
-                                                        <AdminField label="Confirmar clave" error={passwordErrors.confirmPassword?.message}>
-                                                            <input type="password" autoComplete="new-password" className={inputCls} {...registerPassword("confirmPassword", { required: "Obligatoria", validate: (value) => value === getPasswordValues("newPassword") || "Las claves no coinciden" })} />
+                                                        <AdminField label="Confirmar clave" error={passwordErrors.confirmarContrasena?.message}>
+                                                            <input type="password" autoComplete="new-password" className={inputCls} {...registerPassword("confirmarContrasena", { required: "Obligatoria", validate: (value) => value === getPasswordValues("contrasenaNueva") || "Las claves no coinciden" })} />
                                                         </AdminField>
                                                         <div className="flex items-end gap-2 sm:col-span-2">
                                                             <button
@@ -323,13 +323,13 @@ export const Admin = () => {
                                             ) : (
                                                 <>
                                                     <td className={`${tdCls} font-semibold text-slate-900`}>
-                                                        {row.fname} {row.lname}
+                                                        {row.nombre} {row.apellido}
                                                     </td>
-                                                    <td className={tdCls}>{row.email}</td>
+                                                    <td className={tdCls}>{row.correo}</td>
                                                     <td className={`${tdCls} font-mono`}>{row.ci ?? "—"}</td>
                                                     <td className={tdCls}>
                                                         <select
-                                                            aria-label={`Rol de ${row.fname} ${row.lname}`}
+                                                            aria-label={`Rol de ${row.nombre} ${row.apellido}`}
                                                             value={row.rol_id}
                                                             disabled={busyId === row.id || Number(row.id) === Number(user?.id)}
                                                             onChange={(event) => handleRoleChange(row, event.target.value)}
@@ -342,8 +342,8 @@ export const Admin = () => {
                                                     </td>
                                                     <td className={tdCls}>{row.direccion ?? "—"}</td>
                                                     <td className={tdCls}>
-                                                        <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${statusCls(row.status)}`}>
-                                                            {row.status ?? "—"}
+                                                        <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${statusCls(row.estatus)}`}>
+                                                            {row.estatus ?? "—"}
                                                         </span>
                                                     </td>
                                                     <td className={tdCls}>

@@ -5,6 +5,10 @@
 
 const PASSWORD_KEYS = new Set([
     "password",
+    "contrasena",
+    "contrasenaactual",
+    "contrasenanueva",
+    "confirmarcontrasena",
     "currentpassword",
     "newpassword",
     "confirmpassword",

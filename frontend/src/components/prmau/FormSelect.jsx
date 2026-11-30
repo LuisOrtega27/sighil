@@ -20,7 +20,7 @@ export const FormSelect = ({inputName, inputPlaceholder, label, optionList = [],
             bg-white
         " name={inputName} id={inputName} placeholder={inputPlaceholder} onChange={actionHandler}>
 
-            <option>--{label}--</option>
+            <option value="">--{label}--</option>
 
             { filter > 0 ?
 
