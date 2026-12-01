@@ -6,6 +6,7 @@ export const FormSelect = ({
     onChange,
     disabled = false,
     required = false,
+    ...rest
 }) => {
 
     const items = Array.isArray(optionList) ? optionList : []
@@ -27,7 +28,7 @@ export const FormSelect = ({
             text-xs
             bg-white
             disabled:cursor-not-allowed disabled:opacity-50
-        " name={inputName} id={inputName} value={value} onChange={onChange} disabled={disabled} required={required}>
+        " name={inputName} id={inputName} value={value} onChange={onChange} disabled={disabled} required={required} {...rest}>
 
             <option value="">--{label}--</option>
 

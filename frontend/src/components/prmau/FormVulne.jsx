@@ -18,6 +18,7 @@ import { useFormSubmit } from "./useFormSubmit"
 import { buildCodigoCatastral } from "./codigoCatastral"
 
 import { useEffect, useState } from "react"
+import { useForm, useWatch } from "react-hook-form"
 import { getParroquias, getSectores } from "../../api/catalogos"
 import { getVulnManzanas, submitVulnerabilidad } from "../../api/prmau"
 
@@ -72,12 +73,35 @@ export const FormVulne = () => {
     const [parroquias, setParroquias] = useState([])
     const [sectores, setSectores] = useState([])
     const [manzanas, setManzanas] = useState([])
-
-    const [parroquiaId, setParroquiaId] = useState("")
-    const [sectorId, setSectorId] = useState("")
-    const [manzanaId, setManzanaId] = useState("")
-    const [parcela, setParcela] = useState("")
     const [catalogError, setCatalogError] = useState(false)
+
+    const {
+        register,
+        control,
+        handleSubmit: handleFormSubmit,
+        setValue,
+        reset,
+    } = useForm({
+        defaultValues: {
+            parroquia: "",
+            sector: "",
+            manzana: "",
+            parcela: "",
+        },
+    })
+
+    const [parroquiaId = "", sectorId = "", manzanaId = "", parcela = ""] = useWatch({
+        control,
+        name: ["parroquia", "sector", "manzana", "parcela"],
+    })
+
+    const parroquiaRegister = register("parroquia", { required: true })
+    const sectorRegister = register("sector", { required: true })
+    const manzanaRegister = register("manzana", { required: true })
+    const parcelaRegister = register("parcela", {
+        required: true,
+        pattern: /^[0-9]{1,3}$/,
+    })
 
     /* Estado y municipio son fijos: solo hay una fila de cada uno en la BD.
        Parroquia se carga una sola vez y alimenta la cascada sector/manzana. */
@@ -137,32 +161,26 @@ export const FormVulne = () => {
        opciones) para evitar que el codigo catastral quede armado con datos
        de otra ubicacion. */
     const handleParroquiaChange = (event) => {
-        setParroquiaId(event.target.value)
-        setSectorId("")
-        setManzanaId("")
+        parroquiaRegister.onChange(event)
+        setValue("sector", "")
+        setValue("manzana", "")
         setSectores([])
         setManzanas([])
     }
 
     const handleSectorChange = (event) => {
-        setSectorId(event.target.value)
-        setManzanaId("")
+        sectorRegister.onChange(event)
+        setValue("manzana", "")
         setManzanas([])
     }
 
-    const handleManzanaChange = (event) => {
-        setManzanaId(event.target.value)
-    }
-
     const handleParcelaChange = (event) => {
-        setParcela(event.target.value.replace(/\D/g, "").slice(0, 3))
+        event.target.value = event.target.value.replace(/\D/g, "").slice(0, 3)
+        parcelaRegister.onChange(event)
     }
 
     const handleReset = () => {
-        setParroquiaId("")
-        setSectorId("")
-        setManzanaId("")
-        setParcela("")
+        reset()
         setSectores([])
         setManzanas([])
     }
@@ -179,22 +197,24 @@ export const FormVulne = () => {
         parcela,
     })
 
-    const { submitStatus, submitting, handleSubmit } = useFormSubmit({
+    const { submitStatus, submitting, submitValues } = useFormSubmit({
         submit: submitVulnerabilidad,
-        buildPayload: (payload) => {
-            payload.cod_catastral = codigoCatastral
-            return payload
-        },
+        buildPayload: (payload) => ({
+            ...payload,
+            cod_catastral: codigoCatastral,
+        }),
         successMessage: (res) => `Formulario de vulnerabilidad enviado correctamente${res?.id ? ` (ID: ${res.id})` : ""}.`,
         errorMessage: "No se pudo enviar el formulario de vulnerabilidad.",
     })
+
+    const onSubmit = handleFormSubmit(submitValues)
 
     // CONECCION CON LA BASE DE DATOS
 
   return (
     <FormContainer>
         
-        <form onSubmit={handleSubmit} onReset={handleReset} >
+        <form onSubmit={onSubmit} onReset={handleReset} >
 
             <FormHeader title="REGISTRO DE VULNERABILIDAD FÍSICA (IMGRAD)"/>
 
@@ -217,11 +237,11 @@ export const FormVulne = () => {
 
                     <PrmauFormRow>
 
-                        <FormGroup inputName="n_ficha" label={"Nº CONTROL"}/>
+                        <FormGroup {...register("n_ficha")} inputName="n_ficha" label={"Nº CONTROL"}/>
 
-                        <FormGroup inputType={"date"} inputName="fch_transcrip" label={"Fecha"}/>
+                        <FormGroup {...register("fch_transcrip")} inputType={"date"} inputName="fch_transcrip" label={"Fecha"}/>
                         
-                        <FormGroup inputType={"date"} inputName="fch_levan" label={"Fecha Levantamiento"}/>
+                        <FormGroup {...register("fch_levan")} inputType={"date"} inputName="fch_levan" label={"Fecha Levantamiento"}/>
 
                     </PrmauFormRow>
                     
@@ -242,6 +262,7 @@ export const FormVulne = () => {
                         />
 
                         <FormSelect
+                            {...parroquiaRegister}
                             inputName="parroquia"
                             label="Parroquia"
                             optionList={parroquias}
@@ -251,6 +272,7 @@ export const FormVulne = () => {
                         />
 
                         <FormSelect
+                            {...sectorRegister}
                             inputName="sector"
                             label="Sector"
                             optionList={sectores}
@@ -261,16 +283,17 @@ export const FormVulne = () => {
                         />
 
                         <FormSelect
+                            {...manzanaRegister}
                             inputName="manzana"
                             label="Manzana"
                             optionList={manzanas}
                             value={manzanaId}
-                            onChange={handleManzanaChange}
                             disabled={!sectorId}
                             required
                         />
 
                         <FormGroup
+                            {...parcelaRegister}
                             inputName="parcela"
                             label={"Parcela"}
                             value={parcela}
@@ -297,20 +320,20 @@ export const FormVulne = () => {
 
                     <FormSectionSubTitle text={"Informacion de la persona"}/>
                     <PrmauFormRow>
-                        <FormGroup inputName="apellidos_nombres" label={"Apellidos y Nombres del Ocupante"}/>
-                        <FormGroup inputName="cedula" label={"Cédula de Identidad"}/>
+                        <FormGroup {...register("apellidos_nombres")} inputName="apellidos_nombres" label={"Apellidos y Nombres del Ocupante"}/>
+                        <FormGroup {...register("cedula")} inputName="cedula" label={"Cédula de Identidad"}/>
                     </PrmauFormRow>
                     <PrmauFormRow>
-                        <FormGroup inputName="tlf_celular" label={"Teléfono Celular"}/>
-                        <FormGroup inputName="tlf_local" label={"Teléfono Local"}/>
+                        <FormGroup {...register("tlf_celular")} inputName="tlf_celular" label={"Teléfono Celular"}/>
+                        <FormGroup {...register("tlf_local")} inputName="tlf_local" label={"Teléfono Local"}/>
                     </PrmauFormRow>
 
                     <FormSectionSubTitle text={"Condicion"}/>
 
                     <FormCheckboxGrid>
                         {/* Hay que cambiar la base de datos */}
-                        <CheckboxItem inputType="radio" inputName="condicion_ocupante" label={"Propietario"}/>
-                        <CheckboxItem inputType="radio" inputName="condicion_ocupante" label={"Inquilino / Ausente"}/>
+                        <CheckboxItem {...register("condicion_ocupante")} inputType="radio" inputName="condicion_ocupante" label={"Propietario"}/>
+                        <CheckboxItem {...register("condicion_ocupante")} inputType="radio" inputName="condicion_ocupante" label={"Inquilino / Ausente"}/>
                     </FormCheckboxGrid>
                     
                 </FormSection>
@@ -321,28 +344,28 @@ export const FormVulne = () => {
 
                     <FormSectionSubTitle text={"Emplazamiento de la Parcela en el Terreno:"}/>
                     <FormCheckboxGrid>
-                        <CheckboxItem inputName={"emplazamiento_parcela"} label={"Al Borde del Talud"}/>
-                        <CheckboxItem inputName={"emplazamiento_parcela"} label={"Sobre el Talud"}/>
-                        <CheckboxItem inputName={"emplazamiento_parcela"} label={"Al Pie del Talud"}/>
+                        <CheckboxItem {...register("emplazamiento_parcela")} inputName={"emplazamiento_parcela"} label={"Al Borde del Talud"}/>
+                        <CheckboxItem {...register("emplazamiento_parcela")} inputName={"emplazamiento_parcela"} label={"Sobre el Talud"}/>
+                        <CheckboxItem {...register("emplazamiento_parcela")} inputName={"emplazamiento_parcela"} label={"Al Pie del Talud"}/>
                     </FormCheckboxGrid>
 
                     <FormSectionSubTitle text={"Factores de Riesgo e Inestabilidad del Entorno:"}/>
                     <FormCheckboxGrid>
-                        <CheckboxItem inputName={"factores_riesgo"} label={"Deslizamientos o Derrumbes Recientes"}/>
-                        <CheckboxItem inputName={"factores_riesgo"} label={"Árboles y/o Postes Inclinados"}/>
-                        <CheckboxItem inputName={"factores_riesgo"} label={"Grietas y Hundimientos en Calles/Escaleras"}/>
-                        <CheckboxItem inputName={"factores_riesgo"} label={"Grietas y Hundimientos en el Terreno"}/>
-                        <CheckboxItem inputName={"factores_riesgo"} label={"Botes de Agua (Blanca y/o Servida)"}/>
-                        <CheckboxItem inputName={"factores_riesgo"} label={"Terreno Húmedo (Sobresaturado)"}/>
-                        <CheckboxItem inputName={"factores_riesgo"} label={"Socavación (Por Acción Humana)"}/>
-                        <CheckboxItem inputName={"factores_riesgo"} label={"Procesos Erosivos Activos"}/>
-                        <CheckboxItem inputName={"factores_riesgo"} label={"Cauces o Quebradas Adyacentes"}/>
-                        <CheckboxItem inputName={"factores_riesgo"} label={"Botaderos de Basura en las Cercanías"}/>
+                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Deslizamientos o Derrumbes Recientes"}/>
+                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Árboles y/o Postes Inclinados"}/>
+                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Grietas y Hundimientos en Calles/Escaleras"}/>
+                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Grietas y Hundimientos en el Terreno"}/>
+                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Botes de Agua (Blanca y/o Servida)"}/>
+                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Terreno Húmedo (Sobresaturado)"}/>
+                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Socavación (Por Acción Humana)"}/>
+                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Procesos Erosivos Activos"}/>
+                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Cauces o Quebradas Adyacentes"}/>
+                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Botaderos de Basura en las Cercanías"}/>
                     </FormCheckboxGrid>
 
                     <FormSectionSubTitle text={"Observaciones:"}/>
                     <PrmauFormRow>
-                        <FormGroup inputType={"textarea"} inputName={"obs_parcela"} />
+                        <FormGroup {...register("obs_parcela")} inputType={"textarea"} inputName={"obs_parcela"} />
                     </PrmauFormRow>
                 </FormSection>
 
@@ -355,27 +378,27 @@ export const FormVulne = () => {
 
                     <PrmauFormRow>
                         <PrmauFormRow>
-                            <CheckboxItem inputType="radio" inputName={"tipo_vivienda"} label={"Unifamiliar"}/>
-                            <CheckboxItem inputType="radio" inputName={"tipo_vivienda"} label={"Multifamiliar"}/>
+                            <CheckboxItem {...register("tipo_vivienda")} inputType="radio" inputName={"tipo_vivienda"} label={"Unifamiliar"}/>
+                            <CheckboxItem {...register("tipo_vivienda")} inputType="radio" inputName={"tipo_vivienda"} label={"Multifamiliar"}/>
                         </PrmauFormRow>
-                        <FormGroup inputType="number" inputName={"n_pisos"} label={"N° de Pisos"}/>
-                        <FormGroup inputType="number" inputName={"n_entradas_indep"} label={"N° de Entradas Indep."}/>
-                        <FormGroup inputType="number" inputName={"n_familias"} label={"N° de Familias"}/>
+                        <FormGroup {...register("n_pisos")} inputType="number" inputName={"n_pisos"} label={"N° de Pisos"}/>
+                        <FormGroup {...register("n_entradas_indep")} inputType="number" inputName={"n_entradas_indep"} label={"N° de Entradas Indep."}/>
+                        <FormGroup {...register("n_familias")} inputType="number" inputName={"n_familias"} label={"N° de Familias"}/>
                     </PrmauFormRow>
 
                     <FormSectionSubTitle text={"Desglose Demográfico (N° Personas en la Vivienda: 3)"}/>
                     <PrmauFormRow>
-                            <FormGroup inputType="number" inputName={"n_lactantes"} label={"Lactantes"}/>
-                            <FormGroup inputType="number" inputName={"n_ninos"} label={"Niños"}/>
-                            <FormGroup inputType="number" inputName={"n_adultos"} label={"Adultos"}/>
-                            <FormGroup inputType="number" inputName={"n_adultos_mayores"} label={"Adultos Mayores"}/>
-                            <FormGroup inputType="number" inputName={"n_discapacitados"} label={"Discapacitados"}/>
-                            <FormGroup inputType="number" inputName={"n_personas"} label={"N° de personas"}/>
+                            <FormGroup {...register("n_lactantes")} inputType="number" inputName={"n_lactantes"} label={"Lactantes"}/>
+                            <FormGroup {...register("n_ninos")} inputType="number" inputName={"n_ninos"} label={"Niños"}/>
+                            <FormGroup {...register("n_adultos")} inputType="number" inputName={"n_adultos"} label={"Adultos"}/>
+                            <FormGroup {...register("n_adultos_mayores")} inputType="number" inputName={"n_adultos_mayores"} label={"Adultos Mayores"}/>
+                            <FormGroup {...register("n_discapacitados")} inputType="number" inputName={"n_discapacitados"} label={"Discapacitados"}/>
+                            <FormGroup {...register("n_personas")} inputType="number" inputName={"n_personas"} label={"N° de personas"}/>
                     </PrmauFormRow>
 
                     <FormSectionSubTitle text={"Observaciones"}/>
                     <PrmauFormRow>
-                        <FormGroup inputType="textarea" inputName={"obs_vivienda"} />
+                        <FormGroup {...register("obs_vivienda")} inputType="textarea" inputName={"obs_vivienda"} />
                     </PrmauFormRow>
                     
                     
@@ -387,48 +410,48 @@ export const FormVulne = () => {
 
                     <FormSectionSubTitle text={"Paredes"}/>
                     <FormCheckboxGrid>
-                        <CheckboxItem inputName={"paredes"} label={"Zinc"}/>
-                        <CheckboxItem inputName={"paredes"} label={"Madera"}/>
-                        <CheckboxItem inputName={"paredes"} label={"Bahareque / Adobe"}/>
-                        <CheckboxItem inputName={"paredes"} label={"Cartón"}/>
-                        <CheckboxItem inputName={"paredes"} label={"Bloques Cemento / Arcilla"}/>
-                        <FormGroup inputName={"paredes_otros"} label={"Otros (especificar)"}/>
+                        <CheckboxItem {...register("paredes")} inputName={"paredes"} label={"Zinc"}/>
+                        <CheckboxItem {...register("paredes")} inputName={"paredes"} label={"Madera"}/>
+                        <CheckboxItem {...register("paredes")} inputName={"paredes"} label={"Bahareque / Adobe"}/>
+                        <CheckboxItem {...register("paredes")} inputName={"paredes"} label={"Cartón"}/>
+                        <CheckboxItem {...register("paredes")} inputName={"paredes"} label={"Bloques Cemento / Arcilla"}/>
+                        <FormGroup {...register("paredes_otros")} inputName={"paredes_otros"} label={"Otros (especificar)"}/>
                     </FormCheckboxGrid>
                     
                     <FormSectionSubTitle text={"Techo / Entre Piso"}/>
                     <FormCheckboxGrid>
-                        <CheckboxItem inputName={"techo"} label={"Paja / Bambú"}/>
-                        <CheckboxItem inputName={"techo"} label={"Zinc y/o Acerolit"}/>
-                        <CheckboxItem inputName={"techo"} label={"Tabelones"}/>
-                        <CheckboxItem inputName={"techo"} label={"Losa Acero"}/>
-                        <CheckboxItem inputName={"techo"} label={"Madera"}/>
-                        <FormGroup inputName={"techo_otros"} label={"Otros (especificar)"}/>
+                        <CheckboxItem {...register("techo")} inputName={"techo"} label={"Paja / Bambú"}/>
+                        <CheckboxItem {...register("techo")} inputName={"techo"} label={"Zinc y/o Acerolit"}/>
+                        <CheckboxItem {...register("techo")} inputName={"techo"} label={"Tabelones"}/>
+                        <CheckboxItem {...register("techo")} inputName={"techo"} label={"Losa Acero"}/>
+                        <CheckboxItem {...register("techo")} inputName={"techo"} label={"Madera"}/>
+                        <FormGroup {...register("techo_otros")} inputName={"techo_otros"} label={"Otros (especificar)"}/>
                     </FormCheckboxGrid>
 
                     
                     <FormSectionSubTitle text={"Columnas"}/>
                     <FormCheckboxGrid>
-                        <CheckboxItem inputName={"columnas"} label={"Acero"}/>
-                        <CheckboxItem inputName={"columnas"} label={"Concreto Armado"}/>
-                        <CheckboxItem inputName={"columnas"} label={"Madera"}/>
-                        <CheckboxItem inputName={"columnas"} label={"Prefabricado"}/>
-                        <CheckboxItem inputName={"columnas"} label={"Ninguno"}/>
-                        <FormGroup inputName={"columnas_otros"} label={"Otros (especificar)"}/>
+                        <CheckboxItem {...register("columnas")} inputName={"columnas"} label={"Acero"}/>
+                        <CheckboxItem {...register("columnas")} inputName={"columnas"} label={"Concreto Armado"}/>
+                        <CheckboxItem {...register("columnas")} inputName={"columnas"} label={"Madera"}/>
+                        <CheckboxItem {...register("columnas")} inputName={"columnas"} label={"Prefabricado"}/>
+                        <CheckboxItem {...register("columnas")} inputName={"columnas"} label={"Ninguno"}/>
+                        <FormGroup {...register("columnas_otros")} inputName={"columnas_otros"} label={"Otros (especificar)"}/>
                     </FormCheckboxGrid>
                     
                     <FormSectionSubTitle text={"Vigas"}/>
                     <FormCheckboxGrid>
-                        <CheckboxItem inputName={"vigas"} label={"Acero"}/>
-                        <CheckboxItem inputName={"vigas"} label={"Concreto Armado"}/>
-                        <CheckboxItem inputName={"vigas"} label={"Madera"}/>
-                        <CheckboxItem inputName={"vigas"} label={"Prefabricado"}/>
-                        <CheckboxItem inputName={"vigas"} label={"Ninguno"}/>
-                        <FormGroup inputName={"vigas_otros"} label={"Otros (especificar)"}/>
+                        <CheckboxItem {...register("vigas")} inputName={"vigas"} label={"Acero"}/>
+                        <CheckboxItem {...register("vigas")} inputName={"vigas"} label={"Concreto Armado"}/>
+                        <CheckboxItem {...register("vigas")} inputName={"vigas"} label={"Madera"}/>
+                        <CheckboxItem {...register("vigas")} inputName={"vigas"} label={"Prefabricado"}/>
+                        <CheckboxItem {...register("vigas")} inputName={"vigas"} label={"Ninguno"}/>
+                        <FormGroup {...register("vigas_otros")} inputName={"vigas_otros"} label={"Otros (especificar)"}/>
                     </FormCheckboxGrid>
                     
                     <FormSectionSubTitle text={"Observaciones:"}/>
                     <PrmauFormRow>
-                        <FormGroup inputType={"textarea"} inputName={"obs_materiales"} />
+                        <FormGroup {...register("obs_materiales")} inputType={"textarea"} inputName={"obs_materiales"} />
                     </PrmauFormRow>
                     {/* <FormSectionSubTitle text={"Pisos / Acabados"}/>
                     <PrmauFormRow>
@@ -443,21 +466,21 @@ export const FormVulne = () => {
 
                     <FormSectionSubTitle text="Patologías y Daños Visibles en la Edificación"/>
                     <FormCheckboxGrid>
-                        <CheckboxItem inputName={"patologias"} label={"Grietas Diagonales en Paredes"}/>
-                        <CheckboxItem inputName={"patologias"} label={"Grietas Horizontales en Paredes"}/>
-                        <CheckboxItem inputName={"patologias"} label={"Presencia de Humedad Activa"}/>
-                        <CheckboxItem inputName={"patologias"} label={"Filtraciones en Losas/Techos"}/>
-                        <CheckboxItem inputName={"patologias"} label={"Presenta Hundimientos en Pisos"}/>
-                        <CheckboxItem inputName={"patologias"} label={"Presenta Grietas en Pisos"}/>
-                        <CheckboxItem inputName={"patologias"} label={"Puertas/Ventanas Trabadas (Descuadre)"}/>
-                        <CheckboxItem inputName={"patologias"} label={"Desniveles Piso-Terreno / Columnas Expuestas"}/>
-                        <CheckboxItem inputName={"patologias"} label={"Fundaciones Visibles (Erosión)"}/>
-                        <CheckboxItem inputName={"patologias"} label={"Techo con Vigas en Ambos Sentidos"}/>
-                        <CheckboxItem inputName={"patologias"} label={"Vigas con Daño / Elementos Arqueados"}/>
-                        <CheckboxItem inputName={"patologias"} label={"Columnas con Espesor Adecuado (25x25cm)"}/>
-                        <CheckboxItem inputName={"patologias"} label={"Continuidad de Columnas en todos los Niveles"}/>
-                        <CheckboxItem inputName={"patologias"} label={"Columnas con Daños / Agrietamientos"}/>
-                        <CheckboxItem inputName={"patologias"} label={"Efecto de Columna Corta"}/>
+                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Grietas Diagonales en Paredes"}/>
+                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Grietas Horizontales en Paredes"}/>
+                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Presencia de Humedad Activa"}/>
+                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Filtraciones en Losas/Techos"}/>
+                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Presenta Hundimientos en Pisos"}/>
+                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Presenta Grietas en Pisos"}/>
+                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Puertas/Ventanas Trabadas (Descuadre)"}/>
+                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Desniveles Piso-Terreno / Columnas Expuestas"}/>
+                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Fundaciones Visibles (Erosión)"}/>
+                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Techo con Vigas en Ambos Sentidos"}/>
+                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Vigas con Daño / Elementos Arqueados"}/>
+                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Columnas con Espesor Adecuado (25x25cm)"}/>
+                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Continuidad de Columnas en todos los Niveles"}/>
+                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Columnas con Daños / Agrietamientos"}/>
+                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Efecto de Columna Corta"}/>
                     </FormCheckboxGrid>
                     
                 </FormSection>
@@ -468,14 +491,14 @@ export const FormVulne = () => {
 
                     <FormSectionSubTitle text={"Tanque de almacenamiento"} />
                     <FormCheckboxGrid>
-                        <CheckboxItem inputType="radio" inputName={"tanque_almacenamiento"} label={"Subterraneo"} />
-                        <CheckboxItem inputType="radio" inputName={"tanque_almacenamiento"} label={"Elevado"} />
-                        <CheckboxItem inputType="radio" inputName={"tanque_almacenamiento"} label={"Pozo septico"} />
+                        <CheckboxItem {...register("tanque_almacenamiento")} inputType="radio" inputName={"tanque_almacenamiento"} label={"Subterraneo"} />
+                        <CheckboxItem {...register("tanque_almacenamiento")} inputType="radio" inputName={"tanque_almacenamiento"} label={"Elevado"} />
+                        <CheckboxItem {...register("tanque_almacenamiento")} inputType="radio" inputName={"tanque_almacenamiento"} label={"Pozo septico"} />
                     </FormCheckboxGrid>
 
                     <FormSectionSubTitle text={"Observaciones"} />
                     <PrmauFormRow>
-                        <FormGroup inputType={"textarea"} inputName={"obs_equipamientos"} />
+                        <FormGroup {...register("obs_equipamientos")} inputType={"textarea"} inputName={"obs_equipamientos"} />
                     </PrmauFormRow>
 
                     <SubmitStatus status={submitStatus} />

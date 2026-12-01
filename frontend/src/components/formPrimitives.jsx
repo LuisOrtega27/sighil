@@ -80,6 +80,7 @@ export const Field = ({
   maxLength,
   inputMode,
   pattern,
+  ...rest
 }) => {
   if (variant === "prmau") {
     return (
@@ -97,6 +98,13 @@ export const Field = ({
             name={inputName}
             id={inputName}
             placeholder={inputPlaceholder}
+            disabled={isDisabled}
+            readOnly={isReadOnly}
+            required={isRequired}
+            value={value}
+            onChange={onChange}
+            maxLength={maxLength}
+            {...rest}
           />
         ) : (
           <input
@@ -113,6 +121,7 @@ export const Field = ({
             maxLength={maxLength}
             inputMode={inputMode}
             pattern={pattern}
+            {...rest}
           />
         )}
       </div>
@@ -156,6 +165,7 @@ export const CheckItem = ({
   inputType,
   type,
   inputName,
+  ...rest
 }) => {
   const inputKind = inputType ?? type ?? "checkbox";
   const controlName = name ?? inputName;
@@ -170,6 +180,9 @@ export const CheckItem = ({
           name={controlName}
           id={controlId}
           value={controlValue}
+          required={required}
+          defaultChecked={defaultChecked}
+          {...rest}
         />
         <label htmlFor={controlId}>{label}</label>
       </div>
@@ -185,6 +198,7 @@ export const CheckItem = ({
       required={required}
       defaultChecked={defaultChecked}
       className="cursor-pointer"
+      {...rest}
     />
   );
   const text = (

@@ -1,4 +1,5 @@
-import { useRef, useState } from "react"
+import { useState } from "react"
+import { useFieldArray, useForm } from "react-hook-form"
 
 import {
   CheckboxItem,
@@ -42,8 +43,7 @@ const tabList = [
 
 const MAX_INTEGRANTES = 20
 
-const createOcupante = (id) => ({
-  id,
+const createOcupante = () => ({
   apellidos_nombres: "",
   ci: "",
   parentesco: "",
@@ -74,68 +74,75 @@ export const FormSocio = () => {
     // eslint-disable-next-line no-unused-vars -- WIP: se conectará al código catastral de FormSocio.
     const [codCatastro, setCodCatastro] = useState(["01", "001", "012", "U01", "001", "003", "000", "000", "00", "00"]) 
 
-  const nextId = useRef(2)
-  const [ocupantes, setOcupantes] = useState([createOcupante(1)])
-  const { submitStatus, submitting, handleSubmit } = useFormSubmit({
-    submit: submitSocioeconomico,
-    buildPayload: (payload) => {
-      payload.ocupantes = ocupantes.map(({ id, ...rest }) => {
-        void id
-        return rest
-      })
-      payload.n_ocupantes = ocupantes.length
-      return payload
+  const {
+    register,
+    control,
+    handleSubmit: handleFormSubmit,
+    reset,
+  } = useForm({
+    defaultValues: {
+      n_control: "94000",
+      n_hogar: "",
+      total_hogares: "",
+      ocupantes: [createOcupante()],
     },
+  })
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "ocupantes",
+  })
+
+  const { submitStatus, submitting, submitValues } = useFormSubmit({
+    submit: submitSocioeconomico,
+    buildPayload: (payload) => ({
+      ...payload,
+      n_ocupantes: payload.ocupantes?.length ?? 0,
+    }),
     successMessage: (res) => `Formulario socioeconómico enviado correctamente${res?.id ? ` (ID: ${res.id})` : ""}.`,
     errorMessage: "No se pudo enviar el formulario socioeconómico.",
   })
 
-  const agregarIntegrante = () => {
-    setOcupantes((prev) => {
-      if (prev.length >= MAX_INTEGRANTES) return prev
-      const id = nextId.current++
-      return [...prev, createOcupante(id)]
-    })
+  const onSubmit = handleFormSubmit(submitValues)
+
+  const handleReset = () => {
+    reset()
   }
 
-  const eliminarIntegrante = (id) => {
-    setOcupantes((prev) => {
-      if (prev.length <= 1) return prev
-      return prev.filter((row) => row.id !== id)
-    })
+  const agregarIntegrante = () => {
+    if (fields.length >= MAX_INTEGRANTES) return
+    append(createOcupante())
+  }
+
+  const eliminarIntegrante = (index) => {
+    if (fields.length <= 1) return
+    remove(index)
   }
 
   const ajustarCantidad = (cantidad) => {
-    const n = Math.min(MAX_INTEGRANTES, Math.max(1, Number(cantidad)))
-    setOcupantes((prev) => {
-      if (n === prev.length) return prev
-      if (n < prev.length) return prev.slice(0, n)
-      const next = [...prev]
-      while (next.length < n) next.push(createOcupante(nextId.current++))
-      return next
-    })
-  }
-
-  const updateOcupante = (id, field, value) => {
-    setOcupantes((prev) =>
-      prev.map((row) => (row.id === id ? { ...row, [field]: value } : row))
-    )
+    const n = Math.min(MAX_INTEGRANTES, Math.max(1, Number(cantidad) || 1))
+    if (n === fields.length) return
+    if (n < fields.length) {
+      remove(Array.from({ length: fields.length - n }, (_, i) => fields.length - 1 - i))
+    } else {
+      append(Array.from({ length: n - fields.length }, createOcupante))
+    }
   }
 
   return (
     <FormContainer>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={onSubmit} onReset={handleReset}>
 
             <FormHeader title="REGISTRO DE VULNERABILIDAD FÍSICA (IMGRAD)">
                 <div>
                     <strong>Nº CONTROL:</strong> 
-                    <input name={"n_control"} className="text-siroh-alert-red font-bold w-16 text-center" defaultValue={"94000"} />
+                    <input {...register("n_control")} className="text-siroh-alert-red font-bold w-16 text-center" />
                 </div>
                 <div className="flex gap-2">
                     <strong>Nº de Hogar:</strong>
-                    <input name="n_hogar" className="w-16 text-center border-2" type="text" placeholder="---"/>
+                    <input {...register("n_hogar")} className="w-16 text-center border-2" type="text" placeholder="---"/>
                     <span>de</span>
-                    <input name="total_hogares" className="w-16 text-center border-2" type="text" placeholder="---"/>
+                    <input {...register("total_hogares")} className="w-16 text-center border-2" type="text" placeholder="---"/>
                 </div>
             </FormHeader>
 
@@ -149,22 +156,22 @@ export const FormSocio = () => {
 
                     <FormSectionSubTitle text={"Datos de la persona"} />
                     <PrmauFormRow>
-                        <FormGroup inputName={"empadronador_nombre"} label={"Nombre y Apellido del Empadronador"}/>
-                        <FormGroup inputName={"empadronador_ci"} label={"Cédula de Identidad (C.I.)"}/>
+                        <FormGroup {...register("empadronador_nombre")} inputName={"empadronador_nombre"} label={"Nombre y Apellido del Empadronador"}/>
+                        <FormGroup {...register("empadronador_ci")} inputName={"empadronador_ci"} label={"Cédula de Identidad (C.I.)"}/>
                     </PrmauFormRow>
 
                     <FormSectionSubTitle text={"Datos del inmueble"} />
                     <PrmauFormRow>
-                        <FormGroup inputName={"estado"} label={"Estado (Edo.)"}/>
-                        <FormGroup inputName={"municipio"} label={"Municipio (Mun.)"}/>
-                        <FormGroup inputName={"parroquia"} label={"Parroquia (Prr.)"}/>
-                        <FormGroup inputName={"sector"} label={"Sector / Ámbitos (Amb. / Sect.)"}/>
-                        <FormGroup inputName={"manzana"} label={"Manzana / Comunidad (Manz.)"}/>
+                        <FormGroup {...register("estado")} inputName={"estado"} label={"Estado (Edo.)"}/>
+                        <FormGroup {...register("municipio")} inputName={"municipio"} label={"Municipio (Mun.)"}/>
+                        <FormGroup {...register("parroquia")} inputName={"parroquia"} label={"Parroquia (Prr.)"}/>
+                        <FormGroup {...register("sector")} inputName={"sector"} label={"Sector / Ámbitos (Amb. / Sect.)"}/>
+                        <FormGroup {...register("manzana")} inputName={"manzana"} label={"Manzana / Comunidad (Manz.)"}/>
                     </PrmauFormRow>
 
                     <FormSectionSubTitle text={"Codigo catastral"} />
                     <PrmauFormRow>
-                        <FormGroup inputName={"cod_catastral"} label={"Código Catastral"}/>
+                        <FormGroup {...register("cod_catastral")} inputName={"cod_catastral"} label={"Código Catastral"}/>
                     </PrmauFormRow>
 
                 </FormSection>
@@ -193,13 +200,15 @@ export const FormSocio = () => {
                         </thead>
 
                         <tbody className=" [&>input]:h-10 [&>input]:bg-black">
-                            {ocupantes.map((row, index) => (
-                            <tr key={row.id} className="bg-white border-y border-blue-400 hover:bg-blue-100 h-10">
+                            {fields.map((field, index) => {
+                            const base = `ocupantes.${index}`
+                            return (
+                            <tr key={field.id} className="bg-white border-y border-blue-400 hover:bg-blue-100 h-10">
                                 <td>{index + 1}</td>
-                                <td> <input type="text" className="w-full" value={row.apellidos_nombres} onChange={(e) => updateOcupante(row.id, "apellidos_nombres", e.target.value)} placeholder="Jefe(a) de hogar"/> </td>
-                                <td> <input type="number" className="w-full" value={row.ci} onChange={(e) => updateOcupante(row.id, "ci", e.target.value)} placeholder="C.I."/> </td>
+                                <td> <input {...register(`${base}.apellidos_nombres`)} type="text" className="w-full" placeholder="Jefe(a) de hogar"/> </td>
+                                <td> <input {...register(`${base}.ci`)} type="number" className="w-full" placeholder="C.I."/> </td>
                                 <td> 
-                                    <select value={row.parentesco} onChange={(e) => updateOcupante(row.id, "parentesco", e.target.value)}>
+                                    <select {...register(`${base}.parentesco`)}>
                                         <option value="">-- Seleccionar --</option>
                                         <option value={"Jefe(a) del hogar"}>Jefe(a) del hogar</option>
                                         <option value={"Cónyuge"}>Cónyuge</option>
@@ -215,20 +224,20 @@ export const FormSocio = () => {
                                     </select> 
                                 </td>
                                 <td> 
-                                    <select value={row.sexo} onChange={(e) => updateOcupante(row.id, "sexo", e.target.value)}>
+                                    <select {...register(`${base}.sexo`)}>
                                         <option value="M">M</option>
                                         <option value="F">F</option>
                                     </select> 
                                 </td>
-                                <td> <input type="date" value={row.anio_nac} onChange={(e) => updateOcupante(row.id, "anio_nac", e.target.value)}/> </td>
+                                <td> <input {...register(`${base}.anio_nac`)} type="date"/> </td>
                                 <td> 
-                                    <select value={row.nacionalidad} onChange={(e) => updateOcupante(row.id, "nacionalidad", e.target.value)}>
+                                    <select {...register(`${base}.nacionalidad`)}>
                                         <option value="Venezolano">Venezolano</option>
                                         <option value="Extranjero">Extranjero</option>
                                     </select>
                                 </td>
                                 <td>
-                                    <select value={row.estado_civil} onChange={(e) => updateOcupante(row.id, "estado_civil", e.target.value)}>
+                                    <select {...register(`${base}.estado_civil`)}>
                                         <option value="Soltero(a)">Soltero(a)</option>
                                         <option value="Casado(a)">Casado(a)</option>
                                         <option value="Concubino(a)">Concubino(a)</option>
@@ -236,7 +245,7 @@ export const FormSocio = () => {
                                     </select>
                                 </td>
                                 <td>
-                                    <select value={row.nivel_estudio} onChange={(e) => updateOcupante(row.id, "nivel_estudio", e.target.value)}>
+                                    <select {...register(`${base}.nivel_estudio`)}>
                                         <option value="Ninguno">Ninguno</option>
                                         <option value="Básico">Básico</option>
                                         <option value="Diversificado">Diversificado</option>
@@ -244,7 +253,7 @@ export const FormSocio = () => {
                                     </select>
                                 </td>
                                 <td>
-                                    <select value={row.trabaja} onChange={(e) => updateOcupante(row.id, "trabaja", e.target.value)}>
+                                    <select {...register(`${base}.trabaja`)}>
                                         <option value="si">si</option>
                                         <option value="no">no</option>
                                     </select>
@@ -253,13 +262,14 @@ export const FormSocio = () => {
                                     <button
                                         type="button"
                                         className="bg-siroh-alert-red cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 p-1"
-                                        onClick={() => eliminarIntegrante(row.id)}
-                                        disabled={ocupantes.length <= 1}
+                                        onClick={() => eliminarIntegrante(index)}
+                                        disabled={fields.length <= 1}
                                         aria-label="Eliminar integrante"
                                     > <FaXmark className="mx-auto text-white font-bold"/> </button>
                                 </td>
                             </tr>
-                            ))}
+                            )
+                            })}
                         </tbody>
         
                     </table>
@@ -269,13 +279,13 @@ export const FormSocio = () => {
                             type="button"
                             className="bg-siroh-success-green text-white font-bold p-2 rounded-md cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                             onClick={agregarIntegrante}
-                            disabled={ocupantes.length >= MAX_INTEGRANTES}
+                            disabled={fields.length >= MAX_INTEGRANTES}
                         >+ Agregar Integrante</button>
                         <label className="text-xs font-medium text-vul-label uppercase flex items-center gap-2">
                             Nº de integrantes
                             <select
                                 className="py-2 px-3 border-2 rounded-xs border-siroh-border-muted text-xs bg-white font-normal normal-case text-ink"
-                                value={ocupantes.length}
+                                value={fields.length}
                                 onChange={(e) => ajustarCantidad(e.target.value)}
                             >
                                 {Array.from({ length: MAX_INTEGRANTES }, (_, i) => i + 1).map((n) => (
@@ -295,64 +305,64 @@ export const FormSocio = () => {
 
                     <FormSectionSubTitle text={"1. ¿En cuál de estas situaciones se encuentra actualmente?"} />
                     <PrmauFormRow>
-                        <CheckboxItem inputType="radio" inputName={"ft_situacion_actual"} label={"a- Trabajando"}/>
-                        <CheckboxItem inputType="radio" inputName={"ft_situacion_actual"} label={"b- Sin trabajar"}/>
-                        <CheckboxItem inputType="radio" inputName={"ft_situacion_actual"} label={"c- Buscando trabajo por primera vez"}/>
-                        <CheckboxItem inputType="radio" inputName={"ft_situacion_actual"} label={"d- En quehaceres del hogar"}/>
-                        <CheckboxItem inputType="radio" inputName={"ft_situacion_actual"} label={"e- Estudiando"}/>
-                        <CheckboxItem inputType="radio" inputName={"ft_situacion_actual"} label={"f- Como pensionado o jubilado"}/>
-                        <CheckboxItem inputType="radio" inputName={"ft_situacion_actual"} label={"g- Otra situación (especifique):"}/>
+                        <CheckboxItem {...register("ft_situacion_actual")} inputType="radio" inputName={"ft_situacion_actual"} label={"a- Trabajando"}/>
+                        <CheckboxItem {...register("ft_situacion_actual")} inputType="radio" inputName={"ft_situacion_actual"} label={"b- Sin trabajar"}/>
+                        <CheckboxItem {...register("ft_situacion_actual")} inputType="radio" inputName={"ft_situacion_actual"} label={"c- Buscando trabajo por primera vez"}/>
+                        <CheckboxItem {...register("ft_situacion_actual")} inputType="radio" inputName={"ft_situacion_actual"} label={"d- En quehaceres del hogar"}/>
+                        <CheckboxItem {...register("ft_situacion_actual")} inputType="radio" inputName={"ft_situacion_actual"} label={"e- Estudiando"}/>
+                        <CheckboxItem {...register("ft_situacion_actual")} inputType="radio" inputName={"ft_situacion_actual"} label={"f- Como pensionado o jubilado"}/>
+                        <CheckboxItem {...register("ft_situacion_actual")} inputType="radio" inputName={"ft_situacion_actual"} label={"g- Otra situación (especifique):"}/>
                     </PrmauFormRow>
 
                     <FormSectionSubTitle text={"2. ¿Cuánto tiempo tiene sin trabajar?"} />
                     <PrmauFormRow>
-                        <CheckboxItem inputType="radio" inputName={"ft_tiempo_sin_trabajar"} label={"a- Hasta 3 meses"}/>
-                        <CheckboxItem inputType="radio" inputName={"ft_tiempo_sin_trabajar"} label={"b- De 4 a 6 meses"}/>
-                        <CheckboxItem inputType="radio" inputName={"ft_tiempo_sin_trabajar"} label={"c- De 7 a 12 meses"}/>
-                        <CheckboxItem inputType="radio" inputName={"ft_tiempo_sin_trabajar"} label={"d- Más de 1 año"}/>
+                        <CheckboxItem {...register("ft_tiempo_sin_trabajar")} inputType="radio" inputName={"ft_tiempo_sin_trabajar"} label={"a- Hasta 3 meses"}/>
+                        <CheckboxItem {...register("ft_tiempo_sin_trabajar")} inputType="radio" inputName={"ft_tiempo_sin_trabajar"} label={"b- De 4 a 6 meses"}/>
+                        <CheckboxItem {...register("ft_tiempo_sin_trabajar")} inputType="radio" inputName={"ft_tiempo_sin_trabajar"} label={"c- De 7 a 12 meses"}/>
+                        <CheckboxItem {...register("ft_tiempo_sin_trabajar")} inputType="radio" inputName={"ft_tiempo_sin_trabajar"} label={"d- Más de 1 año"}/>
                     </PrmauFormRow>
 
                     <FormSectionSubTitle text={"3. ¿Cuál es su ocupación en la empresa, organismo o negocio donde trabaja?"} />
                     <PrmauFormRow>
-                        <FormGroup inputName={"ft_ocupacion"} label={""} inputPlaceholder={"Ej: Chofer, aprendiz de tornero, oficinista, maestra, etc."}/>
+                        <FormGroup {...register("ft_ocupacion")} inputName={"ft_ocupacion"} label={""} inputPlaceholder={"Ej: Chofer, aprendiz de tornero, oficinista, maestra, etc."}/>
                     </PrmauFormRow>
 
                     <FormSectionSubTitle text={"4. ¿A qué se dedica la empresa, organismo o negocio donde trabaja?"} />
                     <PrmauFormRow>
-                        <FormGroup inputName={"ft_actividad_empresa"} label={""} inputPlaceholder={"Ej: Transporte de pasajeros, fábrica, banco, educación, etc."}/>
+                        <FormGroup {...register("ft_actividad_empresa")} inputName={"ft_actividad_empresa"} label={""} inputPlaceholder={"Ej: Transporte de pasajeros, fábrica, banco, educación, etc."}/>
                     </PrmauFormRow>
 
                     <FormSectionSubTitle text={"4. ¿A qué se dedica la empresa, organismo o negocio donde trabaja?"} />
                     <FormCheckboxGrid>
-                        <CheckboxItem inputType="radio" inputName={"ft_ingreso_tipo"} label={"a- Ingreso en Bs:"}/>
-                        <FormGroup inputName={"ft_ingreso_bs"} inputPlaceholder={"Monto Bs."} />
+                        <CheckboxItem {...register("ft_ingreso_tipo")} inputType="radio" inputName={"ft_ingreso_tipo"} label={"a- Ingreso en Bs:"}/>
+                        <FormGroup {...register("ft_ingreso_bs")} inputName={"ft_ingreso_bs"} inputPlaceholder={"Monto Bs."} />
                     </FormCheckboxGrid>
                     <FormCheckboxGrid>
-                        <CheckboxItem inputType="radio" inputName={"ft_ingreso_tipo"} label={"b- No tuvo ingresos"}/>
+                        <CheckboxItem {...register("ft_ingreso_tipo")} inputType="radio" inputName={"ft_ingreso_tipo"} label={"b- No tuvo ingresos"}/>
                     </FormCheckboxGrid>
 
                     <FormSectionSubTitle text={"6. ¿Cuántas personas en su hogar tienen trabajo remunerado?"} />
                     <FormCheckboxGrid>
-                        <CheckboxItem inputType="radio" inputName={"ft_personas_trabajo_remunerado"} label={"a- Una persona"}/>
-                        <CheckboxItem inputType="radio" inputName={"ft_personas_trabajo_remunerado"} label={"b- Dos personas"}/>
-                        <CheckboxItem inputType="radio" inputName={"ft_personas_trabajo_remunerado"} label={"c- Tres personas o más"}/>
-                        <CheckboxItem inputType="radio" inputName={"ft_personas_trabajo_remunerado"} label={"d- Ninguno"}/>
+                        <CheckboxItem {...register("ft_personas_trabajo_remunerado")} inputType="radio" inputName={"ft_personas_trabajo_remunerado"} label={"a- Una persona"}/>
+                        <CheckboxItem {...register("ft_personas_trabajo_remunerado")} inputType="radio" inputName={"ft_personas_trabajo_remunerado"} label={"b- Dos personas"}/>
+                        <CheckboxItem {...register("ft_personas_trabajo_remunerado")} inputType="radio" inputName={"ft_personas_trabajo_remunerado"} label={"c- Tres personas o más"}/>
+                        <CheckboxItem {...register("ft_personas_trabajo_remunerado")} inputType="radio" inputName={"ft_personas_trabajo_remunerado"} label={"d- Ninguno"}/>
                     </FormCheckboxGrid>
 
                     <FormSectionSubTitle text={"7. ¿Cuál fue el monto total del ingreso del hogar el mes pasado?"}/>
                     <FormCheckboxGrid>
-                        <CheckboxItem inputType="radio" inputName={"ft_ingreso_hogar"} label={"a- Menos de un salario mínimo"}/>
-                        <CheckboxItem inputType="radio" inputName={"ft_ingreso_hogar"} label={"b- Un salario mínimo"}/>
-                        <CheckboxItem inputType="radio" inputName={"ft_ingreso_hogar"} label={"c- De uno a dos salarios mínimos"}/>
-                        <CheckboxItem inputType="radio" inputName={"ft_ingreso_hogar"} label={"d- De dos a cuatro salarios mínimos"}/>
-                        <CheckboxItem inputType="radio" inputName={"ft_ingreso_hogar"} label={"e- Más de cuatro salarios mínimos"}/>
-                        <CheckboxItem inputType="radio" inputName={"ft_ingreso_hogar"} label={"f- Ninguno"}/>
+                        <CheckboxItem {...register("ft_ingreso_hogar")} inputType="radio" inputName={"ft_ingreso_hogar"} label={"a- Menos de un salario mínimo"}/>
+                        <CheckboxItem {...register("ft_ingreso_hogar")} inputType="radio" inputName={"ft_ingreso_hogar"} label={"b- Un salario mínimo"}/>
+                        <CheckboxItem {...register("ft_ingreso_hogar")} inputType="radio" inputName={"ft_ingreso_hogar"} label={"c- De uno a dos salarios mínimos"}/>
+                        <CheckboxItem {...register("ft_ingreso_hogar")} inputType="radio" inputName={"ft_ingreso_hogar"} label={"d- De dos a cuatro salarios mínimos"}/>
+                        <CheckboxItem {...register("ft_ingreso_hogar")} inputType="radio" inputName={"ft_ingreso_hogar"} label={"e- Más de cuatro salarios mínimos"}/>
+                        <CheckboxItem {...register("ft_ingreso_hogar")} inputType="radio" inputName={"ft_ingreso_hogar"} label={"f- Ninguno"}/>
                     </FormCheckboxGrid>
 
                     <FormSectionSubTitle text={"8. ¿En la vivienda se realiza alguna(s) actividad(es) económica(s)?"}/>
                     <FormCheckboxGrid>
-                        <CheckboxItem inputType="radio" inputName={"ft_actividad_economica_vivienda"} label={"a- Sí"} />
-                        <CheckboxItem inputType="radio" inputName={"ft_actividad_economica_vivienda"} label={"b- No"} />
+                        <CheckboxItem {...register("ft_actividad_economica_vivienda")} inputType="radio" inputName={"ft_actividad_economica_vivienda"} label={"a- Sí"} />
+                        <CheckboxItem {...register("ft_actividad_economica_vivienda")} inputType="radio" inputName={"ft_actividad_economica_vivienda"} label={"b- No"} />
                     </FormCheckboxGrid>
                 </FormSection>
 
@@ -365,41 +375,41 @@ export const FormSocio = () => {
 
                     <FormSectionMiniSubTitle text={"De la Vivienda"} />
                     <FormCheckboxGrid>
-                        <CheckboxItem inputName={"riesgo_vivienda"} label={"¿Fisuras o grietas en las paredes?"} />
-                        <CheckboxItem inputName={"riesgo_vivienda"} label={"¿Columnas fracturadas?"} />
-                        <CheckboxItem inputName={"riesgo_vivienda"} label={"¿Vigas fracturadas?"} />
-                        <CheckboxItem inputName={"riesgo_vivienda"} label={"Presencia en los alrededores de otras viviendas, calles, escaleras, muros, etc. en situación de riesgo que puedan afectarla"} />
-                        <CheckboxItem inputName={"riesgo_vivienda"} label={"¿Hundimiento del piso?"} />
-                        <FormGroup inputName={"riesgo_vivienda_otros"} label={"Otros (especificar):"} />
+                        <CheckboxItem {...register("riesgo_vivienda")} inputName={"riesgo_vivienda"} label={"¿Fisuras o grietas en las paredes?"} />
+                        <CheckboxItem {...register("riesgo_vivienda")} inputName={"riesgo_vivienda"} label={"¿Columnas fracturadas?"} />
+                        <CheckboxItem {...register("riesgo_vivienda")} inputName={"riesgo_vivienda"} label={"¿Vigas fracturadas?"} />
+                        <CheckboxItem {...register("riesgo_vivienda")} inputName={"riesgo_vivienda"} label={"Presencia en los alrededores de otras viviendas, calles, escaleras, muros, etc. en situación de riesgo que puedan afectarla"} />
+                        <CheckboxItem {...register("riesgo_vivienda")} inputName={"riesgo_vivienda"} label={"¿Hundimiento del piso?"} />
+                        <FormGroup {...register("riesgo_vivienda_otros")} inputName={"riesgo_vivienda_otros"} label={"Otros (especificar):"} />
                     </FormCheckboxGrid>
 
                     <FormSectionMiniSubTitle text={"Del Terreno"} />
                     <FormCheckboxGrid>
-                        <CheckboxItem inputName={"riesgo_terreno"} label={"¿Existen o han existido hundimientos del terreno?"} />
-                        <CheckboxItem inputName={"riesgo_terreno"} label={"¿Existen o han existido deslizamientos del terreno?"} />
-                        <CheckboxItem inputName={"riesgo_terreno"} label={"¿Está al borde, sobre o al pie de un talud?"} />
-                        <CheckboxItem inputName={"riesgo_terreno"} label={"¿Tiene botes de aguas en la cercanía (blancas y/o negras)?"} />
-                        <CheckboxItem inputName={"riesgo_terreno"} label={"¿Existen árboles o postes en la cercanía que estén inclinados?"} />
+                        <CheckboxItem {...register("riesgo_terreno")} inputName={"riesgo_terreno"} label={"¿Existen o han existido hundimientos del terreno?"} />
+                        <CheckboxItem {...register("riesgo_terreno")} inputName={"riesgo_terreno"} label={"¿Existen o han existido deslizamientos del terreno?"} />
+                        <CheckboxItem {...register("riesgo_terreno")} inputName={"riesgo_terreno"} label={"¿Está al borde, sobre o al pie de un talud?"} />
+                        <CheckboxItem {...register("riesgo_terreno")} inputName={"riesgo_terreno"} label={"¿Tiene botes de aguas en la cercanía (blancas y/o negras)?"} />
+                        <CheckboxItem {...register("riesgo_terreno")} inputName={"riesgo_terreno"} label={"¿Existen árboles o postes en la cercanía que estén inclinados?"} />
 
                         <FormCheckboxGrid>
                             <label>Drenajes o quebradas en la cercanía:</label>
-                            <CheckboxItem inputName={"drenajes_quebradas"} label={"A menos de 10 m."} />
-                            <CheckboxItem inputName={"drenajes_quebradas"} label={"de 10 a 20 m."} />
-                            <CheckboxItem inputName={"drenajes_quebradas"} label={"de 20 a 40 m."} />
+                            <CheckboxItem {...register("drenajes_quebradas")} inputName={"drenajes_quebradas"} label={"A menos de 10 m."} />
+                            <CheckboxItem {...register("drenajes_quebradas")} inputName={"drenajes_quebradas"} label={"de 10 a 20 m."} />
+                            <CheckboxItem {...register("drenajes_quebradas")} inputName={"drenajes_quebradas"} label={"de 20 a 40 m."} />
                         </FormCheckboxGrid>
                     </FormCheckboxGrid>
 
                     <FormSectionMiniSubTitle text={"Dictamen / Nivel de Riesgo Evaluado:"} />
                     <FormCheckboxGrid>
-                        <CheckboxItem inputType="radio" inputName={"nivel_riesgo"} label={"Alto"} />
-                        <CheckboxItem inputType="radio" inputName={"nivel_riesgo"} label={"Mediano"} />
-                        <CheckboxItem inputType="radio" inputName={"nivel_riesgo"} label={"Bajo"} />
-                        <CheckboxItem inputName={"sin_riesgo_visible"} label={"LA INSPECCIÓN VISUAL NO REFLEJA NINGÚN TIPO DE RIESGO"} />
+                        <CheckboxItem {...register("nivel_riesgo")} inputType="radio" inputName={"nivel_riesgo"} label={"Alto"} />
+                        <CheckboxItem {...register("nivel_riesgo")} inputType="radio" inputName={"nivel_riesgo"} label={"Mediano"} />
+                        <CheckboxItem {...register("nivel_riesgo")} inputType="radio" inputName={"nivel_riesgo"} label={"Bajo"} />
+                        <CheckboxItem {...register("sin_riesgo_visible")} inputName={"sin_riesgo_visible"} label={"LA INSPECCIÓN VISUAL NO REFLEJA NINGÚN TIPO DE RIESGO"} />
                     </FormCheckboxGrid>
 
                     <FormSectionTitle text={"Firma del Empadronador"} />
                     <PrmauFormRow>
-                        <FormGroup inputName={"firma_empadronador"} inputPlaceholder={"Firma o Nombre del Evaluador"} />
+                        <FormGroup {...register("firma_empadronador")} inputName={"firma_empadronador"} inputPlaceholder={"Firma o Nombre del Evaluador"} />
                     </PrmauFormRow>
 
                     <SubmitStatus status={submitStatus} />
