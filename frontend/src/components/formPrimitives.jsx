@@ -75,6 +75,11 @@ export const Field = ({
   isDisabled = false,
   isRequired = false,
   isReadOnly = false,
+  value,
+  onChange,
+  maxLength,
+  inputMode,
+  pattern,
 }) => {
   if (variant === "prmau") {
     return (
@@ -103,6 +108,11 @@ export const Field = ({
             disabled={isDisabled}
             readOnly={isReadOnly}
             required={isRequired}
+            value={value}
+            onChange={onChange}
+            maxLength={maxLength}
+            inputMode={inputMode}
+            pattern={pattern}
           />
         )}
       </div>

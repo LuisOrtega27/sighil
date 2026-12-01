@@ -37,12 +37,31 @@ const getVulnSectores = async (req, res) => {
   }
 };
 
-/* El esquema actual no tiene tablas de manzanas ni organizaciones.
-   Se responde vacío para que el formulario siga cargando sin errores. */
-const getVulnManzanas = async (_req, res) => {
-  res.status(200).json([]);
+const getVulnManzanas = async (req, res) => {
+  const { sector_id: sectorId } = req.query;
+
+  try {
+    let sql = "SELECT id, sector_id, codigo, nombre FROM manzana";
+    const params = [];
+    if (sectorId !== undefined && sectorId !== "") {
+      if (Number.isNaN(Number(sectorId))) {
+        return res.status(400).json({ message: "sector_id is invalid" });
+      }
+      sql += " WHERE sector_id = ?";
+      params.push(sectorId);
+    }
+    sql += " ORDER BY codigo, id";
+
+    const [rows] = await pool.query(sql, params);
+    res.status(200).json(rows);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "internal server error" });
+  }
 };
 
+/* El esquema actual no tiene tabla de organizaciones. Se responde vacío
+   para que el formulario siga cargando sin errores. */
 const getVulnOrganizaciones = async (_req, res) => {
   res.status(200).json([]);
 };

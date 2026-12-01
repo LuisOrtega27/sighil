@@ -27,7 +27,6 @@ SET time_zone = "+00:00";
 -- Estructura de tabla para la tabla `sectores`
 --
 
-DROP TABLE IF EXISTS `sectores`;
 CREATE TABLE IF NOT EXISTS `sectores` (
   `id` int NOT NULL AUTO_INCREMENT,
   `parroquia_id` int NOT NULL,

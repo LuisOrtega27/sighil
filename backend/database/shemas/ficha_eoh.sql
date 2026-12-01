@@ -27,7 +27,6 @@ SET time_zone = "+00:00";
 -- Estructura de tabla para la tabla `ficha_eoh`
 --
 
-DROP TABLE IF EXISTS `ficha_eoh`;
 CREATE TABLE IF NOT EXISTS `ficha_eoh` (
   `id` int NOT NULL AUTO_INCREMENT,
   `user_id` int DEFAULT NULL,

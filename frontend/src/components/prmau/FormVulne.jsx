@@ -12,11 +12,14 @@ import {
 import { FormBody } from "./FormBody"
 import { FormActions } from "./FormActions"
 import { FormHeader } from "./FormHeader"
+import { FormSelect } from "./FormSelect"
 import { SubmitStatus } from "./SubmitStatus"
 import { useFormSubmit } from "./useFormSubmit"
+import { buildCodigoCatastral } from "./codigoCatastral"
 
-import { useState } from "react"
-import { submitVulnerabilidad } from "../../api/prmau"
+import { useEffect, useState } from "react"
+import { getParroquias, getSectores } from "../../api/catalogos"
+import { getVulnManzanas, submitVulnerabilidad } from "../../api/prmau"
 
 // links de navegacion para el formalario
 const tabList = [
@@ -46,32 +49,140 @@ const tabList = [
     },
 ]
 
+/* Unicos registros existentes en los catalogos de la base de datos. */
+const ESTADO_FIJO = { codigo: "01", nombre: "DISTRITO CAPITAL" }
+const MUNICIPIO_FIJO = { codigo: "001", nombre: "LIBERTADOR" }
+
 export const FormVulne = () => {
     
     /*  como funciona el codigo catastral?
         
-        1. El codigo catastral debe ser de 36 caracteres en total (contando los guiones)
-            01-001-012-U01-001-003-000-000-00-00
+        1. El codigo catastral debe ser de 26 caracteres en total (contando los guiones)
+            01-001-012-U01-001-003-000
             
         2. el codigo esta estructurado como se ve en la siguiente tabla
-            Estado | Municipio | Parroquia | campo fijo | Sector | 
-            01     | 001       | 012       | U01        | 001    | 003-000-000-00-00
+            Estado (fijo) | Municipio | Parroquia | Ambiente (fijo) | Sector | Manzana | Parcela (usuario)
+            00            | 000       | 000       | U01             | 000    | 000     | 000
         
         3. Se debe respetar el formato del codigo catastral. (maximo de caracterees y guiones)
 
+        4. el campo debe permanecer readonly hasta que el usuario ingrese Municipio, Parroquia, Sector y Manzana. la parcela la debe ingresar el usuario (respetando el formato con los guiones y la cantidad de caracteres)
+
     */ 
-    const [codCatastro, setCodCatastro] = useState(["01", "001", "012", "U01", "001", "003", "000", "000", "00", "00"]) 
+    const [parroquias, setParroquias] = useState([])
+    const [sectores, setSectores] = useState([])
+    const [manzanas, setManzanas] = useState([])
 
-    // las listas se actualizan conectando con la base de datos
+    const [parroquiaId, setParroquiaId] = useState("")
+    const [sectorId, setSectorId] = useState("")
+    const [manzanaId, setManzanaId] = useState("")
+    const [parcela, setParcela] = useState("")
+    const [catalogError, setCatalogError] = useState(false)
 
-    // los filtros usan el id para filtrar usando la llave foranea
+    /* Estado y municipio son fijos: solo hay una fila de cada uno en la BD.
+       Parroquia se carga una sola vez y alimenta la cascada sector/manzana. */
+    useEffect(() => {
+        let cancelled = false
 
-    // se controla el valor de los campos para activar el input de codigo catastral
+        const loadParroquias = async () => {
+            try {
+                const data = await getParroquias()
+                if (!cancelled) setParroquias(data)
+            } catch {
+                if (!cancelled) setCatalogError(true)
+            }
+        }
+
+        loadParroquias()
+        return () => { cancelled = true }
+    }, [])
+
+    useEffect(() => {
+        if (!parroquiaId) return undefined;
+
+        let cancelled = false
+
+        const loadSectores = async () => {
+            try {
+                const data = await getSectores(parroquiaId)
+                if (!cancelled) setSectores(data)
+            } catch {
+                if (!cancelled) setCatalogError(true)
+            }
+        }
+
+        loadSectores()
+        return () => { cancelled = true }
+    }, [parroquiaId])
+
+    useEffect(() => {
+        if (!sectorId) return undefined;
+
+        let cancelled = false
+
+        const loadManzanas = async () => {
+            try {
+                const data = await getVulnManzanas(sectorId)
+                if (!cancelled) setManzanas(data)
+            } catch {
+                if (!cancelled) setCatalogError(true)
+            }
+        }
+
+        loadManzanas()
+        return () => { cancelled = true }
+    }, [sectorId])
+
+    /* Al cambiar un nivel se limpian los niveles inferiores (seleccion y
+       opciones) para evitar que el codigo catastral quede armado con datos
+       de otra ubicacion. */
+    const handleParroquiaChange = (event) => {
+        setParroquiaId(event.target.value)
+        setSectorId("")
+        setManzanaId("")
+        setSectores([])
+        setManzanas([])
+    }
+
+    const handleSectorChange = (event) => {
+        setSectorId(event.target.value)
+        setManzanaId("")
+        setManzanas([])
+    }
+
+    const handleManzanaChange = (event) => {
+        setManzanaId(event.target.value)
+    }
+
+    const handleParcelaChange = (event) => {
+        setParcela(event.target.value.replace(/\D/g, "").slice(0, 3))
+    }
+
+    const handleReset = () => {
+        setParroquiaId("")
+        setSectorId("")
+        setManzanaId("")
+        setParcela("")
+        setSectores([])
+        setManzanas([])
+    }
+
+    const codigoDe = (lista, id) =>
+        lista.find((item) => String(item.id) === String(id))?.codigo
+
+    const codigoCatastral = buildCodigoCatastral({
+        estado: ESTADO_FIJO.codigo,
+        municipio: MUNICIPIO_FIJO.codigo,
+        parroquia: codigoDe(parroquias, parroquiaId),
+        sector: codigoDe(sectores, sectorId),
+        manzana: codigoDe(manzanas, manzanaId),
+        parcela,
+    })
 
     const { submitStatus, submitting, handleSubmit } = useFormSubmit({
         submit: submitVulnerabilidad,
         buildPayload: (payload) => {
-            payload.cod_catastral = codCatastro.join("-")
+            payload.cod_catastral = codigoCatastral
             return payload
         },
         successMessage: (res) => `Formulario de vulnerabilidad enviado correctamente${res?.id ? ` (ID: ${res.id})` : ""}.`,
@@ -83,16 +194,9 @@ export const FormVulne = () => {
   return (
     <FormContainer>
         
-        <form onSubmit={handleSubmit} >
+        <form onSubmit={handleSubmit} onReset={handleReset} >
 
-            <FormHeader title="REGISTRO DE VULNERABILIDAD FÍSICA (IMGRAD)">
-                <div>
-                    <strong>Nº CONTROL:</strong> 
-                    <input name={"n_ficha"} className="text-siroh-alert-red font-bold w-16 text-center" readOnly/>
-                </div>
-                <div> <strong>Fecha:</strong> <input type="date" name="fch_transcrip" readOnly/> </div>
-                <div> <strong>Fecha Levantamiento:</strong> <input type="date" name="fch_levan" readOnly/> </div>
-            </FormHeader>
+            <FormHeader title="REGISTRO DE VULNERABILIDAD FÍSICA (IMGRAD)"/>
 
             <FormTabs tabList={tabList}/> {/* Navegacion del formulario */}
             
@@ -104,49 +208,91 @@ export const FormVulne = () => {
                     
                     <FormSectionSubTitle text={"Informacion del catastro"}/>
 
+                    {catalogError ? (
+                        <p className="mb-2 text-xs font-bold text-siroh-alert-red">
+                            No se pudieron cargar los catálogos geográficos.
+                        </p>
+                    ) : null}
+
+
                     <PrmauFormRow>
 
-                        <select name="estado" id="estado" class="rounded border border-line bg-white px-2.5 py-1 text-[12.5px] outline-none">
-                            <option>--Estado--</option>
-                        </select>
+                        <FormGroup inputName="n_ficha" label={"Nº CONTROL"}/>
 
-                        <select name="municipio" id="municipio" class="rounded border border-line bg-white px-2.5 py-1 text-[12.5px] outline-none">
-                            <option>--Municipio--</option>
-                        </select>
+                        <FormGroup inputType={"date"} inputName="fch_transcrip" label={"Fecha"}/>
                         
-                        <select name="parroquia" id="parroquia" class="rounded border border-line bg-white px-2.5 py-1 text-[12.5px] outline-none">
-                            <option>--Parroquia--</option>
-                        </select>
-                        
-                        <select name="sector" id="sector" class="rounded border border-line bg-white px-2.5 py-1 text-[12.5px] outline-none">
-                            <option>--Sector--</option>
-                        </select>
+                        <FormGroup inputType={"date"} inputName="fch_levan" label={"Fecha Levantamiento"}/>
 
+                    </PrmauFormRow>
+                    
+                    <PrmauFormRow>
+
+                        <FormGroup
+                            inputName="estado"
+                            label={"Estado"}
+                            value={ESTADO_FIJO.nombre}
+                            isReadOnly
+                        />
+
+                        <FormGroup
+                            inputName="municipio"
+                            label={"Municipio"}
+                            value={MUNICIPIO_FIJO.nombre}
+                            isReadOnly
+                        />
+
+                        <FormSelect
+                            inputName="parroquia"
+                            label="Parroquia"
+                            optionList={parroquias}
+                            value={parroquiaId}
+                            onChange={handleParroquiaChange}
+                            required
+                        />
+
+                        <FormSelect
+                            inputName="sector"
+                            label="Sector"
+                            optionList={sectores}
+                            value={sectorId}
+                            onChange={handleSectorChange}
+                            disabled={!parroquiaId}
+                            required
+                        />
+
+                        <FormSelect
+                            inputName="manzana"
+                            label="Manzana"
+                            optionList={manzanas}
+                            value={manzanaId}
+                            onChange={handleManzanaChange}
+                            disabled={!sectorId}
+                            required
+                        />
+
+                        <FormGroup
+                            inputName="parcela"
+                            label={"Parcela"}
+                            value={parcela}
+                            onChange={handleParcelaChange}
+                            maxLength={3}
+                            inputMode="numeric"
+                            pattern="[0-9]{1,3}"
+                            isRequired
+                        />
                     </PrmauFormRow>
 
                     <PrmauFormRow>
-                        {/* CODIGO CATASTRAL Debo ver si pongo esto en un componente */}
-                        <div className="flex flex-col">
-                            <label className="
-                                text-xs 
-                                font-medium 
-                                mb-1 
-                                text-vul-label 
-                                uppercase
-                            " htmlFor={"cod_catastro"}> Codigo Catastral </label> 
-                            <input className="
-                                    py-2 px-3 
-                                    border-2 rounded-xs border-siroh-border-muted 
-                                    text-xs
-                                    bg-white
-                                " 
-                                type="text" 
-                                name="cod_catastral"
-                                id="cod_catastral"
-                                placeholder="01-001-012-U01-001-001-000-000-00-00"
-                                required
-                            />
-                        </div>
+
+                        <FormGroup
+                            inputName="cod_catastral"
+                            label={"Codigo Catastral"}
+                            value={codigoCatastral}
+                            inputPlaceholder="01-001-012-U01-001-003-000"
+                            maxLength={26}
+                            isReadOnly
+                        />
+
                     </PrmauFormRow>
 
                     <FormSectionSubTitle text={"Informacion de la persona"}/>
@@ -334,7 +480,7 @@ export const FormVulne = () => {
 
                     <SubmitStatus status={submitStatus} />
 
-                    <FormActions disabled={submitting}/> {/* Submit BTN */} 
+                    <FormActions disabled={submitting} submitDisabled={submitting || !codigoCatastral}/> {/* Submit BTN */} 
 
                 </FormSection>
 

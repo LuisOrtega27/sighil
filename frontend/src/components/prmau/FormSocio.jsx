@@ -56,6 +56,24 @@ const createOcupante = (id) => ({
 })
 
 export const FormSocio = () => {
+
+    /*  como funciona el codigo catastral?
+
+        1. El codigo catastral debe ser de 36 caracteres en total (contando los guiones)
+            01-001-012-U01-001-003-000-000-00-00
+            
+        2. el codigo esta estructurado como se ve en la siguiente tabla
+            Estado (fijo) | Municipio | Parroquia | Ambiente (fijo) | Sector | Manzana | Parcela (usuario) | Sub-parcela (usuario) | Nivel (usuario) | Unidad (usuario)
+            00            | 000       | 000       | U01             | 000    | 000     | 000               | 000                   | 00              | 00
+
+        3. Se debe respetar el formato del codigo catastral. (maximo de caracterees y guiones)
+
+        4. el campo debe permanecer readonly hasta que el usuario ingrese Municipio, Parroquia, Sector, Manzana y Parcela, el resto los debe ingresar el usuario (respetando el formato con los giones y cantidad de caracteres)
+
+    */ 
+    // eslint-disable-next-line no-unused-vars -- WIP: se conectará al código catastral de FormSocio.
+    const [codCatastro, setCodCatastro] = useState(["01", "001", "012", "U01", "001", "003", "000", "000", "00", "00"]) 
+
   const nextId = useRef(2)
   const [ocupantes, setOcupantes] = useState([createOcupante(1)])
   const { submitStatus, submitting, handleSubmit } = useFormSubmit({

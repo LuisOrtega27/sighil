@@ -27,7 +27,6 @@ SET time_zone = "+00:00";
 -- Estructura de tabla para la tabla `subcuencas`
 --
 
-DROP TABLE IF EXISTS `subcuencas`;
 CREATE TABLE IF NOT EXISTS `subcuencas` (
   `id` int NOT NULL AUTO_INCREMENT,
   `cuenca_id` int NOT NULL,

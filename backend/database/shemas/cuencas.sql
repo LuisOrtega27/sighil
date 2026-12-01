@@ -27,7 +27,6 @@ SET time_zone = "+00:00";
 -- Estructura de tabla para la tabla `cuencas`
 --
 
-DROP TABLE IF EXISTS `cuencas`;
 CREATE TABLE IF NOT EXISTS `cuencas` (
   `id` int NOT NULL AUTO_INCREMENT,
   `nombre` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,

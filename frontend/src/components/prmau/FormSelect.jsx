@@ -1,4 +1,12 @@
-export const FormSelect = ({inputName, inputPlaceholder, label, optionList = [], actionHandler, filter=0 }) => {
+export const FormSelect = ({
+    inputName,
+    label,
+    optionList = [],
+    value = "",
+    onChange,
+    disabled = false,
+    required = false,
+}) => {
 
     const items = Array.isArray(optionList) ? optionList : []
 
@@ -18,21 +26,14 @@ export const FormSelect = ({inputName, inputPlaceholder, label, optionList = [],
             border-2 rounded-xs border-siroh-border-muted 
             text-xs
             bg-white
-        " name={inputName} id={inputName} placeholder={inputPlaceholder} onChange={actionHandler}>
+            disabled:cursor-not-allowed disabled:opacity-50
+        " name={inputName} id={inputName} value={value} onChange={onChange} disabled={disabled} required={required}>
 
             <option value="">--{label}--</option>
 
-            { filter > 0 ?
-
-                items
-                .filter( item=> (item.parroquia_id || item.sector_id) === filter )
-                .map(item=> <option key={`${item.id}-${item.nom}`} value={`${item.id},${item.cod}`}>{item.nombre}</option>)
-                
-                : 
-
-                items.map(item=> <option key={`${item.id}-${item.nom}`} value={`${item.id},${item.cod}`}>{item.nombre}</option>)
-                
-            }
+            {items.map(item => (
+                <option key={item.id} value={item.id}>{item.nombre}</option>
+            ))}
             
         </select>
 
