@@ -12,7 +12,25 @@ export const getSubcuencas = async (cuencaId) => {
     return data;
 };
 
-export const getParroquias = async () => {
-    const { data } = await client.get("/catalogos/parroquias");
+export const getEstados = async () => {
+    const { data } = await client.get("/catalogos/estados");
+    return data;
+};
+
+export const getMunicipios = async (estadoId) => {
+    const params = estadoId ? { estado_id: estadoId } : undefined;
+    const { data } = await client.get("/catalogos/municipios", { params });
+    return data;
+};
+
+export const getParroquias = async (municipioId) => {
+    const params = municipioId ? { municipio_id: municipioId } : undefined;
+    const { data } = await client.get("/catalogos/parroquias", { params });
+    return data;
+};
+
+export const getSectores = async (parroquiaId) => {
+    const params = parroquiaId ? { parroquia_id: parroquiaId } : undefined;
+    const { data } = await client.get("/catalogos/sectores", { params });
     return data;
 };
