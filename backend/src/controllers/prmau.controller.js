@@ -41,7 +41,7 @@ const getVulnManzanas = async (req, res) => {
   const { sector_id: sectorId } = req.query;
 
   try {
-    let sql = "SELECT id, sector_id, codigo, nombre FROM manzana";
+    let sql = "SELECT id, sector_id, codigo, nombre FROM manzanas";
     const params = [];
     if (sectorId !== undefined && sectorId !== "") {
       if (Number.isNaN(Number(sectorId))) {
