@@ -120,16 +120,6 @@ const OCUPANTE_FIELDS = [
 
 const OCUPANTE_DATA_FIELDS = ["apellidos_nombres", "ci", "parentesco", "anio_nac"];
 
-const toArray = (value) => {
-  if (Array.isArray(value)) {
-    return value.map((item) => String(item).trim()).filter(Boolean);
-  }
-  const raw = valueOf(value);
-  if (raw === undefined || raw === null || raw === "" || raw === false) return [];
-  const text = String(raw).trim();
-  return text ? [text] : [];
-};
-
 const hasOcupanteData = (row) =>
   OCUPANTE_DATA_FIELDS.some((field) => toText(row?.[field]) !== null);
 
@@ -303,8 +293,13 @@ const buildFichVfRow = (payload) => {
   return row;
 };
 
+/* El frontend arma el codigo socioeconomico con este formato exacto:
+   EE-MMM-PPP-U01-SSS-MMM-PPP-SPP-NN-UU (36 caracteres). */
+const CODIGO_CATASTRAL_SOCIO_RE = /^\d{2}-\d{3}-\d{3}-U01-\d{3}-\d{3}-\d{3}-\d{3}-\d{2}-\d{2}$/;
+
 /* Mapea el formulario socioeconomico a las columnas de ficha_se. La
-   demarcacion y la firma del empadronador quedan fuera por ahora. */
+   demarcacion llega armada desde el frontend como `cod_catastral`; la firma
+   del empadronador queda fuera por ahora. */
 const buildFichaSeRow = (payload) => {
   const ocupantes = normalizeOcupantes(payload?.ocupantes);
 
@@ -313,9 +308,11 @@ const buildFichaSeRow = (payload) => {
       n_control: toInt(payload?.n_control) ?? 0,
       n_hogar: toInt(payload?.n_hogar) ?? 0,
       total_hogares: toInt(payload?.total_hogares) ?? 0,
-      cod_catastral: toText(payload?.cod_catastral, 36),
-      empadronador_nombre: toText(payload?.empadronador_nombre, 50),
-      empadronador_ci: toText(payload?.empadronador_ci, 10) ?? "",
+      cod_catastral: toText(payload?.cod_catastral),
+      nombre_empadronador: toText(payload?.nombre_empadronador, 50),
+      ci_empadronador: toText(payload?.ci_empadronador, 10) ?? "",
+      nombre_transcriptor: toText(payload?.nombre_transcriptor, 50),
+      ci_transcriptor: toText(payload?.ci_transcriptor, 50) ?? "",
       ocupantes: JSON.stringify(ocupantes),
       ft_situacion_actual: toText(payload?.ft_situacion_actual, 50) ?? "",
       ft_tiempo_sin_trabajar: toText(payload?.ft_tiempo_sin_trabajar, 50) ?? "",
@@ -326,10 +323,10 @@ const buildFichaSeRow = (payload) => {
       ft_personas_trabajo_remunerado: toText(payload?.ft_personas_trabajo_remunerado, 50) ?? "",
       ft_ingreso_hogar: toText(payload?.ft_ingreso_hogar, 50) ?? "",
       ft_actividad_economica_vivienda: toText(payload?.ft_actividad_economica_vivienda, 10) ?? "",
-      riesgo_vivienda: JSON.stringify(toArray(payload?.riesgo_vivienda)),
+      riesgo_vivienda: toText(payload?.riesgo_vivienda) ?? "",
       riesgo_vivienda_otros: toText(payload?.riesgo_vivienda_otros, 200) ?? "",
-      riesgo_terreno: JSON.stringify(toArray(payload?.riesgo_terreno)),
-      drenajes_quebradas: JSON.stringify(toArray(payload?.drenajes_quebradas)),
+      riesgo_terreno: toText(payload?.riesgo_terreno) ?? "",
+      drenajes_quebradas: toText(payload?.drenajes_quebradas) ?? "",
       nivel_riesgo: toText(payload?.nivel_riesgo, 50) ?? "",
       sin_riesgo_visible: payload?.sin_riesgo_visible
         ? toText(payload.sin_riesgo_visible, 200) ?? ""
@@ -374,6 +371,11 @@ const submitSocioeconomico = async (req, res) => {
   }
   if (!toInt(payload.n_control)) {
     return res.status(400).json({ message: "n_control es inválido" });
+  }
+
+  const codigoCatastral = toText(payload.cod_catastral);
+  if (!codigoCatastral || !CODIGO_CATASTRAL_SOCIO_RE.test(codigoCatastral)) {
+    return res.status(400).json({ message: "cod_catastral es inválido" });
   }
 
   const { row, nOcupantes } = buildFichaSeRow(payload);

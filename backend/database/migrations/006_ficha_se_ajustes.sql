@@ -1,7 +1,8 @@
 -- Migración 006: ajustes de ficha_se para el formulario socioeconómico.
 -- - ocupantes: array JSON serializado (una entrada por fila con datos).
 -- - cod_catastral: el formulario maneja 36 caracteres.
--- - riesgos: el formulario guarda varios checks en JSON, por eso pasan a TEXT.
+-- - riesgos: guardan el texto del radio seleccionado y pueden superar
+--   los 50 caracteres originales, por eso pasan a TEXT.
 -- Idempotente para instalaciones existentes y nuevas.
 
 SET @db := DATABASE();
@@ -13,7 +14,7 @@ SET @tiene_ocupantes := (
 );
 SET @sql := IF(
   @tiene_ocupantes = 0,
-  'ALTER TABLE `ficha_se` ADD COLUMN `ocupantes` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL AFTER `empadronador_ci`',
+  'ALTER TABLE `ficha_se` ADD COLUMN `ocupantes` JSON NULL',
   'SELECT 1'
 );
 PREPARE stmt FROM @sql;
@@ -34,7 +35,7 @@ PREPARE stmt FROM @sql;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
 
--- riesgo_vivienda: varios checks -> JSON en TEXT
+-- riesgo_vivienda: texto del radio seleccionado -> TEXT
 SET @tiene_riesgo_vivienda := (
   SELECT COUNT(*) FROM information_schema.COLUMNS
   WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'ficha_se' AND COLUMN_NAME = 'riesgo_vivienda'
@@ -48,7 +49,7 @@ PREPARE stmt FROM @sql;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
 
--- riesgo_terreno: varios checks -> JSON en TEXT
+-- riesgo_terreno: texto del radio seleccionado -> TEXT
 SET @tiene_riesgo_terreno := (
   SELECT COUNT(*) FROM information_schema.COLUMNS
   WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'ficha_se' AND COLUMN_NAME = 'riesgo_terreno'
@@ -62,7 +63,7 @@ PREPARE stmt FROM @sql;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
 
--- drenajes_quebradas: varios checks -> JSON en TEXT
+-- drenajes_quebradas: texto del radio seleccionado -> TEXT
 SET @tiene_drenajes := (
   SELECT COUNT(*) FROM information_schema.COLUMNS
   WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'ficha_se' AND COLUMN_NAME = 'drenajes_quebradas'
