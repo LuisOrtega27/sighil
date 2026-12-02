@@ -55,6 +55,32 @@ const createOcupante = () => ({
   trabaja: "si",
 })
 
+const OCUPANTE_FIELDS = [
+  "apellidos_nombres",
+  "ci",
+  "parentesco",
+  "sexo",
+  "anio_nac",
+  "nacionalidad",
+  "estado_civil",
+  "nivel_estudio",
+  "trabaja",
+]
+
+/* Solo las filas con datos de identidad se envian al backend; sexo,
+   nacionalidad, estado civil, nivel de estudio y trabaja traen valores por
+   defecto y no deben contar como fila llena. */
+const OCUPANTE_DATA_FIELDS = ["apellidos_nombres", "ci", "parentesco", "anio_nac"]
+
+const hasValue = (value) => value !== undefined && value !== null && String(value).trim() !== ""
+
+const hasOcupanteData = (row) => OCUPANTE_DATA_FIELDS.some((field) => hasValue(row?.[field]))
+
+const normalizeOcupante = (row) =>
+  Object.fromEntries(
+    OCUPANTE_FIELDS.map((field) => [field, String(row?.[field] ?? "").trim()])
+  )
+
 export const FormSocio = () => {
 
     /*  como funciona el codigo catastral?
@@ -95,10 +121,17 @@ export const FormSocio = () => {
 
   const { submitStatus, submitting, submitValues } = useFormSubmit({
     submit: submitSocioeconomico,
-    buildPayload: (payload) => ({
-      ...payload,
-      n_ocupantes: payload.ocupantes?.length ?? 0,
-    }),
+    buildPayload: (payload) => {
+      const ocupantes = (Array.isArray(payload.ocupantes) ? payload.ocupantes : [])
+        .filter(hasOcupanteData)
+        .map(normalizeOcupante)
+
+      return {
+        ...payload,
+        ocupantes,
+        n_ocupantes: ocupantes.length,
+      }
+    },
     successMessage: (res) => `Formulario socioeconómico enviado correctamente${res?.id ? ` (ID: ${res.id})` : ""}.`,
     errorMessage: "No se pudo enviar el formulario socioeconómico.",
   })
@@ -133,18 +166,7 @@ export const FormSocio = () => {
     <FormContainer>
         <form onSubmit={onSubmit} onReset={handleReset}>
 
-            <FormHeader title="REGISTRO DE VULNERABILIDAD FÍSICA (IMGRAD)">
-                <div>
-                    <strong>Nº CONTROL:</strong> 
-                    <input {...register("n_control")} className="text-siroh-alert-red font-bold w-16 text-center" />
-                </div>
-                <div className="flex gap-2">
-                    <strong>Nº de Hogar:</strong>
-                    <input {...register("n_hogar")} className="w-16 text-center border-2" type="text" placeholder="---"/>
-                    <span>de</span>
-                    <input {...register("total_hogares")} className="w-16 text-center border-2" type="text" placeholder="---"/>
-                </div>
-            </FormHeader>
+            <FormHeader title="REGISTRO DE VULNERABILIDAD FÍSICA (IMGRAD)"/>
 
             <FormTabs tabList={tabList}/>
 
@@ -154,13 +176,16 @@ export const FormSocio = () => {
                 <FormSection sectionName={"form-section-DGUI"} id={"DGUI"}>
                     <FormSectionTitle text={"I. Datos Generales y Ubicación del Inmueble"}/>
 
-                    <FormSectionSubTitle text={"Datos de la persona"} />
+                    <FormSectionSubTitle text={"Datos Generales"} />
                     <PrmauFormRow>
-                        <FormGroup {...register("empadronador_nombre")} inputName={"empadronador_nombre"} label={"Nombre y Apellido del Empadronador"}/>
-                        <FormGroup {...register("empadronador_ci")} inputName={"empadronador_ci"} label={"Cédula de Identidad (C.I.)"}/>
+
+                        <FormGroup {...register("n_control")} inputName={"n_control"} label={"Nº CONTROL:"}/>
+                        <FormGroup {...register("n_hogar")} inputName={"n_hogar"} label={"Nº de Hogar:"}/>
+                        <FormGroup {...register("total_hogares")} inputName={"total_hogares"} label={"Total"}/>
+
                     </PrmauFormRow>
 
-                    <FormSectionSubTitle text={"Datos del inmueble"} />
+                    <FormSectionSubTitle text={"Codigo Catastral"} />
                     <PrmauFormRow>
                         <FormGroup {...register("estado")} inputName={"estado"} label={"Estado (Edo.)"}/>
                         <FormGroup {...register("municipio")} inputName={"municipio"} label={"Municipio (Mun.)"}/>
@@ -169,9 +194,14 @@ export const FormSocio = () => {
                         <FormGroup {...register("manzana")} inputName={"manzana"} label={"Manzana / Comunidad (Manz.)"}/>
                     </PrmauFormRow>
 
-                    <FormSectionSubTitle text={"Codigo catastral"} />
                     <PrmauFormRow>
                         <FormGroup {...register("cod_catastral")} inputName={"cod_catastral"} label={"Código Catastral"}/>
+                    </PrmauFormRow>
+
+                    <FormSectionSubTitle text={"Datos del Empadronador"} />
+                    <PrmauFormRow>
+                        <FormGroup {...register("empadronador_nombre")} inputName={"empadronador_nombre"} label={"Nombre y Apellido del Empadronador"}/>
+                        <FormGroup {...register("empadronador_ci")} inputName={"empadronador_ci"} label={"Cédula de Identidad (C.I.)"}/>
                     </PrmauFormRow>
 
                 </FormSection>
@@ -332,7 +362,7 @@ export const FormSocio = () => {
                         <FormGroup {...register("ft_actividad_empresa")} inputName={"ft_actividad_empresa"} label={""} inputPlaceholder={"Ej: Transporte de pasajeros, fábrica, banco, educación, etc."}/>
                     </PrmauFormRow>
 
-                    <FormSectionSubTitle text={"4. ¿A qué se dedica la empresa, organismo o negocio donde trabaja?"} />
+                    <FormSectionSubTitle text={"5. Salario promedio que recive de la empresa, organismo o negocio donde trabaja"} />
                     <FormCheckboxGrid>
                         <CheckboxItem {...register("ft_ingreso_tipo")} inputType="radio" inputName={"ft_ingreso_tipo"} label={"a- Ingreso en Bs:"}/>
                         <FormGroup {...register("ft_ingreso_bs")} inputName={"ft_ingreso_bs"} inputPlaceholder={"Monto Bs."} />

@@ -26,7 +26,7 @@ export const SectionTitle = ({ children, text, variant = "siroh" }) =>
   variant === "prmau" ? (
     <h2 className={PRMAU_SECTION_TITLE}>{contentOf(children, text)}</h2>
   ) : (
-    <div className="mb-2.5 ml-0 mr-0 mt-[15px] border-l-[3px] border-secondary bg-lightblue px-2.5 py-1.5 text-xs font-bold uppercase text-primary">{children}</div>
+    <div className="mb-2.5 ml-0 mr-0 mt-3 border-l-[3px] border-secondary bg-lightblue px-2.5 py-1.5 text-xs font-bold uppercase text-primary">{children}</div>
   );
 
 export const SubTitle = ({
@@ -42,7 +42,7 @@ export const SubTitle = ({
     return <h3 className={PRMAU_SECTION_SUBTITLE}>{contentOf(children, text)}</h3>;
   }
   return (
-    <h6 className={`border-l-[3px] border-orange-2 bg-lightorange px-[11px] py-1.5 text-[10px] font-bold uppercase text-orange ${className}`}>{children}</h6>
+    <h6 className={`border-l-[3px] border-orange-2 bg-lightorange px-2 py-1.5 text-[10px] font-bold uppercase text-orange ${className}`}>{children}</h6>
   );
 };
 
@@ -131,7 +131,7 @@ export const Field = ({
   return (
     <div className={`flex flex-col ${className}`}>
       {label !== undefined && (
-        <label htmlFor={htmlFor} className="mb-1 text-[10.5px] font-bold uppercase text-[#475569]">
+        <label htmlFor={htmlFor} className="mb-1 text-[10.5px] font-bold uppercase text-vul-label">
           {label}
         </label>
       )}
@@ -147,7 +147,7 @@ export const CbGrid = ({ children, className = "", variant = "siroh" }) =>
   variant === "prmau" ? (
     <fieldset className={`${PRMAU_CB_GRID} ${className}`}>{children}</fieldset>
   ) : (
-    <div className={`grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2 p-[5px] ${className}`}>{children}</div>
+    <div className={`grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2 p-1 ${className}`}>{children}</div>
   );
 
 export const FormCheckboxGrid = (props) => <CbGrid variant="prmau" {...props} />;
@@ -208,7 +208,7 @@ export const CheckItem = ({
   );
 
   return (
-    <div className="cb-item flex items-center gap-2 text-xs text-[#334155]">
+    <div className="cb-item flex items-center gap-2 text-xs text-checkboxItem">
       {labelFirst ? (
         <>
           {text}

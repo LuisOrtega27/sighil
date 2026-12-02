@@ -103,6 +103,59 @@ const toFecha = (value, corta = false) => {
   return `${Number(day)}/${Number(month)}/${anio}`;
 };
 
+/* Filas de la tabla de ocupantes: solo se guardan las que tienen datos de
+   identidad. sexo, nacionalidad, estado civil, nivel de estudio y trabaja
+   traen valores por defecto y no cuentan como fila llena. */
+const OCUPANTE_FIELDS = [
+  "apellidos_nombres",
+  "ci",
+  "parentesco",
+  "sexo",
+  "anio_nac",
+  "nacionalidad",
+  "estado_civil",
+  "nivel_estudio",
+  "trabaja",
+];
+
+const OCUPANTE_DATA_FIELDS = ["apellidos_nombres", "ci", "parentesco", "anio_nac"];
+
+const toArray = (value) => {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter(Boolean);
+  }
+  const raw = valueOf(value);
+  if (raw === undefined || raw === null || raw === "" || raw === false) return [];
+  const text = String(raw).trim();
+  return text ? [text] : [];
+};
+
+const hasOcupanteData = (row) =>
+  OCUPANTE_DATA_FIELDS.some((field) => toText(row?.[field]) !== null);
+
+const normalizeOcupantes = (value) => {
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .filter((row) => row && typeof row === "object" && !Array.isArray(row))
+    .filter(hasOcupanteData)
+    .slice(0, 20)
+    .map((row) =>
+      Object.fromEntries(
+        OCUPANTE_FIELDS.map((field) => [field, toText(row[field]) ?? ""])
+      )
+    );
+};
+
+/* ft_ingreso_tipo es entero: 1 = ingreso en Bs, 2 = no tuvo ingresos. */
+const ingresoType = (value) => {
+  const text = toText(value);
+  if (!text) return 0;
+  if (text.startsWith("a-")) return 1;
+  if (text.startsWith("b-")) return 2;
+  return 0;
+};
+
 const isChecked = (value, label) => {
   if (Array.isArray(value)) return value.includes(label) ? 1 : 0;
   return value === label ? 1 : 0;
@@ -250,6 +303,42 @@ const buildFichVfRow = (payload) => {
   return row;
 };
 
+/* Mapea el formulario socioeconomico a las columnas de ficha_se. La
+   demarcacion y la firma del empadronador quedan fuera por ahora. */
+const buildFichaSeRow = (payload) => {
+  const ocupantes = normalizeOcupantes(payload?.ocupantes);
+
+  return {
+    row: {
+      n_control: toInt(payload?.n_control) ?? 0,
+      n_hogar: toInt(payload?.n_hogar) ?? 0,
+      total_hogares: toInt(payload?.total_hogares) ?? 0,
+      cod_catastral: toText(payload?.cod_catastral, 36),
+      empadronador_nombre: toText(payload?.empadronador_nombre, 50),
+      empadronador_ci: toText(payload?.empadronador_ci, 10) ?? "",
+      ocupantes: JSON.stringify(ocupantes),
+      ft_situacion_actual: toText(payload?.ft_situacion_actual, 50) ?? "",
+      ft_tiempo_sin_trabajar: toText(payload?.ft_tiempo_sin_trabajar, 50) ?? "",
+      ft_ocupacion: toText(payload?.ft_ocupacion, 50) ?? "",
+      ft_actividad_empresa: toText(payload?.ft_actividad_empresa, 200) ?? "",
+      ft_ingreso_tipo: ingresoType(payload?.ft_ingreso_tipo),
+      ft_ingreso_bs: toText(payload?.ft_ingreso_bs, 10) ?? "",
+      ft_personas_trabajo_remunerado: toText(payload?.ft_personas_trabajo_remunerado, 50) ?? "",
+      ft_ingreso_hogar: toText(payload?.ft_ingreso_hogar, 50) ?? "",
+      ft_actividad_economica_vivienda: toText(payload?.ft_actividad_economica_vivienda, 10) ?? "",
+      riesgo_vivienda: JSON.stringify(toArray(payload?.riesgo_vivienda)),
+      riesgo_vivienda_otros: toText(payload?.riesgo_vivienda_otros, 200) ?? "",
+      riesgo_terreno: JSON.stringify(toArray(payload?.riesgo_terreno)),
+      drenajes_quebradas: JSON.stringify(toArray(payload?.drenajes_quebradas)),
+      nivel_riesgo: toText(payload?.nivel_riesgo, 50) ?? "",
+      sin_riesgo_visible: payload?.sin_riesgo_visible
+        ? toText(payload.sin_riesgo_visible, 200) ?? ""
+        : "",
+    },
+    nOcupantes: ocupantes.length,
+  };
+};
+
 /* Recepción del formulario de vulnerabilidad física. El formulario usa
    nombres semanticos y checkboxes repetidos; aqui se convierten a las
    columnas reales de fich_vf. */
@@ -275,12 +364,38 @@ const submitVulnerabilidad = async (req, res) => {
   }
 };
 
-/* El formulario socioeconomico aun no tiene tabla destino en el esquema
-   actual. Se responde 501 para que el frontend muestre un error claro. */
-const submitSocioeconomico = async (_req, res) => {
-  res.status(501).json({
-    message: "El formulario socioeconómico está pendiente de esquema destino",
-  });
+/* Recepción del formulario socioeconomico. Los ocupantes se guardan como
+   un array JSON en la columna `ocupantes` de ficha_se. */
+const submitSocioeconomico = async (req, res) => {
+  const payload = req.body ?? {};
+
+  if (!Array.isArray(payload.ocupantes)) {
+    return res.status(400).json({ message: "ocupantes debe ser un array" });
+  }
+  if (!toInt(payload.n_control)) {
+    return res.status(400).json({ message: "n_control es inválido" });
+  }
+
+  const { row, nOcupantes } = buildFichaSeRow(payload);
+  const columnas = Object.keys(row);
+  const placeholders = columnas.map(() => "?").join(", ");
+
+  try {
+    const [result] = await pool.query(
+      `INSERT INTO ficha_se (${columnas.map((column) => `\`${column}\``).join(", ")})
+       VALUES (${placeholders})`,
+      columnas.map((column) => row[column])
+    );
+
+    res.status(201).json({
+      id: result.insertId,
+      message: "socioeconómico guardado",
+      n_ocupantes: nOcupantes,
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "internal server error" });
+  }
 };
 
 export {
