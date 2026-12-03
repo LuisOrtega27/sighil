@@ -12,8 +12,7 @@
      los formularios con "hidden").
    - Los items del menu se declaran aqui, en la pagina que llama al Sidebar.
    - Sin backend disponible: los submits usan e.preventDefault() y quedan
-     marcados con TODO(backend) en los componentes de formulario.
-   - socio economico2.html se conserva en components/prmau como referencia. */
+     marcados con TODO(backend) en los componentes de formulario.*/
 
 import { lazy, Suspense, useCallback, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";

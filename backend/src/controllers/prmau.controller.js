@@ -226,7 +226,8 @@ const COLUMNA_NINOS = "cv_ninos";
 const buildFichVfRow = (payload) => {
   const row = {
     n_ficha: toInt(payload.n_ficha),
-    fch_transcrip: toFecha(payload.fch_transcrip, true),
+    usuario_id: toInt(payload.usuario_id),
+    // fch_transcrip: toFecha(payload.fch_transcrip, true),
     fch_levan: toFecha(payload.fch_levan, false),
     cod_catastral: toText(payload.cod_catastral, 36),
     cedula: toDigits(payload.cedula, 8),
@@ -307,9 +308,12 @@ const CODIGO_CATASTRAL_SOCIO_RE = /^\d{2}-\d{3}-\d{3}-U01-\d{3}-\d{3}-\d{3}-\d{3
 const buildFichaSeRow = (payload) => {
   const ocupantes = normalizeOcupantes(payload?.ocupantes);
 
+  console.log(payload)
+
   return {
     row: {
       n_control: toInt(payload?.n_control) ?? 0,
+      usuario_id: toInt(payload?.usuario_id),
       control_vfisica: toInt(payload?.control_vfisica),
       n_hogar: toInt(payload?.n_hogar) ?? 0,
       total_hogares: toInt(payload?.total_hogares) ?? 0,

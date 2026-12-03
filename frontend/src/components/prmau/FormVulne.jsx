@@ -19,6 +19,7 @@ import { buildCodigoCatastral } from "./codigoCatastral"
 
 import { useEffect, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
+import { useAuth } from "../../context/auth";
 import { getParroquias, getSectores } from "../../api/catalogos"
 import { getVulnManzanas, submitVulnerabilidad } from "../../api/prmau"
 
@@ -62,18 +63,20 @@ export const FormVulne = () => {
             01-001-012-U01-001-003-000
             
         2. el codigo esta estructurado como se ve en la siguiente tabla
-            Estado (fijo) | Municipio | Parroquia | Ambiente (fijo) | Sector | Manzana | Parcela (usuario)
-            00            | 000       | 000       | U01             | 000    | 000     | 000
+            Estado (fijo) | Municipio (fijo) | Parroquia | Ambiente (fijo) | Sector | Manzana | Parcela (usuario)
+            00            | 000              | 000       | U01             | 000    | 000     | 000
         
         3. Se debe respetar el formato del codigo catastral. (maximo de caracterees y guiones)
 
         4. el campo debe permanecer readonly hasta que el usuario ingrese Municipio, Parroquia, Sector y Manzana. la parcela la debe ingresar el usuario (respetando el formato con los guiones y la cantidad de caracteres)
 
     */ 
+   const {user} = useAuth();
     const [parroquias, setParroquias] = useState([])
     const [sectores, setSectores] = useState([])
     const [manzanas, setManzanas] = useState([])
     const [catalogError, setCatalogError] = useState(false)
+
 
     const {
         register,
@@ -197,10 +200,12 @@ export const FormVulne = () => {
         parcela,
     })
 
+    
     const { submitStatus, submitting, submitValues } = useFormSubmit({
         submit: submitVulnerabilidad,
         buildPayload: (payload) => ({
             ...payload,
+            usuario_id: user.id,
             cod_catastral: codigoCatastral,
         }),
         successMessage: (res) => `Formulario de vulnerabilidad enviado correctamente${res?.id ? ` (ID: ${res.id})` : ""}.`,

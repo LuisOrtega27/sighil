@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { useFieldArray, useForm, useWatch } from "react-hook-form"
 import { useSearchParams } from "react-router-dom"
+import { useAuth } from "../../context/auth"
 
 import {
   CheckboxItem,
@@ -111,6 +112,7 @@ export const FormSocio = () => {
            Ambito son fijos.
 
     */ 
+    const { user } = useAuth() 
   const [parroquias, setParroquias] = useState([])
   const [sectores, setSectores] = useState([])
   const [manzanas, setManzanas] = useState([])
@@ -293,6 +295,7 @@ export const FormSocio = () => {
 
       return {
         ...payload,
+        usuario_id: user.id,
         cod_catastral: codigoCatastral,
         ocupantes,
         n_ocupantes: ocupantes.length,
