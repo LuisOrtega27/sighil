@@ -311,7 +311,6 @@ const buildFichaSeRow = (payload) => {
 
   return {
     row: {
-      n_control: toInt(payload?.n_control) ?? 0,
       usuario_id: toInt(payload?.usuario_id),
       control_vfisica: toInt(payload?.control_vfisica),
       n_hogar: toInt(payload?.n_hogar) ?? 0,
@@ -345,7 +344,8 @@ const buildFichaSeRow = (payload) => {
 };
 
 /* Listado para el modal "Ver registros" de FormVulne. Cada fila indica
-   cuantos registros socioeconomicos la referencian con control_vfisica. */
+   cuantos registros socioeconomicos la referencian con control_vfisica y
+   devuelve los ids de esas fichas_se para el menu desplegable. */
 const listVulnerabilidades = async (_req, res) => {
   try {
     const [rows] = await pool.query(
@@ -355,7 +355,8 @@ const listVulnerabilidades = async (_req, res) => {
               v.cod_catastral,
               v.fch_levan,
               v.fecha_transcripcion,
-              COUNT(s.id) AS socio_count
+              COUNT(s.id) AS socio_count,
+              GROUP_CONCAT(s.id ORDER BY s.id) AS socio_ids
          FROM ficha_vf v
          LEFT JOIN ficha_se s ON s.control_vfisica = v.id
         GROUP BY v.id
@@ -363,7 +364,13 @@ const listVulnerabilidades = async (_req, res) => {
     );
 
     res.status(200).json(
-      rows.map((row) => ({ ...row, socio_count: Number(row.socio_count) || 0 }))
+      rows.map((row) => ({
+        ...row,
+        socio_count: Number(row.socio_count) || 0,
+        socio_ids: row.socio_ids
+          ? String(row.socio_ids).split(",").map((id) => Number(id))
+          : [],
+      }))
     );
   } catch (error) {
     console.log(error);
@@ -403,9 +410,6 @@ const submitSocioeconomico = async (req, res) => {
 
   if (!Array.isArray(payload.ocupantes)) {
     return res.status(400).json({ message: "ocupantes debe ser un array" });
-  }
-  if (!toInt(payload.n_control)) {
-    return res.status(400).json({ message: "n_control es inválido" });
   }
 
   const codigoCatastral = toText(payload.cod_catastral);

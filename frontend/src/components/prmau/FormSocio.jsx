@@ -122,7 +122,7 @@ export const FormSocio = () => {
      vulnerabilidad: ?control_vfisica=N. Se usa como valor inicial del campo
      homonimo y se guarda en ficha_se.control_vfisica. */
   const [searchParams] = useSearchParams()
-  const controlVfisicaInicial = searchParams.get("control_vfisica")?.trim() ?? ""
+  const controlVfisicaInicial = searchParams.get("control_vfisica")?.trim().padStart(6,0) ?? ""
 
   const {
     register,
