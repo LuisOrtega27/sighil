@@ -29,19 +29,16 @@ const FORM_SOURCES = [
         dateColumn: "fecha_transcripcion",
     },
     {
-        key: "fich_vf",
+        key: "ficha_vf",
         label: "Vulnerabilidad Física (PRMAU)",
-        table: "fich_vf",
-        // fch_transcrip es varchar y guarda D/M/YYYY o D/M/YY.
-        dateExpression:
-            "COALESCE(STR_TO_DATE(NULLIF(`fch_transcrip`, ''), '%d/%m/%Y'), STR_TO_DATE(NULLIF(`fch_transcrip`, ''), '%d/%m/%y'))",
+        table: "ficha_vf",
+        dateColumn: "fecha_transcripcion",
     },
     {
         key: "ficha_se",
         label: "Socioeconómico (PRMAU)",
         table: "ficha_se",
-        dateExpression:
-            "COALESCE(STR_TO_DATE(NULLIF(`FCH_TRANSCRIPCION`, ''), '%d/%m/%Y'), STR_TO_DATE(NULLIF(`FCH_TRANSCRIPCION`, ''), '%d/%m/%y'))",
+        dateColumn: "fecha_transcripcion",
     },
 ];
 
@@ -283,19 +280,25 @@ const deleteUser = async (req, res) => {
     }
 };
 
-const toDateKey = (date) => date.toISOString().slice(0, 10);
+/* MySQL agrupa con la zona horaria del servidor (SYSTEM) y el backend corre
+   en la misma maquina: las claves se arman en hora local para que coincidan. */
+const toDateKey = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+};
 
 const buildDateKeys = (days) => {
     if (!days) return [];
     const today = new Date();
     const keys = [];
     for (let offset = days - 1; offset >= 0; offset -= 1) {
-        const day = new Date(Date.UTC(
-            today.getUTCFullYear(),
-            today.getUTCMonth(),
-            today.getUTCDate() - offset
-        ));
-        keys.push(toDateKey(day));
+        keys.push(toDateKey(new Date(
+            today.getFullYear(),
+            today.getMonth(),
+            today.getDate() - offset
+        )));
     }
     return keys;
 };
@@ -336,14 +339,12 @@ const formStats = async (source, dateKeys) => {
         return { ...base, message: "Tabla no disponible — pendiente de migración" };
     }
 
-    const dateExpression = source.dateExpression ?? "??";
-    const params = source.dateExpression ? [source.table] : [source.dateColumn, source.table];
     const [rows] = await pool.query(
-        `SELECT DATE_FORMAT(${dateExpression}, '%Y-%m-%d') AS dia, COUNT(*) AS total
+        `SELECT DATE_FORMAT(??, '%Y-%m-%d') AS dia, COUNT(*) AS total
            FROM ??
           GROUP BY dia
           ORDER BY dia`,
-        params
+        [source.dateColumn, source.table]
     );
 
     const sinFecha = rows

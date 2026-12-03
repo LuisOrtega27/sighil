@@ -38,11 +38,15 @@ const getVulnSectores = async (req, res) => {
 };
 
 const getVulnManzanas = async (req, res) => {
-  const { sector_id: sectorId } = req.query;
 
+  
+  const { sector_id: sectorId } = req.query;
+  
   try {
     let sql = "SELECT id, sector_id, codigo, nombre FROM manzanas";
+    
     const params = [];
+
     if (sectorId !== undefined && sectorId !== "") {
       if (Number.isNaN(Number(sectorId))) {
         return res.status(400).json({ message: "sector_id is invalid" });
@@ -51,7 +55,7 @@ const getVulnManzanas = async (req, res) => {
       params.push(sectorId);
     }
     sql += " ORDER BY codigo, id";
-
+    
     const [rows] = await pool.query(sql, params);
     res.status(200).json(rows);
   } catch (error) {
@@ -306,6 +310,7 @@ const buildFichaSeRow = (payload) => {
   return {
     row: {
       n_control: toInt(payload?.n_control) ?? 0,
+      control_vfisica: toInt(payload?.control_vfisica),
       n_hogar: toInt(payload?.n_hogar) ?? 0,
       total_hogares: toInt(payload?.total_hogares) ?? 0,
       cod_catastral: toText(payload?.cod_catastral),
@@ -336,9 +341,37 @@ const buildFichaSeRow = (payload) => {
   };
 };
 
+/* Listado para el modal "Ver registros" de FormVulne. Cada fila indica
+   cuantos registros socioeconomicos la referencian con control_vfisica. */
+const listVulnerabilidades = async (_req, res) => {
+  try {
+    const [rows] = await pool.query(
+      `SELECT v.id,
+              v.n_ficha,
+              v.cedula,
+              v.apellidos_nombres,
+              v.cod_catastral,
+              v.fch_levan,
+              v.fecha_transcripcion,
+              COUNT(s.id) AS socio_count
+         FROM ficha_vf v
+         LEFT JOIN ficha_se s ON s.control_vfisica = v.id
+        GROUP BY v.id
+        ORDER BY v.fecha_transcripcion DESC, v.id DESC`
+    );
+
+    res.status(200).json(
+      rows.map((row) => ({ ...row, socio_count: Number(row.socio_count) || 0 }))
+    );
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "internal server error" });
+  }
+};
+
 /* Recepción del formulario de vulnerabilidad física. El formulario usa
    nombres semanticos y checkboxes repetidos; aqui se convierten a las
-   columnas reales de fich_vf. */
+   columnas reales de ficha_vf. */
 const submitVulnerabilidad = async (req, res) => {
   const row = buildFichVfRow(req.body ?? {});
   const columnas = Object.keys(row);
@@ -346,7 +379,7 @@ const submitVulnerabilidad = async (req, res) => {
 
   try {
     const [result] = await pool.query(
-      `INSERT INTO fich_vf (${columnas.map((column) => `\`${column}\``).join(", ")})
+      `INSERT INTO ficha_vf (${columnas.map((column) => `\`${column}\``).join(", ")})
        VALUES (${placeholders})`,
       columnas.map((column) => row[column])
     );
@@ -378,6 +411,22 @@ const submitSocioeconomico = async (req, res) => {
     return res.status(400).json({ message: "cod_catastral es inválido" });
   }
 
+  const controlVfisica = toInt(payload.control_vfisica);
+  if (controlVfisica !== null) {
+    try {
+      const [fichas] = await pool.query(
+        "SELECT id FROM ficha_vf WHERE id = ?",
+        [controlVfisica]
+      );
+      if (!fichas.length) {
+        return res.status(400).json({ message: "control_vfisica no existe" });
+      }
+    } catch (error) {
+      console.log(error);
+      return res.status(500).json({ message: "internal server error" });
+    }
+  }
+
   const { row, nOcupantes } = buildFichaSeRow(payload);
   const columnas = Object.keys(row);
   const placeholders = columnas.map(() => "?").join(", ");
@@ -405,6 +454,7 @@ export {
   getVulnSectores,
   getVulnManzanas,
   getVulnOrganizaciones,
+  listVulnerabilidades,
   submitVulnerabilidad,
   submitSocioeconomico,
 };

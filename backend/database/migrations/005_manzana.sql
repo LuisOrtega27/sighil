@@ -1,8 +1,9 @@
 -- Migración 005: catálogo de manzanas para el código catastral PRMAU.
--- Jerarquía: estados -> municipios -> parroquias -> sectores -> manzana.
--- La tabla se llama `manzana` (singular) porque así existe en la base local.
+-- Jerarquía: estados -> municipios -> parroquias -> sectores -> manzanas.
+-- La tabla canónica es `manzanas` (plural), igual que el dump de schemas/.
+-- Para instalaciones que venían con la tabla `manzana` singular ver 007.
 
-CREATE TABLE IF NOT EXISTS `manzana` (
+CREATE TABLE IF NOT EXISTS `manzanas` (
   `id` int NOT NULL AUTO_INCREMENT,
   `sector_id` int NOT NULL,
   `codigo` varchar(3) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -14,9 +15,9 @@ CREATE TABLE IF NOT EXISTS `manzana` (
 
 -- Datos de prueba: 001, 002 y 003 por cada sector, solo si la tabla está
 -- vacía. Así no se pisan las manzanas reales ya cargadas en la instalación.
-SET @total_manzanas = (SELECT COUNT(*) FROM `manzana`);
+SET @total_manzanas = (SELECT COUNT(*) FROM `manzanas`);
 
-INSERT INTO `manzana` (`sector_id`, `codigo`, `nombre`)
+INSERT INTO `manzanas` (`sector_id`, `codigo`, `nombre`)
 SELECT s.`id`, m.`codigo`, CONCAT('Manzana ', m.`codigo`)
 FROM `sectores` AS s
 CROSS JOIN (

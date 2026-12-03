@@ -389,7 +389,7 @@ export const Admin = () => {
                         <div>
                             <h2 className="text-lg font-bold text-slate-900">Estadísticas de formularios</h2>
                             <p className="mt-1 text-xs text-slate-500">
-                                Totales acumulados y registros por día según la fecha de carga de cada formulario.
+                                Totales acumulados y registros por día según la fecha de transcripción de cada formulario.
                             </p>
                         </div>
                         <div className="flex gap-1 rounded-lg bg-slate-100 p-1">

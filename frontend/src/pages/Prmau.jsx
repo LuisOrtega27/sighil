@@ -15,6 +15,7 @@
      marcados con TODO(backend) en los componentes de formulario.
    - socio economico2.html se conserva en components/prmau como referencia. */
 
+import { lazy, Suspense, useCallback, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/auth";
 import "../prmau.css";
@@ -24,11 +25,24 @@ import TopNavbar from "../components/TopNavbar";
 import { FormVulne } from "../components/prmau/FormVulne";
 import { FormSocio } from "../components/prmau/FormSocio";
 
+const ViewRegistrosVulneModal = lazy(
+  () => import("../components/prmau/ViewRegistrosVulneModal")
+);
+
 /* Configuracion estatica del menu (no un componente), consumida tambien
    por App.jsx para la redireccion inicial. */
 // eslint-disable-next-line react-refresh/only-export-components
 export const PRMAU_ITEMS = [
-  { key: "vulnerabilidad", label: "📋 Vulnerabilidad Física", to: "/prmau/vulnerabilidad" },
+  {
+    key: "vulnerabilidad",
+    label: "📋 Vulnerabilidad Física",
+    to: "/prmau/vulnerabilidad",
+    submenu: "prmau",
+    submenuId: "sub-prmau-vulne",
+    children: [
+      { id: "sub-link-ver-registros-vulne", label: "Ver registros", type: "button" },
+    ],
+  },
   { key: "socioeconomico", label: "🏘️ Socioeconómico", to: "/prmau/socioeconomico" },
 ];
 
@@ -64,8 +78,34 @@ export const Prmau = () => {
   const { pathname } = useLocation();
   const { signOut } = useAuth();
   const navigate = useNavigate();
+  const [viewRegistrosOpen, setViewRegistrosOpen] = useState(false);
 
   const activeKey = pathname.split("/")[2] || "vulnerabilidad";
+
+  const handleViewRegistrosClose = useCallback(() => setViewRegistrosOpen(false), []);
+
+  /* Al elegir una ficha de vulnerabilidad se abre el formulario
+     socioeconomico con ese id para guardarlo en control_vfisica. */
+  const handleSelectRegistro = useCallback(
+    (registro) => {
+      setViewRegistrosOpen(false);
+      navigate(`/prmau/socioeconomico?control_vfisica=${registro.id}`);
+    },
+    [navigate]
+  );
+
+  const sidebarItems = PRMAU_ITEMS.map((item) =>
+    item.key !== "vulnerabilidad"
+      ? item
+      : {
+          ...item,
+          children: item.children.map((child) =>
+            child.id === "sub-link-ver-registros-vulne"
+              ? { ...child, onClick: () => setViewRegistrosOpen(true) }
+              : child
+          ),
+        }
+  );
 
   const handleLogout = async () => {
     await signOut();
@@ -78,7 +118,7 @@ export const Prmau = () => {
         title="PRMAU"
         subtitle="Programa de Microzonificación y Asentamientos Urbanos"
         menuId="prmau-menu"
-        items={PRMAU_ITEMS}
+        items={sidebarItems}
         onLogout={handleLogout}
       />
 
@@ -88,6 +128,21 @@ export const Prmau = () => {
 
         <Outlet />
       </main>
+
+      {viewRegistrosOpen && (
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-2000 flex items-center justify-center bg-slate-950/70 text-sm text-white">
+              Cargando modal…
+            </div>
+          }
+        >
+          <ViewRegistrosVulneModal
+            onClose={handleViewRegistrosClose}
+            onSelect={handleSelectRegistro}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

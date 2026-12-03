@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { useFieldArray, useForm, useWatch } from "react-hook-form"
+import { useSearchParams } from "react-router-dom"
 
 import {
   CheckboxItem,
@@ -115,6 +116,12 @@ export const FormSocio = () => {
   const [manzanas, setManzanas] = useState([])
   const [catalogError, setCatalogError] = useState(false)
 
+  /* El modal "Ver registros" abre este formulario con el id de la ficha de
+     vulnerabilidad: ?control_vfisica=N. Se usa como valor inicial del campo
+     homonimo y se guarda en ficha_se.control_vfisica. */
+  const [searchParams] = useSearchParams()
+  const controlVfisicaInicial = searchParams.get("control_vfisica")?.trim() ?? ""
+
   const {
     register,
     control,
@@ -123,7 +130,8 @@ export const FormSocio = () => {
     reset,
   } = useForm({
     defaultValues: {
-      n_control: "94000",
+      n_control: "",
+      control_vfisica: controlVfisicaInicial,
       n_hogar: "",
       total_hogares: "",
       parroquia: "",
@@ -141,6 +149,12 @@ export const FormSocio = () => {
     control,
     name: ["parroquia", "sector", "manzana", "parcela", "subparcela", "nivel", "unidad"],
   })
+
+  /* Si la pagina cambia el id recibido (misma ruta, otro query), se refleja
+     en el campo en lugar de conservar el valor anterior. */
+  useEffect(() => {
+    setValue("control_vfisica", controlVfisicaInicial)
+  }, [controlVfisicaInicial, setValue])
 
   const parroquiaRegister = register("parroquia", { required: true })
   const sectorRegister = register("sector", { required: true })
@@ -330,6 +344,14 @@ export const FormSocio = () => {
                         <FormGroup {...register("n_control")} inputName={"n_control"} label={"Nº CONTROL:"}/>
                         <FormGroup {...register("n_hogar")} inputName={"n_hogar"} label={"Nº de Hogar:"}/>
                         <FormGroup {...register("total_hogares")} inputName={"total_hogares"} label={"Total"}/>
+                        <FormGroup
+                            {...register("control_vfisica", { pattern: /^[0-9]*$/ })}
+                            inputName={"control_vfisica"}
+                            label={"ID Ficha Vulnerabilidad"}
+                            inputPlaceholder={"Ej. 12"}
+                            inputMode="numeric"
+                            isReadOnly
+                        />
 
                     </PrmauFormRow>
 

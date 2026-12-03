@@ -19,7 +19,7 @@ const Sidebar = ({ title, subtitle, menuId, items, onLogout }) => {
     pathname === item.to || pathname.startsWith(`${item.to}/`);
 
   const submenuCls = (item) => {
-    if (item.submenu === "ficha") {
+    if (item.submenu === "ficha" || item.submenu === "prmau") {
       return `nav-submenu list-none pl-[15px] ${isOpen(item) ? "is-open" : ""}`;
     }
     if (item.submenu === "met") {

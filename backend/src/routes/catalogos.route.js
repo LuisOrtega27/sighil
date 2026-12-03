@@ -9,6 +9,7 @@ import {
     getParroquias,
     getSectores,
 } from "../controllers/catalogos.controller.js";
+import { getVulnManzanas } from "../controllers/prmau.controller.js";
 
 const router = Router();
 
@@ -19,6 +20,7 @@ router.get("/subcuencas", getSubcuencas);
 router.get("/estados", getEstados);
 router.get("/municipios", getMunicipios);
 router.get("/parroquias", getParroquias);
+router.get("/parroquias", getVulnManzanas);
 router.get("/sectores", getSectores);
 
 export default router;

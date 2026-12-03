@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1:3306
--- Tiempo de generación: 30-11-2026 a las 22:31:27
+-- Tiempo de generación: 03-12-2026 a las 02:09:27
 -- Versión del servidor: 8.4.7
 -- Versión de PHP: 8.3.28
 
@@ -24,10 +24,10 @@ SET time_zone = "+00:00";
 -- --------------------------------------------------------
 
 --
--- Estructura de tabla para la tabla `fich_vf`
+-- Estructura de tabla para la tabla `ficha_vf`
 --
 
-CREATE TABLE IF NOT EXISTS `fich_vf` (
+CREATE TABLE IF NOT EXISTS `ficha_vf` (
   `id` int NOT NULL AUTO_INCREMENT,
   `n_ficha` int DEFAULT NULL,
   `fch_transcrip` varchar(9) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
@@ -115,6 +115,7 @@ CREATE TABLE IF NOT EXISTS `fich_vf` (
   `vul_muy_alta` int DEFAULT NULL,
   `prioridad_refugio` int DEFAULT NULL,
   `situacion_parcela` int DEFAULT NULL,
+  `fecha_transcripcion` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 COMMIT;

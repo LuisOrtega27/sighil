@@ -8,6 +8,7 @@ import {
   getVulnSectores,
   getVulnManzanas,
   getVulnOrganizaciones,
+  listVulnerabilidades,
   submitVulnerabilidad,
   submitSocioeconomico,
 } from "../controllers/prmau.controller.js";
@@ -21,6 +22,9 @@ router.get("/catalogos/parroquias", getVulnParroquias);
 router.get("/catalogos/sectores", getVulnSectores);
 router.get("/catalogos/manzanas", getVulnManzanas);
 router.get("/catalogos/organizaciones", getVulnOrganizaciones);
+
+// Listado de fichas de vulnerabilidad para el modal "Ver registros".
+router.get("/vulnerabilidad", roleRequired(...ROLES_ALTA), listVulnerabilidades);
 
 // Envío de formularios PRMAU (alta: admin/editor/transcriptor).
 router.post("/vulnerabilidad", roleRequired(...ROLES_ALTA), submitVulnerabilidad);

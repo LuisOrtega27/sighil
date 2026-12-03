@@ -14,12 +14,18 @@ export const getVulnSectores = async (parroquiaId) => {
 export const getVulnManzanas = async (sectorId) => {
   const params = sectorId ? { sector_id: sectorId } : undefined;
   const { data } = await client.get("/prmau/catalogos/manzanas", { params });
+  console.log(data)
   return data;
 };
 
 export const getVulnOrganizaciones = async (parroquiaId) => {
   const params = parroquiaId ? { parroquia_id: parroquiaId } : undefined;
   const { data } = await client.get("/prmau/catalogos/organizaciones", { params });
+  return data;
+};
+
+export const getVulnerabilidades = async () => {
+  const { data } = await client.get("/prmau/vulnerabilidad");
   return data;
 };
 
