@@ -93,7 +93,7 @@ const ViewRegistrosVulneModal = ({ onClose, onSelect }) => {
     if (!term) return rows;
 
     return rows.filter((row) =>
-      [row.id, formatId(row.id), row.n_ficha, row.cedula, row.apellidos_nombres, row.cod_catastral]
+      [row.id, formatId(row.id), row.cedula, row.apellidos_nombres, row.cod_catastral]
         .some((value) => String(value ?? "").toLowerCase().includes(term))
     );
   }, [rows, query]);
@@ -136,7 +136,7 @@ const ViewRegistrosVulneModal = ({ onClose, onSelect }) => {
             <input
               type="text"
               autoComplete="off"
-              placeholder="ID, N° de ficha, cédula, nombre o código catastral"
+              placeholder="N° de ficha, cédula, nombre o código catastral"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-sub focus:ring-1 focus:ring-sub"
@@ -164,7 +164,6 @@ const ViewRegistrosVulneModal = ({ onClose, onSelect }) => {
               <thead className="sticky top-0 bg-slate-100">
                 <tr>
                   <th className={thCls}>Acción</th>
-                  <th className={thCls}>ID</th>
                   <th className={thCls}>N° Ficha</th>
                   <th className={thCls}>Cédula</th>
                   <th className={thCls}>Apellidos y Nombres</th>
@@ -187,7 +186,6 @@ const ViewRegistrosVulneModal = ({ onClose, onSelect }) => {
                       </button>
                     </td>
                     <td className={tdCls}>{formatId(row.id)}</td>
-                    <td className={tdCls}>{formatCell(row.n_ficha)}</td>
                     <td className={tdCls}>{formatCell(row.cedula)}</td>
                     <td className={tdCls}>{formatCell(row.apellidos_nombres)}</td>
                     <td className={tdCls}>{formatCell(row.cod_catastral)}</td>

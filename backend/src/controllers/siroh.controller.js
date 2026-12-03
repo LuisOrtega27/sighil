@@ -6,7 +6,7 @@ import { ROLES } from "../lib/roles.js";
    user_id/finalizado controlan el alta del transcriptor (ver updateInspeccion). */
 const COLUMNAS_PROTEGIDAS = new Set([
     "id",
-    "user_id",
+    "usuario_id",
     "finalizado",
     "modification",
     "fecha_transcripcion",
@@ -112,7 +112,7 @@ const createInspeccion = async (req, res) => {
         /* id es INT AUTO_INCREMENT: la fila nueva ya recibe su id.
            La UI se encarga de mostrarlo con ceros a la izquierda. */
         const [result] = await pool.query(
-            "INSERT INTO ficha_eoh (user_id) VALUES (?)",
+            "INSERT INTO ficha_eoh (usuario_id) VALUES (?)",
             [req.user?.id ?? null]
         );
 

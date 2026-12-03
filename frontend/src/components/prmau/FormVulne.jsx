@@ -242,7 +242,7 @@ export const FormVulne = () => {
 
                     <PrmauFormRow>
 
-                        <FormGroup {...register("n_ficha")} inputName="n_ficha" label={"Nº CONTROL"}/>
+                        {/* <FormGroup {...register("id")} inputName="id" label={"Nº CONTROL"} /> */}
 
                         <FormGroup {...register("fch_levan")} inputType={"date"} inputName="fch_levan" label={"Fecha Levantamiento"}/>
 

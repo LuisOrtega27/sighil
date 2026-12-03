@@ -344,7 +344,7 @@ export const FormSocio = () => {
                     <FormSectionSubTitle text={"Datos Generales"} />
                     <PrmauFormRow>
 
-                        <FormGroup {...register("n_control")} inputName={"n_control"} label={"Nº CONTROL:"}/>
+                        {/* <FormGroup {...register("n_control")} inputName={"n_control"} label={"Nº CONTROL:"}/> */}
                         <FormGroup {...register("n_hogar")} inputName={"n_hogar"} label={"Nº de Hogar:"}/>
                         <FormGroup {...register("total_hogares")} inputName={"total_hogares"} label={"Total"}/>
                         <FormGroup

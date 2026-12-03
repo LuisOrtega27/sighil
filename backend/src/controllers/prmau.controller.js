@@ -225,9 +225,8 @@ const COLUMNA_NINOS = "cv_ninos";
 
 const buildFichVfRow = (payload) => {
   const row = {
-    n_ficha: toInt(payload.n_ficha),
+    id: toInt(payload.id),
     usuario_id: toInt(payload.usuario_id),
-    // fch_transcrip: toFecha(payload.fch_transcrip, true),
     fch_levan: toFecha(payload.fch_levan, false),
     cod_catastral: toText(payload.cod_catastral, 36),
     cedula: toDigits(payload.cedula, 8),
@@ -351,7 +350,6 @@ const listVulnerabilidades = async (_req, res) => {
   try {
     const [rows] = await pool.query(
       `SELECT v.id,
-              v.n_ficha,
               v.cedula,
               v.apellidos_nombres,
               v.cod_catastral,
