@@ -116,15 +116,15 @@ export const Login = () => {
 
               <form className="space-y-4" onSubmit={onSubmitLogin} noValidate>
                 <div>
-                  <label className="block text-[10px] uppercase font-mono tracking-wider text-slate-400 mb-1">Usuario Institucional</label>
+                  <label className="block text-[10px] uppercase font-mono tracking-wider text-slate-400 mb-1">Usuario o correo institucional</label>
                   <div className="relative">
                     <input 
-                      type="email" 
-                      placeholder="ej. usuario@gmail.com"
+                      type="text" 
+                      placeholder="usuario o correo@dominio.com"
                       maxLength={50}
                       {...register("correo", {
-                        required: {value: true, message: "El correo institucional es obligatorio"},
-                        pattern: {value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Introduce un correo válido"}
+                        required: {value: true, message: "El usuario o correo es obligatorio"},
+                        pattern: {value: /^([^\s@]+@[^\s@]+\.[^\s@]+|[A-Za-z0-9._-]{3,20})$/, message: "Introduce un correo o usuario válido"}
                       })} 
                       className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-blue-500 transition-colors font-mono user-valid:border-red-500" />
                     <FaUserTie className="absolute left-3.5 top-3.5 text-slate-500" />

@@ -6,10 +6,6 @@ PUT http://localhost:4001/api/profile
 Content-Type: application/json
 
 {
-    "fname": "Juan",
-    "lname": "Pérez",
-    "ci": "12.345.678",
-    "phone": "0412-1234567",
-    "email": "jperez@alcaldia.gob",
-    "direccion_id": 1
+    "correo": "jperez@alcaldia.gob",
+    "username": "jperez"
 }

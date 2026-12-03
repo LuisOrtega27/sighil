@@ -66,14 +66,16 @@ export const Profile = () => {
 
   const onSubmit = handleSubmit(async (values) => {
     try {
-      /* El servidor solo acepta el correo: nunca enviamos el formulario completo. */
-      const updated = await updateProfile({ correo: values.correo })
+      const updated = await updateProfile({
+        correo: values.correo,
+        username: values.username,
+      })
       setProfile(updated)
       reset(updated)
       await refreshUser()
-      toast.success("Tu correo se actualizó correctamente")
+      toast.success("Tus datos se actualizaron correctamente")
     } catch (error) {
-      toast.error(error.response?.data?.message ?? "No se pudo actualizar el correo")
+      toast.error(error.response?.data?.message ?? "No se pudieron actualizar tus datos")
     }
   })
 
@@ -118,7 +120,7 @@ export const Profile = () => {
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <h2 className="text-lg font-bold text-slate-900">Datos personales</h2>
               <p className="mt-1 text-xs text-slate-500">
-                Solo puedes cambiar tu correo electrónico y tu clave. Los demás datos, el rol y el estatus los administra el administrador del sistema.
+                Puedes cambiar tu correo electrónico, tu nombre de usuario y tu clave. Los demás datos, el rol y el estatus los administra el administrador del sistema.
               </p>
 
               <form className="mt-6 space-y-5" onSubmit={onSubmit} noValidate>
@@ -166,17 +168,31 @@ export const Profile = () => {
                   </ProfileField>
                 </div>
 
-                <ProfileField label="Correo institucional" error={errors.correo?.message}>
-                  <input
-                    type="email"
-                    maxLength={50}
-                    className={inputCls}
-                    {...register("correo", {
-                      required: { value: true, message: "El correo es obligatorio" },
-                      pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Introduce un correo válido" },
-                    })}
-                  />
-                </ProfileField>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <ProfileField label="Nombre de usuario" error={errors.username?.message}>
+                    <input
+                      type="text"
+                      maxLength={20}
+                      placeholder="usuario"
+                      className={inputCls}
+                      {...register("username", {
+                        validate: (value) => !value || /^[A-Za-z0-9._-]{3,20}$/.test(value) || "3-20 caracteres: letras, números, . _ -",
+                      })}
+                    />
+                  </ProfileField>
+
+                  <ProfileField label="Correo institucional" error={errors.correo?.message}>
+                    <input
+                      type="email"
+                      maxLength={50}
+                      className={inputCls}
+                      {...register("correo", {
+                        required: { value: true, message: "El correo es obligatorio" },
+                        pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Introduce un correo válido" },
+                      })}
+                    />
+                  </ProfileField>
+                </div>
 
                 <ProfileField label="Área o Departamento">
                   <select
@@ -196,7 +212,7 @@ export const Profile = () => {
                     disabled={isSubmitting}
                     className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
                   >
-                    {isSubmitting ? "Guardando…" : "Guardar correo"}
+                    {isSubmitting ? "Guardando…" : "Guardar cambios"}
                   </button>
                   <button
                     type="button"
@@ -225,6 +241,10 @@ export const Profile = () => {
                   <dd className="mt-0.5 font-semibold text-slate-800">
                     {profile.nombre} {profile.apellido}
                   </dd>
+                </div>
+                <div>
+                  <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Nombre de usuario</dt>
+                  <dd className="mt-0.5 font-mono font-semibold text-slate-800">{profile.username ?? "—"}</dd>
                 </div>
                 <div>
                   <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Rol</dt>

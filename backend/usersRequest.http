@@ -12,6 +12,7 @@ Content-Type: application/json
     "rol_id": 1,
     "nombre": "Usuario",
     "apellido": "de Prueba",
+    "username": "usuario.prueba",
     "direccion_id": 7,
     "ci": "12.345.678",
     "correo": "usuario.prueba2@gmail.com",
@@ -27,6 +28,7 @@ Content-Type: application/json
 {
     "nombre": "Usuario",
     "apellido": "Editado",
+    "username": "usuario.editado",
     "direccion_id": 7,
     "ci": "12.345.678",
     "correo": "usuario.editado@gmail.com",
@@ -56,12 +58,13 @@ POST http://localhost:4000/api/auth/logout
 ### getProfile (requiere la cookie del login)
 GET http://localhost:4000/api/profile
 
-### updateProfile (solo se actualiza el correo; los demas campos se ignoran)
+### updateProfile (se actualizan el correo y el nombre de usuario; los demas campos se ignoran)
 PUT http://localhost:4000/api/profile
 Content-Type: application/json
 
 {
     "correo": "usuario@ejemplo.com",
+    "username": "usuario.ejemplo",
     "nombre": "CAMBIO IGNORADO"
 }
 

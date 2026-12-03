@@ -4,7 +4,7 @@ import pool from "../database.js";
    Se conserva actualizado al esquema `usuarios` para evitar consultas obsoletas
    si vuelve a montarse en el futuro. */
 
-const USER_COLUMNS = "id, rol_id, nombre, apellido, direccion_id, ci, correo, telefono, estatus, fcreacion";
+const USER_COLUMNS = "id, rol_id, nombre, apellido, username, direccion_id, ci, correo, telefono, estatus, fcreacion";
 
 const getUsers = async (_req, res) => {
     try {
@@ -32,14 +32,14 @@ const getUser = async (req, res) => {
 };
 
 const createUser = async (req, res) => {
-    const { rol_id, nombre, apellido, direccion_id, ci, correo, telefono, contrasena, estatus } = req.body;
+    const { rol_id, nombre, apellido, username, direccion_id, ci, correo, telefono, contrasena, estatus } = req.body;
 
     try {
         const [result] = await pool.query(
             `INSERT INTO usuarios
-                (rol_id, nombre, apellido, direccion_id, ci, correo, telefono, contrasena, estatus)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [rol_id ?? null, nombre, apellido, direccion_id, ci, correo, telefono, contrasena, estatus ?? "pendiente"]
+                (rol_id, nombre, apellido, username, direccion_id, ci, correo, telefono, contrasena, estatus)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [rol_id ?? null, nombre, apellido, username ?? null, direccion_id, ci, correo, telefono, contrasena, estatus ?? "pendiente"]
         );
         res.status(201).json({ id: result.insertId });
     } catch (error) {
@@ -50,15 +50,15 @@ const createUser = async (req, res) => {
 
 const updateUser = async (req, res) => {
     const { id } = req.params;
-    const { rol_id, nombre, apellido, direccion_id, ci, correo, telefono, estatus } = req.body;
+    const { rol_id, nombre, apellido, username, direccion_id, ci, correo, telefono, estatus } = req.body;
 
     try {
         const [result] = await pool.query(
             `UPDATE usuarios
-                SET rol_id = ?, nombre = ?, apellido = ?, direccion_id = ?,
+                SET rol_id = ?, nombre = ?, apellido = ?, username = ?, direccion_id = ?,
                     ci = ?, correo = ?, telefono = ?, estatus = ?
               WHERE id = ?`,
-            [rol_id ?? null, nombre, apellido, direccion_id, ci, correo, telefono, estatus, id]
+            [rol_id ?? null, nombre, apellido, username ?? null, direccion_id, ci, correo, telefono, estatus, id]
         );
         if (!result.affectedRows) return res.status(404).json({ message: "user not found" });
         res.status(200).json({ message: "usuario actualizado" });

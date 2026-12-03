@@ -67,16 +67,18 @@ const register = async (req,res)=>{
 
 const login = async (req,res)=>{
     const {correo, contrasena, remember} = req.body;
+    const identificador = typeof correo === "string" ? correo.trim() : "";
 
-    if (!correo || !contrasena) {
-        return res.status(400).json({message: "Correo y contraseña son obligatorios"})
+    if (!identificador || !contrasena) {
+        return res.status(400).json({message: "Correo/usuario y contraseña son obligatorios"})
     }
 
     try {
         
         const [rows] = await pool.query(
-            `SELECT * FROM usuarios WHERE correo = ? AND estatus = 'activado'`,
-            [correo]
+            `SELECT * FROM usuarios
+              WHERE (correo = ? OR username = ?) AND estatus = 'activado'`,
+            [identificador, identificador]
         );
         const userFound = rows[0];
         if(!userFound) return res.status(401).json({message: "Usuario no encontrado o no activado"})
@@ -92,6 +94,7 @@ const login = async (req,res)=>{
             rol_id: userFound.rol_id,
             nombre: userFound.nombre,
             apellido: userFound.apellido,
+            username: userFound.username,
             ci: userFound.ci,
             correo: userFound.correo,
             telefono: userFound.telefono,
@@ -111,8 +114,8 @@ const login = async (req,res)=>{
 const me = (req,res)=>{
     if(!req.user) return res.status(200).json(null)
 
-    const {id, rol_id, nombre, apellido, ci, correo, telefono, direccion_id, estatus} = req.user
-    res.status(200).json({id, rol_id, nombre, apellido, ci, correo, telefono, direccion_id, estatus})
+    const {id, rol_id, nombre, apellido, username, ci, correo, telefono, direccion_id, estatus} = req.user
+    res.status(200).json({id, rol_id, nombre, apellido, username, ci, correo, telefono, direccion_id, estatus})
 }
 
 const logout = (req,res)=>{

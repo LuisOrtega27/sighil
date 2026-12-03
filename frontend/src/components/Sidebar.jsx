@@ -39,7 +39,7 @@ const Sidebar = ({ title, subtitle, menuId, items, onLogout }) => {
   };
 
   return (
-    <aside className="fixed left-0 top-0 z-100 flex h-screen w-72 flex-col justify-between bg-primary px-5 py-6 text-white shadow-[4px_0_10px_rgba(0,0,0,0.1)]">
+    <aside className="flex h-screen w-60 flex-col justify-between bg-primary px-5 py-6 text-white shadow-[4px_0_10px_rgba(0,0,0,0.1)]">
       <div className="text-center">
         <Link to={"/"} className="mb-3 flex max-h-22 w-full items-center justify-center rounded-lg bg-white/5 p-2.5">
           <img src={INSTITUTION.logo} alt={`Logo ${INSTITUTION.alcaldia}`} className="max-h-16 max-w-full object-contain" />

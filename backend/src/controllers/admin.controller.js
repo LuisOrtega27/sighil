@@ -10,10 +10,11 @@ const ESTATUSES = new Set(["pendiente", "activado", "desactivado"]);
 const CI_PATTERN = /^\d{1,2}\.\d{3}\.\d{3}$/;
 const PHONE_PATTERN = /^\d{4}-\d{7}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const USERNAME_PATTERN = /^[A-Za-z0-9._-]{3,20}$/;
 const MIN_PASSWORD_LENGTH = 6;
 
 const USER_SELECT = `
-    SELECT u.id, u.nombre, u.apellido, u.ci, u.telefono, u.correo,
+    SELECT u.id, u.nombre, u.apellido, u.username, u.ci, u.telefono, u.correo,
            u.direccion_id, d.nombre AS direccion,
            u.rol_id, r.nombre AS rol, u.estatus, u.fcreacion
       FROM usuarios u
@@ -44,9 +45,16 @@ const FORM_SOURCES = [
 
 const isValidId = (value) => Number.isInteger(Number(value)) && Number(value) > 0;
 
+const normalizeUsername = (value) => {
+    if (typeof value !== "string") return null;
+    const trimmed = value.trim();
+    return trimmed ? trimmed : null;
+};
+
 const normalizeUser = (body) => ({
     nombre: typeof body?.nombre === "string" ? body.nombre.trim() : "",
     apellido: typeof body?.apellido === "string" ? body.apellido.trim() : "",
+    username: normalizeUsername(body?.username),
     ci: typeof body?.ci === "string" ? body.ci.trim() : "",
     telefono: typeof body?.telefono === "string" ? body.telefono.trim() : "",
     correo: typeof body?.correo === "string" ? body.correo.trim().toLowerCase() : "",
@@ -61,6 +69,9 @@ const validateUserData = (values) => {
     if (!CI_PATTERN.test(values.ci)) return "La cédula debe tener el formato 00.000.000";
     if (!PHONE_PATTERN.test(values.telefono)) return "El teléfono debe tener el formato 0000-0000000";
     if (!EMAIL_PATTERN.test(values.correo)) return "Introduce un correo válido";
+    if (values.username && !USERNAME_PATTERN.test(values.username)) {
+        return "El nombre de usuario debe tener entre 3 y 20 caracteres (letras, números, . _ -)";
+    }
     if (!isValidId(values.direccion_id)) return "Selecciona un área o departamento válido";
     if (!ESTATUSES.has(values.estatus)) return "Estatus no válido";
     return null;
@@ -69,6 +80,18 @@ const validateUserData = (values) => {
 const ensureUnique = async (correo, ci, excludeId = null) => {
     const params = [correo, ci];
     let sql = "SELECT id FROM usuarios WHERE (correo = ? OR ci = ?)";
+    if (excludeId !== null) {
+        sql += " AND id <> ?";
+        params.push(excludeId);
+    }
+    const [rows] = await pool.query(sql, params);
+    return rows.length === 0;
+};
+
+const ensureUsernameAvailable = async (username, excludeId = null) => {
+    if (!username) return true;
+    const params = [username];
+    let sql = "SELECT id FROM usuarios WHERE username = ?";
     if (excludeId !== null) {
         sql += " AND id <> ?";
         params.push(excludeId);
@@ -123,19 +146,25 @@ const createUser = async (req, res) => {
         if (!(await ensureUnique(values.correo, values.ci))) {
             return res.status(409).json({ message: "El correo o la cédula ya están registrados" });
         }
+        if (!(await ensureUsernameAvailable(values.username))) {
+            return res.status(409).json({ message: "El nombre de usuario ya está en uso" });
+        }
 
         const passwordHash = await bcrypt.hash(contrasena, 10);
         const [result] = await pool.query(
             `INSERT INTO usuarios
-                (rol_id, nombre, apellido, direccion_id, ci, telefono, correo, contrasena, estatus)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [rolId, values.nombre, values.apellido, values.direccion_id, values.ci,
+                (rol_id, nombre, apellido, username, direccion_id, ci, telefono, correo, contrasena, estatus)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [rolId, values.nombre, values.apellido, values.username, values.direccion_id, values.ci,
              values.telefono, values.correo, passwordHash, values.estatus]
         );
 
         res.status(201).json(await findUser(result.insertId));
     } catch (error) {
         console.log(error.message);
+        if (error.code === "ER_DUP_ENTRY") {
+            return res.status(409).json({ message: "El correo, la cédula o el nombre de usuario ya están registrados" });
+        }
         res.status(500).json({ message: "internal server error" });
     }
 };
@@ -156,19 +185,25 @@ const updateUser = async (req, res) => {
         if (!(await ensureUnique(values.correo, values.ci, req.params.id))) {
             return res.status(409).json({ message: "El correo o la cédula ya están registrados" });
         }
+        if (!(await ensureUsernameAvailable(values.username, req.params.id))) {
+            return res.status(409).json({ message: "El nombre de usuario ya está en uso" });
+        }
 
         await pool.query(
             `UPDATE usuarios
-                SET nombre = ?, apellido = ?, ci = ?, telefono = ?, correo = ?,
+                SET nombre = ?, apellido = ?, username = ?, ci = ?, telefono = ?, correo = ?,
                     direccion_id = ?, estatus = ?
               WHERE id = ?`,
-            [values.nombre, values.apellido, values.ci, values.telefono, values.correo,
+            [values.nombre, values.apellido, values.username, values.ci, values.telefono, values.correo,
              values.direccion_id, values.estatus, req.params.id]
         );
 
         res.status(200).json(await findUser(req.params.id));
     } catch (error) {
         console.log(error.message);
+        if (error.code === "ER_DUP_ENTRY") {
+            return res.status(409).json({ message: "El correo, la cédula o el nombre de usuario ya están registrados" });
+        }
         res.status(500).json({ message: "internal server error" });
     }
 };

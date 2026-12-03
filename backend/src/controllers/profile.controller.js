@@ -2,9 +2,10 @@ import bcrypt from "bcryptjs";
 import pool from "../database.js";
 
 /* Columnas visibles del perfil. Nunca se devuelve `contrasena` (ni el hash). */
-const PROFILE_COLUMNS = "id, nombre, apellido, ci, telefono, correo, direccion_id, rol_id, estatus";
+const PROFILE_COLUMNS = "id, nombre, apellido, username, ci, telefono, correo, direccion_id, rol_id, estatus";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const USERNAME_PATTERN = /^[A-Za-z0-9._-]{3,20}$/;
 const MIN_PASSWORD_LENGTH = 6;
 
 const getProfile = async (req, res) => {
@@ -23,10 +24,13 @@ const getProfile = async (req, res) => {
     }
 };
 
-/* Desde /perfil solo se cambia el correo: cualquier otro campo del body se
-   ignora. El resto de datos, el rol y el estatus se gestionan en /api/admin. */
+/* Desde /perfil se cambian el correo y el nombre de usuario: cualquier otro
+   campo del body se ignora. El resto de datos, el rol y el estatus se
+   gestionan en /api/admin. */
 const updateProfile = async (req, res) => {
     const correo = typeof req.body?.correo === "string" ? req.body.correo.trim().toLowerCase() : "";
+    const rawUsername = typeof req.body?.username === "string" ? req.body.username.trim() : "";
+    const username = rawUsername || null;
     const userId = req.user.id;
 
     if (!correo) {
@@ -34,6 +38,9 @@ const updateProfile = async (req, res) => {
     }
     if (!EMAIL_PATTERN.test(correo)) {
         return res.status(400).json({ message: "Introduce un correo válido" });
+    }
+    if (username && !USERNAME_PATTERN.test(username)) {
+        return res.status(400).json({ message: "El nombre de usuario debe tener entre 3 y 20 caracteres (letras, números, . _ -)" });
     }
 
     try {
@@ -45,11 +52,21 @@ const updateProfile = async (req, res) => {
             return res.status(409).json({ message: "El correo ya está registrado" });
         }
 
+        if (username) {
+            const [usernames] = await pool.query(
+                "SELECT id FROM usuarios WHERE username = ? AND id <> ?",
+                [username, userId]
+            );
+            if (usernames.length) {
+                return res.status(409).json({ message: "El nombre de usuario ya está en uso" });
+            }
+        }
+
         await pool.query(
             `UPDATE usuarios
-                SET correo = ?
+                SET correo = ?, username = ?
               WHERE id = ?`,
-            [correo, userId]
+            [correo, username, userId]
         );
 
         const [rows] = await pool.query(
@@ -60,6 +77,9 @@ const updateProfile = async (req, res) => {
         res.status(200).json(rows[0]);
     } catch (error) {
         console.log(error.message);
+        if (error.code === "ER_DUP_ENTRY") {
+            return res.status(409).json({ message: "El correo o el nombre de usuario ya están registrados" });
+        }
         res.status(500).json({ message: "internal server error" });
     }
 };

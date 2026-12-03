@@ -104,6 +104,7 @@ export const Admin = () => {
         reset({
             nombre: target.nombre ?? "",
             apellido: target.apellido ?? "",
+            username: target.username ?? "",
             ci: target.ci ?? "",
             telefono: target.telefono ?? "",
             correo: target.correo ?? "",
@@ -228,10 +229,11 @@ export const Admin = () => {
                         </p>
                     ) : (
                         <div className="mt-5 overflow-x-auto">
-                            <table className="w-full min-w-[960px] border-collapse">
+                            <table className="w-full min-w-[1040px] border-collapse">
                                 <thead>
                                     <tr className="border-b border-slate-200 bg-slate-50">
                                         <th className={thCls}>Nombre</th>
+                                        <th className={thCls}>Usuario</th>
                                         <th className={thCls}>Correo</th>
                                         <th className={thCls}>Cédula</th>
                                         <th className={thCls}>Rol</th>
@@ -244,13 +246,16 @@ export const Admin = () => {
                                     {users.map((row) => (
                                         <tr key={row.id} className="border-b border-slate-100">
                                             {editingId === row.id ? (
-                                                <td colSpan={7} className="bg-slate-50 px-3 py-4">
+                                                <td colSpan={8} className="bg-slate-50 px-3 py-4">
                                                     <form onSubmit={onUpdate} noValidate className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                                                         <AdminField label="Nombre" error={errors.nombre?.message}>
                                                             <input type="text" maxLength={100} className={inputCls} {...register("nombre", { required: "Obligatorio", pattern: { value: /.{4,}/, message: "Mínimo 4 caracteres" } })} />
                                                         </AdminField>
                                                         <AdminField label="Apellido" error={errors.apellido?.message}>
                                                             <input type="text" maxLength={50} className={inputCls} {...register("apellido", { required: "Obligatorio", pattern: { value: /.{4,}/, message: "Mínimo 4 caracteres" } })} />
+                                                        </AdminField>
+                                                        <AdminField label="Nombre de usuario" error={errors.username?.message}>
+                                                            <input type="text" maxLength={20} placeholder="usuario" className={inputCls} {...register("username", { validate: (value) => !value || /^[A-Za-z0-9._-]{3,20}$/.test(value) || "3-20: letras, números, . _ -" })} />
                                                         </AdminField>
                                                         <AdminField label="Cédula" error={errors.ci?.message}>
                                                             <input type="text" maxLength={10} className={inputCls} {...register("ci", { required: "Obligatoria", pattern: { value: /^\d{1,2}\.\d{3}\.\d{3}$/, message: "Formato 00.000.000" } })} />
@@ -294,7 +299,7 @@ export const Admin = () => {
                                                     </form>
                                                 </td>
                                             ) : passwordId === row.id ? (
-                                                <td colSpan={7} className="bg-slate-50 px-3 py-4">
+                                                <td colSpan={8} className="bg-slate-50 px-3 py-4">
                                                     <form onSubmit={onPasswordSubmit} noValidate className="grid gap-3 sm:grid-cols-2">
                                                         <AdminField label="Nueva clave" error={passwordErrors.contrasenaNueva?.message}>
                                                             <input type="password" autoComplete="new-password" className={inputCls} {...registerPassword("contrasenaNueva", { required: "Obligatoria", minLength: { value: 6, message: "Mínimo 6 caracteres" } })} />
@@ -325,6 +330,7 @@ export const Admin = () => {
                                                     <td className={`${tdCls} font-semibold text-slate-900`}>
                                                         {row.nombre} {row.apellido}
                                                     </td>
+                                                    <td className={`${tdCls} font-mono`}>{row.username ?? "—"}</td>
                                                     <td className={tdCls}>{row.correo}</td>
                                                     <td className={`${tdCls} font-mono`}>{row.ci ?? "—"}</td>
                                                     <td className={tdCls}>
