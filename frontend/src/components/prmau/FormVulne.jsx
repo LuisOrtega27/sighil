@@ -20,8 +20,8 @@ import { buildCodigoCatastral } from "./codigoCatastral"
 import { useEffect, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { useAuth } from "../../context/auth";
-import { getParroquias, getSectores } from "../../api/catalogos"
-import { getVulnManzanas, submitVulnerabilidad } from "../../api/prmau"
+import { getParroquias } from "../../api/catalogos"
+import { submitVulnerabilidad } from "../../api/prmau"
 
 // links de navegacion para el formalario
 const tabList = [
@@ -68,13 +68,11 @@ export const FormVulne = () => {
         
         3. Se debe respetar el formato del codigo catastral. (maximo de caracterees y guiones)
 
-        4. el campo debe permanecer readonly hasta que el usuario ingrese Municipio, Parroquia, Sector y Manzana. la parcela la debe ingresar el usuario (respetando el formato con los guiones y la cantidad de caracteres)
+        4. el campo debe permanecer readonly hasta que el usuario ingrese Parroquia, Sector, Manzana y Parcela. Sector y Manzana son codigos numericos de 1 a 3 digitos que escribe el usuario; la parcela tambien la ingresa el usuario (respetando el formato con los guiones y la cantidad de caracteres)
 
     */ 
    const {user} = useAuth();
     const [parroquias, setParroquias] = useState([])
-    const [sectores, setSectores] = useState([])
-    const [manzanas, setManzanas] = useState([])
     const [catalogError, setCatalogError] = useState(false)
 
 
@@ -99,15 +97,21 @@ export const FormVulne = () => {
     })
 
     const parroquiaRegister = register("parroquia", { required: true })
-    const sectorRegister = register("sector", { required: true })
-    const manzanaRegister = register("manzana", { required: true })
+    const sectorRegister = register("sector", {
+        required: true,
+        pattern: /^[0-9]{1,3}$/,
+    })
+    const manzanaRegister = register("manzana", {
+        required: true,
+        pattern: /^[0-9]{1,3}$/,
+    })
     const parcelaRegister = register("parcela", {
         required: true,
         pattern: /^[0-9]{1,3}$/,
     })
 
     /* Estado y municipio son fijos: solo hay una fila de cada uno en la BD.
-       Parroquia se carga una sola vez y alimenta la cascada sector/manzana. */
+       Parroquia se carga una sola vez; sector y manzana los escribe el usuario. */
     useEffect(() => {
         let cancelled = false
 
@@ -124,68 +128,25 @@ export const FormVulne = () => {
         return () => { cancelled = true }
     }, [])
 
-    useEffect(() => {
-        if (!parroquiaId) return undefined;
-
-        let cancelled = false
-
-        const loadSectores = async () => {
-            try {
-                const data = await getSectores(parroquiaId)
-                if (!cancelled) setSectores(data)
-            } catch {
-                if (!cancelled) setCatalogError(true)
-            }
-        }
-
-        loadSectores()
-        return () => { cancelled = true }
-    }, [parroquiaId])
-
-    useEffect(() => {
-        if (!sectorId) return undefined;
-
-        let cancelled = false
-
-        const loadManzanas = async () => {
-            try {
-                const data = await getVulnManzanas(sectorId)
-                if (!cancelled) setManzanas(data)
-            } catch {
-                if (!cancelled) setCatalogError(true)
-            }
-        }
-
-        loadManzanas()
-        return () => { cancelled = true }
-    }, [sectorId])
-
-    /* Al cambiar un nivel se limpian los niveles inferiores (seleccion y
-       opciones) para evitar que el codigo catastral quede armado con datos
-       de otra ubicacion. */
+    /* Al cambiar la parroquia se limpian sector y manzana para evitar que el
+       codigo catastral quede armado con datos de otra ubicacion. */
     const handleParroquiaChange = (event) => {
         parroquiaRegister.onChange(event)
         setValue("sector", "")
         setValue("manzana", "")
-        setSectores([])
-        setManzanas([])
     }
 
-    const handleSectorChange = (event) => {
-        sectorRegister.onChange(event)
-        setValue("manzana", "")
-        setManzanas([])
+    const handleNumericChange = (registerProps, maxLength) => (event) => {
+        event.target.value = event.target.value.replace(/\D/g, "").slice(0, maxLength)
+        registerProps.onChange(event)
     }
 
-    const handleParcelaChange = (event) => {
-        event.target.value = event.target.value.replace(/\D/g, "").slice(0, 3)
-        parcelaRegister.onChange(event)
-    }
+    const handleSectorChange = handleNumericChange(sectorRegister, 3)
+    const handleManzanaChange = handleNumericChange(manzanaRegister, 3)
+    const handleParcelaChange = handleNumericChange(parcelaRegister, 3)
 
     const handleReset = () => {
         reset()
-        setSectores([])
-        setManzanas([])
     }
 
     const codigoDe = (lista, id) =>
@@ -195,8 +156,8 @@ export const FormVulne = () => {
         estado: ESTADO_FIJO.codigo,
         municipio: MUNICIPIO_FIJO.codigo,
         parroquia: codigoDe(parroquias, parroquiaId),
-        sector: codigoDe(sectores, sectorId),
-        manzana: codigoDe(manzanas, manzanaId),
+        sector: sectorId,
+        manzana: manzanaId,
         parcela,
     })
 
@@ -274,25 +235,30 @@ export const FormVulne = () => {
                             required
                         />
 
-                        <FormSelect
+                        <FormGroup
                             {...sectorRegister}
                             inputName="sector"
-                            label="Sector"
-                            optionList={sectores}
+                            label={"Sector"}
                             value={sectorId}
                             onChange={handleSectorChange}
-                            disabled={!parroquiaId}
-                            required
+                            maxLength={3}
+                            inputMode="numeric"
+                            inputPlaceholder="001"
+                            pattern="[0-9]{1,3}"
+                            isRequired
                         />
 
-                        <FormSelect
+                        <FormGroup
                             {...manzanaRegister}
                             inputName="manzana"
-                            label="Manzana"
-                            optionList={manzanas}
+                            label={"Manzana"}
                             value={manzanaId}
-                            disabled={!sectorId}
-                            required
+                            onChange={handleManzanaChange}
+                            maxLength={3}
+                            inputMode="numeric"
+                            inputPlaceholder="001"
+                            pattern="[0-9]{1,3}"
+                            isRequired
                         />
 
                         <FormGroup
@@ -303,6 +269,7 @@ export const FormVulne = () => {
                             onChange={handleParcelaChange}
                             maxLength={3}
                             inputMode="numeric"
+                            inputPlaceholder="001"
                             pattern="[0-9]{1,3}"
                             isRequired
                         />

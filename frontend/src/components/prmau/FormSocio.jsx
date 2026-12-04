@@ -25,8 +25,8 @@ import { useFormSubmit } from "./useFormSubmit"
 import { buildCodigoCatastralSocio, LARGO_CODIGO_CATASTRAL_SOCIO } from "./codigoCatastral"
 
 import { FaXmark } from "react-icons/fa6" 
-import { getParroquias, getSectores } from "../../api/catalogos"
-import { getVulnManzanas, submitSocioeconomico } from "../../api/prmau"
+import { getParroquias } from "../../api/catalogos"
+import { submitSocioeconomico } from "../../api/prmau"
 
 const tabList = [
     { 
@@ -107,15 +107,13 @@ export const FormSocio = () => {
 
         4. el campo `cod_catastral` es de solo lectura y se calcula solo: queda
            vacio mientras falte algun segmento y muestra el codigo completo
-           (36 caracteres) cuando el usuario eligio Parroquia, Sector y Manzana
-           e ingreso Parcela, Sub-parcela, Nivel y Unidad. Estado, Municipio y
-           Ambito son fijos.
+           (36 caracteres) cuando el usuario eligio Parroquia, ingreso Sector
+           y Manzana (codigos numericos de 1 a 3 digitos) e ingreso Parcela,
+           Sub-parcela, Nivel y Unidad. Estado, Municipio y Ambito son fijos.
 
     */ 
     const { user } = useAuth() 
   const [parroquias, setParroquias] = useState([])
-  const [sectores, setSectores] = useState([])
-  const [manzanas, setManzanas] = useState([])
   const [catalogError, setCatalogError] = useState(false)
 
   /* El modal "Ver registros" abre este formulario con el id de la ficha de
@@ -159,8 +157,14 @@ export const FormSocio = () => {
   }, [controlVfisicaInicial, setValue])
 
   const parroquiaRegister = register("parroquia", { required: true })
-  const sectorRegister = register("sector", { required: true })
-  const manzanaRegister = register("manzana", { required: true })
+  const sectorRegister = register("sector", {
+    required: true,
+    pattern: /^[0-9]{1,3}$/,
+  })
+  const manzanaRegister = register("manzana", {
+    required: true,
+    pattern: /^[0-9]{1,3}$/,
+  })
   const parcelaRegister = register("parcela", {
     required: true,
     pattern: /^[0-9]{1,3}$/,
@@ -184,7 +188,7 @@ export const FormSocio = () => {
   })
 
   /* Estado y municipio son fijos: solo hay una fila de cada uno en la BD.
-     Parroquia se carga una sola vez y alimenta la cascada sector/manzana. */
+     Parroquia se carga una sola vez; sector y manzana los escribe el usuario. */
   useEffect(() => {
     let cancelled = false
 
@@ -201,57 +205,12 @@ export const FormSocio = () => {
     return () => { cancelled = true }
   }, [])
 
-  useEffect(() => {
-    if (!parroquiaId) return undefined
-
-    let cancelled = false
-
-    const loadSectores = async () => {
-      try {
-        const data = await getSectores(parroquiaId)
-        if (!cancelled) setSectores(data)
-      } catch {
-        if (!cancelled) setCatalogError(true)
-      }
-    }
-
-    loadSectores()
-    return () => { cancelled = true }
-  }, [parroquiaId])
-
-  useEffect(() => {
-    if (!sectorId) return undefined
-
-    let cancelled = false
-
-    const loadManzanas = async () => {
-      try {
-        const data = await getVulnManzanas(sectorId)
-        if (!cancelled) setManzanas(data)
-      } catch {
-        if (!cancelled) setCatalogError(true)
-      }
-    }
-
-    loadManzanas()
-    return () => { cancelled = true }
-  }, [sectorId])
-
-  /* Al cambiar un nivel se limpian los niveles inferiores (seleccion y
-     opciones) para evitar que el codigo catastral quede armado con datos
-     de otra ubicacion. */
+  /* Al cambiar la parroquia se limpian sector y manzana para evitar que el
+     codigo catastral quede armado con datos de otra ubicacion. */
   const handleParroquiaChange = (event) => {
     parroquiaRegister.onChange(event)
     setValue("sector", "")
     setValue("manzana", "")
-    setSectores([])
-    setManzanas([])
-  }
-
-  const handleSectorChange = (event) => {
-    sectorRegister.onChange(event)
-    setValue("manzana", "")
-    setManzanas([])
   }
 
   const handleNumericChange = (registerProps, maxLength) => (event) => {
@@ -259,6 +218,8 @@ export const FormSocio = () => {
     registerProps.onChange(event)
   }
 
+  const handleSectorChange = handleNumericChange(sectorRegister, 3)
+  const handleManzanaChange = handleNumericChange(manzanaRegister, 3)
   const handleParcelaChange = handleNumericChange(parcelaRegister, 3)
   const handleSubparcelaChange = handleNumericChange(subparcelaRegister, 3)
   const handleNivelChange = handleNumericChange(nivelRegister, 2)
@@ -266,8 +227,6 @@ export const FormSocio = () => {
 
   const handleReset = () => {
     reset()
-    setSectores([])
-    setManzanas([])
   }
 
   const codigoDe = (lista, id) =>
@@ -278,8 +237,8 @@ export const FormSocio = () => {
     municipio: MUNICIPIO_FIJO.codigo,
     parroquia: codigoDe(parroquias, parroquiaId),
     ambito: AMBIENTE_FIJO,
-    sector: codigoDe(sectores, sectorId),
-    manzana: codigoDe(manzanas, manzanaId),
+    sector: sectorId,
+    manzana: manzanaId,
     parcela,
     subparcela,
     nivel,
@@ -396,24 +355,29 @@ export const FormSocio = () => {
                         />
                     </PrmauFormRow>
                     <PrmauFormRow>
-                        <FormSelect
+                        <FormGroup
                             {...sectorRegister}
                             inputName="sector"
-                            label="Sector"
-                            optionList={sectores}
+                            label={"Sector"}
                             value={sectorId}
                             onChange={handleSectorChange}
-                            disabled={!parroquiaId}
-                            required
+                            maxLength={3}
+                            inputMode="numeric"
+                            inputPlaceholder="001"
+                            pattern="[0-9]{1,3}"
+                            isRequired
                         />
-                        <FormSelect
+                        <FormGroup
                             {...manzanaRegister}
                             inputName="manzana"
-                            label="Manzana"
-                            optionList={manzanas}
+                            label={"Manzana"}
                             value={manzanaId}
-                            disabled={!sectorId}
-                            required
+                            onChange={handleManzanaChange}
+                            maxLength={3}
+                            inputMode="numeric"
+                            inputPlaceholder="001"
+                            pattern="[0-9]{1,3}"
+                            isRequired
                         />
                         <FormGroup
                             {...parcelaRegister}
@@ -423,6 +387,7 @@ export const FormSocio = () => {
                             onChange={handleParcelaChange}
                             maxLength={3}
                             inputMode="numeric"
+                            inputPlaceholder="001"
                             pattern="[0-9]{1,3}"
                             isRequired
                         />
@@ -434,6 +399,7 @@ export const FormSocio = () => {
                             onChange={handleSubparcelaChange}
                             maxLength={3}
                             inputMode="numeric"
+                            inputPlaceholder="001"
                             pattern="[0-9]{1,3}"
                             isRequired
                         />
@@ -445,6 +411,7 @@ export const FormSocio = () => {
                             onChange={handleNivelChange}
                             maxLength={2}
                             inputMode="numeric"
+                            inputPlaceholder="01"
                             pattern="[0-9]{1,2}"
                             isRequired
                         />
@@ -456,6 +423,7 @@ export const FormSocio = () => {
                             onChange={handleUnidadChange}
                             maxLength={2}
                             inputMode="numeric"
+                            inputPlaceholder="01"
                             pattern="[0-9]{1,2}"
                             isRequired
                         />

@@ -3,8 +3,9 @@
    Modal del boton "Ver registros" del submenu de vulnerabilidad fisica.
    Lista las fichas de ficha_vf e indica cuantos registros socioeconomicos
    las referencian mediante ficha_se.control_vfisica, con un menu desplegable
-   para ver los ids de esas fichas_se. Al seleccionar una ficha se avisa a la
-   pagina para abrir el formulario socioeconomico con ese id.
+   para ver los ids de esas fichas_se y el total de fichas asociadas. Al
+   seleccionar una ficha se avisa a la pagina para abrir el formulario
+   socioeconomico con ese id.
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
 
 import { useEffect, useMemo, useState } from "react";
@@ -26,7 +27,19 @@ const formatCell = (value) => {
   return String(value);
 };
 
-const socioSelectCls = "rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] text-slate-700 outline-none transition focus:border-sub focus:ring-1 focus:ring-sub";
+const socioBadgeCls =
+  "inline-block whitespace-nowrap rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600";
+
+const socioIdsOf = (row) => {
+  if (!Array.isArray(row?.socio_ids)) return [];
+
+  return row.socio_ids
+    .map((id) => Number(id))
+    .filter((id) => Number.isFinite(id));
+};
+
+const socioTotalText = (count) =>
+  `Total: ${count} ${count === 1 ? "ficha asociada" : "fichas asociadas"}`;
 
 const ViewRegistrosVulneModal = ({ onClose, onSelect }) => {
   const [rows, setRows] = useState([]);
@@ -49,9 +62,7 @@ const ViewRegistrosVulneModal = ({ onClose, onSelect }) => {
               ? data.map((row) => ({
                   ...row,
                   socio_count: Number(row.socio_count) || 0,
-                  socio_ids: Array.isArray(row.socio_ids)
-                    ? row.socio_ids.map(Number).filter((id) => Number.isFinite(id))
-                    : [],
+                  socio_ids: socioIdsOf(row),
                 }))
               : []
           );
@@ -90,7 +101,7 @@ const ViewRegistrosVulneModal = ({ onClose, onSelect }) => {
     if (!term) return rows;
 
     return rows.filter((row) =>
-      [row.id, formatId(row.id), row.cedula, row.apellidos_nombres, row.cod_catastral, ...row.socio_ids.map(formatId)]
+      [row.id, formatId(row.id), row.cedula, row.apellidos_nombres, row.cod_catastral]
         .some((value) => String(value ?? "").toLowerCase().includes(term))
     );
   }, [rows, query]);
@@ -113,8 +124,8 @@ const ViewRegistrosVulneModal = ({ onClose, onSelect }) => {
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-500">
               Selecciona un registro para completar el formulario socioeconómico vinculado.
-              El menú de la columna Socioeconómico muestra los IDs de las fichas de
-              ficha_se que lo referencian mediante control_vfisica.
+              La columna Socioeconómico permite consultar los IDs de las fichas de
+              ficha_se asociadas mediante control_vfisica y muestra el total de fichas.
             </p>
           </div>
           <button
@@ -189,21 +200,26 @@ const ViewRegistrosVulneModal = ({ onClose, onSelect }) => {
                     <td className={tdCls}>{formatDate(row.fch_levan)}</td>
                     <td className={tdCls}>{formatDate(row.fecha_transcripcion)}</td>
                     <td className={tdCls}>
-                      {row.socio_ids.length > 0 ? (
-                        <select
-                          aria-label={`Fichas socioeconómicas asociadas a la ficha ${formatId(row.id)}`}
-                          defaultValue=""
-                          className={socioSelectCls}
-                        >
-                          <option value="" disabled>
-                            {row.socio_ids.length === 1 ? "1 ficha_se" : `${row.socio_ids.length} fichas_se`}
-                          </option>
-                          {row.socio_ids.map((id) => (
-                            <option key={id} value={id}>{formatId(id)}</option>
-                          ))}
-                        </select>
+                      {row.socio_count > 0 ? (
+                        <div className="flex w-36 flex-col gap-1">
+                          <select
+                            defaultValue=""
+                            aria-label={`Fichas socioeconómicas de la ficha ${formatId(row.id)}`}
+                            className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-[10px] text-slate-700 outline-none transition focus:border-sub focus:ring-1 focus:ring-sub"
+                          >
+                            <option value="">Ver IDs ({row.socio_count})</option>
+                            {row.socio_ids.map((socioId) => (
+                              <option key={socioId} value={socioId}>
+                                {formatId(socioId)}
+                              </option>
+                            ))}
+                          </select>
+                          <span className="text-[10px] font-semibold text-slate-500">
+                            {socioTotalText(row.socio_count)}
+                          </span>
+                        </div>
                       ) : (
-                        <span className="text-[11px] text-slate-500">Sin registros</span>
+                        <span className={socioBadgeCls}>Sin registro socioeconómico</span>
                       )}
                     </td>
                   </tr>
