@@ -110,7 +110,7 @@ const getUsers = async (_req, res) => {
         const [rows] = await pool.query(`${USER_SELECT} ORDER BY u.id`);
         res.status(200).json(rows);
     } catch (error) {
-        console.log(error.message);
+        
         res.status(500).json({ message: "internal server error" });
     }
 };
@@ -124,7 +124,7 @@ const getUser = async (req, res) => {
         if (!user) return res.status(404).json({ message: "user not found" });
         res.status(200).json(user);
     } catch (error) {
-        console.log(error.message);
+        
         res.status(500).json({ message: "internal server error" });
     }
 };
@@ -161,7 +161,7 @@ const createUser = async (req, res) => {
 
         res.status(201).json(await findUser(result.insertId));
     } catch (error) {
-        console.log(error.message);
+        
         if (error.code === "ER_DUP_ENTRY") {
             return res.status(409).json({ message: "El correo, la cédula o el nombre de usuario ya están registrados" });
         }
@@ -200,7 +200,7 @@ const updateUser = async (req, res) => {
 
         res.status(200).json(await findUser(req.params.id));
     } catch (error) {
-        console.log(error.message);
+        
         if (error.code === "ER_DUP_ENTRY") {
             return res.status(409).json({ message: "El correo, la cédula o el nombre de usuario ya están registrados" });
         }
@@ -244,7 +244,7 @@ const changeRole = async (req, res) => {
         await pool.query("UPDATE usuarios SET rol_id = ? WHERE id = ?", [rolId, req.params.id]);
         res.status(200).json(await findUser(req.params.id));
     } catch (error) {
-        console.log(error.message);
+        
         res.status(500).json({ message: "internal server error" });
     }
 };
@@ -279,7 +279,7 @@ const changeUserPassword = async (req, res) => {
 
         res.status(200).json({ message: "Clave actualizada correctamente" });
     } catch (error) {
-        console.log(error.message);
+        
         res.status(500).json({ message: "internal server error" });
     }
 };
@@ -310,7 +310,7 @@ const deleteUser = async (req, res) => {
         await pool.query("DELETE FROM usuarios WHERE id = ?", [req.params.id]);
         res.status(200).json({ message: "usuario eliminado" });
     } catch (error) {
-        console.log(error.message);
+        
         res.status(500).json({ message: "internal server error" });
     }
 };
@@ -318,9 +318,10 @@ const deleteUser = async (req, res) => {
 /* MySQL agrupa con la zona horaria del servidor (SYSTEM) y el backend corre
    en la misma maquina: las claves se arman en hora local para que coincidan. */
 const toDateKey = (date) => {
-    const year = date.getFullYear();
+    const year = date.getFullYear();    
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
+    
     return `${year}-${month}-${day}`;
 };
 
@@ -419,7 +420,7 @@ const getStats = async (req, res) => {
             forms,
         });
     } catch (error) {
-        console.log(error.message);
+        
         res.status(500).json({ message: "internal server error" });
     }
 };

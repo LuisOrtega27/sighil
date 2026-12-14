@@ -11,6 +11,10 @@ Libertador / IMGRAD). Monorepo con dos proyectos independientes:
 - `frontend/` — SPA en React (Vite + Tailwind).
 - `backend/` — API REST en Express (MySQL + JWT).
 
+## Rol
+Actúa como desarrollador frontend senior que escribe código simple, claro y fácil de
+entender.
+
 ## Comandos
 
 Siempre ejecutarse desde el directorio correspondiente:
@@ -91,16 +95,15 @@ Estructura: `routes/ → controllers/ → middlewares/ → lib/`, más `database
 4. **Sin backend disponible:** los submits usan `e.preventDefault()` +
    `alert(...)` + comentario `// TODO(backend)`; las tablas vacías muestran
    una fila "Sin datos — pendiente de conexión con el backend."
-5. **Iconos:** dejar el espacio vacío con un comentario marcador; el
-   usuario los agrega después (no agregar CDN de Font Awesome).
-6. El estado de las secciones SPA se alterna con `hidden` (sin desmontar)
-   para conservar el estado de los formularios.
-7. Tras cualquier cambio, verificar con `npm run lint` y `npm run build`.
+5. **Iconos:** siempre usar la libreria de `react-icons` (no agregar CDN de Font Awesome).
+6. El estado de las secciones SPA se alterna usando `react-router-dom`.
+7. **Estilos** mantener siempre que sea posible los mismos colores tipo de letra, espaciados 
+    y estilo propio del proyecto usando `tailwindcss`.
+8. Tras cualquier cambio, verificar con `npm run lint` y `npm run build`.
+
 
 ## Trabajo pendiente / TODOs conocidos
 
-- **Sin migrar:** `morfometria.html`, `inventario-hidrografico.html` (y
-  cualquier HTML restante de `frontend/src/pages/`).
 - **Google Maps** (`siroh/Geoportal.jsx`): el loader de la API está
   adaptado, pero falta `initMap` y el mapa real (el JS original
   `js/services/google_maps_api/map.js` no existe); `model-viewer` y
@@ -108,3 +111,16 @@ Estructura: `routes/ → controllers/ → middlewares/ → lib/`, más `database
 - **Backend:** todas las tablas y submits del frontend están esperando
   endpoints (marcados `TODO(backend)` en el código).
 - Búsqueda de TODOs: `grep -r "TODO(" frontend/src`.
+
+**Limites**
+1. Siempre: actualizar `MEMORY.md` al terminar cada tarea. 
+
+## Memoria
+- Al empezar, lee `MEMORY.md` para conocer el estado del proyecto y las decisiones
+tomadas.
+- Al terminar una tarea, actualízalo: estado actual, decisiones importantes (con su
+porqué) y errores a evitar.
+- Mantenlo breve (máximo ~50 líneas): resume o elimina lo que ya no aporte.
+- Si algo se convierte en una regla permanente, propón moverlo a `AGENTS.md` en lugar de
+dejarlo en la memoria.
+- No guardes nunca datos sensibles (claves, tokens, datos personales). 
