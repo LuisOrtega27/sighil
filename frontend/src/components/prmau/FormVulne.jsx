@@ -15,6 +15,7 @@ import { FormHeader } from "./FormHeader"
 import { FormSelect } from "./FormSelect"
 import { SubmitStatus } from "./SubmitStatus"
 import { useFormSubmit } from "./useFormSubmit"
+import { usePrmauTabs } from "./usePrmauTabs"
 import { buildCodigoCatastral } from "./codigoCatastral"
 
 import { useEffect, useState } from "react"
@@ -72,6 +73,7 @@ export const FormVulne = () => {
 
     */ 
    const {user} = useAuth();
+    const { activeTab, bodyRef, setSectionRef, goToTab } = usePrmauTabs("DGSO")
     const [parroquias, setParroquias] = useState([])
     const [catalogError, setCatalogError] = useState(false)
 
@@ -184,12 +186,12 @@ export const FormVulne = () => {
 
             <FormHeader title="REGISTRO DE VULNERABILIDAD FÍSICA (IMGRAD)"/>
 
-            <FormTabs tabList={tabList}/> {/* Navegacion del formulario */}
+            <FormTabs tabList={tabList} activeTab={activeTab} onTabChange={goToTab}/> {/* Navegacion del formulario */}
             
-            <FormBody>
+            <FormBody bodyRef={bodyRef}>
 
                 {/* 1. */}
-                <FormSection sectionName={"form-section-DGSO"} id={"DGSO"} >
+                <FormSection sectionName={"form-section-DGSO"} id={"DGSO"} sectionRef={setSectionRef}>
                     <FormSectionTitle text="1. Datos Geográficos, Sociales y del Ocupante"/>
                     
                     <FormSectionSubTitle text={"Informacion del catastro"}/>
@@ -309,7 +311,7 @@ export const FormVulne = () => {
                 </FormSection>
 
                 {/* 2. */}
-                <FormSection sectionName={"form-section-SPAA"} id={"SPAA"}>
+                <FormSection sectionName={"form-section-SPAA"} id={"SPAA"} sectionRef={setSectionRef}>
                     <FormSectionTitle text={"2. Situación de la Parcela y Amenazas Ambientales"}/>
 
                     <FormSectionSubTitle text={"Emplazamiento de la Parcela en el Terreno:"}/>
@@ -340,7 +342,7 @@ export const FormVulne = () => {
                 </FormSection>
 
                 {/* 3. */}
-                <FormSection sectionName={"form-section-CVDP"} id={"CVDP"}>
+                <FormSection sectionName={"form-section-CVDP"} id={"CVDP"} sectionRef={setSectionRef}>
 
                     <FormSectionTitle text={"2. Características de la Vivienda y Datos Poblacionales"}/>
 
@@ -375,7 +377,7 @@ export const FormVulne = () => {
                 </FormSection>
 
                 {/* 4. */}
-                <FormSection sectionName={"form-section-TMSC"} id={"TMSC"}>
+                <FormSection sectionName={"form-section-TMSC"} id={"TMSC"} sectionRef={setSectionRef}>
                     <FormSectionTitle text={"4. Tipología de Materiales y Sistema Constructivo"}/>
 
                     <FormSectionSubTitle text={"Paredes"}/>
@@ -431,7 +433,7 @@ export const FormVulne = () => {
                 </FormSection>
                 
                 {/* 5. */}
-                <FormSection sectionName={"form-section-DEEE"} id={"DEEE"}>
+                <FormSection sectionName={"form-section-DEEE"} id={"DEEE"} sectionRef={setSectionRef}>
                     <FormSectionTitle text="5. Daños Estructurales, Equipamiento y Evaluación Final"/>
 
                     <FormSectionSubTitle text="Patologías y Daños Visibles en la Edificación"/>
@@ -456,7 +458,7 @@ export const FormVulne = () => {
                 </FormSection>
 
                 {/* 6 */}
-                <FormSection sectionName={"form-section-ESES"} id={"ESES"}>
+                <FormSection sectionName={"form-section-ESES"} id={"ESES"} sectionRef={setSectionRef}>
                     <FormSectionTitle text={"6. Equipamientos y Servicios"} />
 
                     <FormSectionSubTitle text={"Tanque de almacenamiento"} />

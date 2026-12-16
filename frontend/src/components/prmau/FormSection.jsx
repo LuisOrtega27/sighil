@@ -1,7 +1,11 @@
-export const FormSection = ({sectionName, id, children}) => {
+export const FormSection = ({ sectionName, id, sectionRef, children }) => {
   return (
-    <section className={` ${sectionName} shrink-0 w-full snap-mandatory snap-center`} id={id}>
-        {children}
+    <section
+      ref={sectionRef}
+      id={id}
+      className={`siroh-view ${sectionName ?? ""}`}
+    >
+      {children}
     </section>
-  )
-}
+  );
+};

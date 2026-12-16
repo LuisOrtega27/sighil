@@ -1,24 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-    --color-sub: rgb(8, 178, 240);
-    --color-error: rgba(255, 0, 0, 0.2);
-
-    /* Paleta del sistema SIROH (migrada de las variables :root de siroh.html) */
+    /* Paleta institucional SIGHIL */
     --color-primary: #0f2c59;
     --color-secondary: #1d70b8;
+    --color-sub: #08b2f0;
     --color-orange: #e65c00;
     --color-orange-2: #ff8800;
+
+    /* Superficies y texto */
+    --color-page: #f8fafc;
+    --color-surface: #ffffff;
+    --color-ink: #1e293b;
+    --color-muted: #64748b;
+    --color-line: #cbd5e1;
+
+    /* Fondos suaves y estados semanticos */
     --color-lightblue: #f0f7ff;
     --color-lightorange: #fff8f0;
     --color-alert: #d9381e;
     --color-warning: #f59e0b;
     --color-success: #10b981;
-    --color-page: #f8fafc;
-    --color-ink: #1e293b;
-    --color-line: #cbd5e1;
+    --color-error: rgba(217, 56, 30, 0.12);
 
-    /* Paleta/tokens de formularios PRMAU (migrados de prmau.css) */
+    /* Alias de compatibilidad PRMAU / SIROH */
     --color-light-main: #edf2f7;
     --color-vul-primary: #1a365d;
     --color-vul-secondary: #2b6cb0;
@@ -35,26 +40,62 @@
     --color-siroh-success-green: #10b981;
     --color-siroh-border-muted: #cbd5e1;
 
-    --color-tabs: #4a5568;
-    --color-tabs-border: #cbd5e0;
+    --color-tabs: #475569;
+    --color-tabs-border: #cbd5e1;
     --color-checkboxItem: #334155;
-    --font-segoe: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+    /* Tipografia unificada */
+    --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-segoe: var(--font-sans);
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 96px;
+}
+
+body {
+    background-color: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Foco visible accesible en todo el sistema */
+:is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 2px;
 }
 
 /* Toasts alineados con la paleta del sistema */
 html:root {
     --toastify-color-error: #d9381e;
     --toastify-color-success: #10b981;
+    --toastify-color-info: #1d70b8;
 }
 
-/* Sutil animación de gradiente de fondo para la sección corporativa */
+/* Fondo institucional animado para el panel corporativo */
 @keyframes gradientBg {
     0% { background-position: 0% 50%; }
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
 }
+
 .animated-grad {
-    background: linear-gradient(-45deg, #1e3a8a, #0f172a, #1e40af, #020617);
-    background-size: 400% 400%;
-    animation: gradientBg 15s ease infinite;
+    background: linear-gradient(-45deg, #0f2c59, #091d3e, #1d70b8, #0b2247);
+    background-size: 300% 300%;
+    animation: gradientBg 16s ease infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    .animated-grad {
+        animation: none;
+    }
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
 }

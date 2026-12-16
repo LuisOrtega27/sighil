@@ -1,23 +1,13 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    TopNavbar.jsx
-   Barra superior compartida por SIROH y PRMAU: titulo/descripcion de la
-   seccion activa, cierre de sesion y sala institucional.
-
-   Unifica los antiguos componentes duplicados:
-   - siroh/TopNavbar.jsx (prop "page")
-   - prmau/TopNavbar.jsx  (prop "form")
-   El texto del geoportal se conserva tal cual estaba en el original.
-   "fallback" permite mantener el meta por defecto de cada modulo
-   (SIROH -> territorial, PRMAU -> vulnerabilidad).
-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
+   Barra superior compartida por SIROH, PRMAU, Perfil y Administracion:
+   titulo/descripcion de la seccion activa y accesos rapidos de usuario.
+   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
 
 import { FaArrowLeft, FaShieldHalved, FaUser } from "react-icons/fa6";
-
 import { Link } from "react-router-dom";
 import { ROLES } from "../auth/permissions";
 import { useAuth } from "../context/auth";
-// import { INSTITUTION } from "../config/institution";
-
 
 const SECTION_META = {
   // SIROH
@@ -67,50 +57,52 @@ const SECTION_META = {
 };
 
 const TopNavbar = ({ section, fallback = "territorial" }) => {
-  const { role } = useAuth()
+  const { role } = useAuth();
   const meta = SECTION_META[section] ?? SECTION_META[fallback] ?? SECTION_META.territorial;
 
   return (
-    <div className="mb-6 flex items-center  border-b border-line pb-4">
-
+    <header className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
       <div>
         <Link
           to="/"
           id="siroh-back-home"
-          className="inline-flex items-center gap-2 rounded-lg bg-secondary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+          className="inline-flex items-center gap-2 rounded-lg bg-secondary px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-primary"
         >
-          <FaArrowLeft className="h-4 w-4" />
-          Volver al inicio
+          <FaArrowLeft className="h-3.5 w-3.5" />
+          <span>Volver al inicio</span>
         </Link>
       </div>
-      
-      <div className="grow text-center">
-        <h1 className="text-2xl font-bold">{meta.title}</h1>
-        <p className="mt-0.5 text-[12.5px] text-[#64748b]">{meta.desc}</p>
+
+      <div className="min-w-[200px] flex-1 text-center">
+        <h1 className="text-xl font-bold tracking-tight text-primary sm:text-2xl">
+          {meta.title}
+        </h1>
+        <p className="mt-0.5 text-xs text-muted">{meta.desc}</p>
       </div>
 
-      <div className="flex items-center gap-3">
-        {/* <div className="rounded bg-[#e2e8f0] px-3 py-1.5 text-[11px] font-bold text-primary">{INSTITUTION.sala}</div> */}
+      <div className="flex items-center gap-2.5">
         {Number(role) === ROLES.ADMIN && (
           <Link
             to="/administracion"
             id="topnav-admin"
             title="Administración"
-            className="rounded-full border border-primary bg-primary px-4 py-4 text-xs text-white transition-opacity hover:opacity-90"
+            aria-label="Administración"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-primary bg-primary text-white shadow-xs transition-opacity hover:opacity-90"
           >
-            <FaShieldHalved className="text-sm" />
+            <FaShieldHalved className="h-4 w-4" />
           </Link>
         )}
         <Link
           to="/perfil"
           id="topnav-profile"
-          className="rounded-full border border-secondary bg-secondary px-4 py-4 text-xs text-white transition-opacity hover:opacity-90"
+          title="Mi Perfil"
+          aria-label="Mi Perfil"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-secondary bg-secondary text-white shadow-xs transition-colors hover:bg-primary"
         >
-          <FaUser className={`text-sm`}/>
-
+          <FaUser className="h-4 w-4" />
         </Link>
       </div>
-    </div>
+    </header>
   );
 };
 

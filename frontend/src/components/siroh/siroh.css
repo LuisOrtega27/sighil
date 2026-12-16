@@ -1,20 +1,10 @@
 /* ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
    siroh/siroh.css
    Estilos minimos de la pagina SIROH: animaciones y selectores que
-   Tailwind v4 no cubre de forma comoda. Migrados desde siroh.html
-   (que usaba CSS propio, no Tailwind).
+   Tailwind v4 no cubre de forma comoda.
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
 
-:root {
-    scroll-behavior: smooth;
-}
-
-/* Fuente del original: 'Segoe UI', sans-serif */
-.siroh-root {
-    font-family: "Segoe UI", sans-serif;
-}
-
-/* Aparicion de secciones SPA (antes: .page-section.active-page) */
+/* Aparicion de secciones SPA */
 @keyframes fadeIn {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -23,31 +13,31 @@
     animation: fadeIn 0.2s ease-in-out;
 }
 
-/* Submenu colapsable de SIROH (antes: #sub-for-list / #link-siroh.active + #sub-for-list) */
+/* Submenu colapsable de SIROH */
 .nav-submenu {
     max-height: 0;
     margin-bottom: 0;
     overflow: hidden;
-    transition: max-height 0.6s ease, margin-bottom 0.6s ease;
+    transition: max-height 0.4s ease, margin-bottom 0.4s ease;
 }
 .nav-submenu.is-open {
-    max-height: 200px;
+    max-height: 220px;
     margin-bottom: 10px;
 }
 
-/* Formulario SIROH horizontal con scroll-snap (antes: #form-siroh) */
+/* Formulario SIROH horizontal con scroll-snap */
 .siroh-form {
     display: flex;
     overflow-x: scroll;
     scroll-behavior: smooth;
     scroll-snap-type: x mandatory;
-    max-height: 500px;
+    max-height: 540px;
 }
 .siroh-form::-webkit-scrollbar {
     display: none;
 }
 
-/* Vista lateral dentro del formulario (antes: .sub-content-view) */
+/* Vista lateral dentro del formulario */
 .siroh-view {
     scroll-snap-align: start;
     flex-shrink: 0;
@@ -57,30 +47,33 @@
     scroll-margin-top: 150px;
 }
 
-/* Validacion nativa solo dentro del formulario SIROH (antes: #form-siroh input:invalid) */
+/* Validacion nativa solo dentro del formulario SIROH */
 .siroh-form input:invalid {
     border-color: var(--color-alert);
-    background-color: #f002;
+    background-color: var(--color-error);
 }
 .siroh-form input:invalid + label {
     color: var(--color-alert);
-    font-weight: 900;
+    font-weight: 700;
 }
 
-/* Etiqueta-imagen para abrir el mapa (antes: #label-map-btn / #label-map-img) */
+/* Etiqueta-imagen para abrir el mapa */
 .map-img-label {
     margin-top: 15px;
 }
 .map-img {
     max-height: 40px;
     padding: 8px;
-    border: solid 2px #ccc;
-    border-radius: 4px;
+    border: solid 1px var(--color-line);
+    border-radius: 6px;
     cursor: pointer;
-    transition: scale 0.3s ease;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.map-img:hover {
+    border-color: var(--color-secondary);
 }
 .map-img:active {
-    scale: 0.8;
+    transform: scale(0.95);
 }
 
 /* Opciones de imagen (canales / diques / morteros) dentro de .cb-item */
@@ -94,13 +87,14 @@
 }
 .cb-img > input[type="checkbox"] + label > img {
     cursor: pointer;
-    border: transparent solid 2px;
+    border: 2px solid transparent;
+    border-radius: 6px;
 }
 .cb-img > input[type="checkbox"]:checked + label > img {
-    border-color: #28e;
+    border-color: var(--color-secondary);
 }
 
-/* Subtitulos repetidos dentro de una misma vista (antes: .section-subTitle ~ .section-subTitle) */
+/* Subtitulos repetidos dentro de una misma vista */
 .sec-subtitle ~ .sec-subtitle {
     margin-top: 20px;
 }

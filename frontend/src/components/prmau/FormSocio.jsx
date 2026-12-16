@@ -22,6 +22,7 @@ import { FormTabs } from "./FormTabs"
 import { FormHeader } from "./FormHeader"
 import { SubmitStatus } from "./SubmitStatus"
 import { useFormSubmit } from "./useFormSubmit"
+import { usePrmauTabs } from "./usePrmauTabs"
 import { buildCodigoCatastralSocio, LARGO_CODIGO_CATASTRAL_SOCIO } from "./codigoCatastral"
 
 import { FaXmark } from "react-icons/fa6" 
@@ -112,7 +113,8 @@ export const FormSocio = () => {
            Sub-parcela, Nivel y Unidad. Estado, Municipio y Ambito son fijos.
 
     */ 
-    const { user } = useAuth() 
+    const { user } = useAuth()
+  const { activeTab, bodyRef, setSectionRef, goToTab } = usePrmauTabs("DGUI")
   const [parroquias, setParroquias] = useState([])
   const [catalogError, setCatalogError] = useState(false)
 
@@ -292,12 +294,12 @@ export const FormSocio = () => {
 
             <FormHeader title="REGISTRO SOCIOECONÓMICO (IMGRAD)"/>
 
-            <FormTabs tabList={tabList}/>
+            <FormTabs tabList={tabList} activeTab={activeTab} onTabChange={goToTab}/>
 
-            <FormBody>
+            <FormBody bodyRef={bodyRef}>
 
                 {/* 1. */}
-                <FormSection sectionName={"form-section-DGUI"} id={"DGUI"}>
+                <FormSection sectionName={"form-section-DGUI"} id={"DGUI"} sectionRef={setSectionRef}>
                     <FormSectionTitle text={"I. Datos Generales y Ubicación del Inmueble"}/>
 
                     <FormSectionSubTitle text={"Datos Generales"} />
@@ -456,7 +458,7 @@ export const FormSocio = () => {
                 </FormSection>
                 
                 {/* 2. */}
-                <FormSection sectionName={"form-section-DOI"} id={"DOI"} >
+                <FormSection sectionName={"form-section-DOI"} id={"DOI"} sectionRef={setSectionRef}>
 
                     <FormSectionTitle text={"II. Datos de los Ocupantes del Inmueble"} />
                     
@@ -579,7 +581,7 @@ export const FormSocio = () => {
                 </FormSection>
 
                 {/* 3. */}
-                <FormSection sectionName={"form-section-FTJH"} id={"FTJH"}>
+                <FormSection sectionName={"form-section-FTJH"} id={"FTJH"} sectionRef={setSectionRef}>
                     <FormSectionTitle text={"III. Fuerza de Trabajo Jefe(a) del Hogar"} />
 
                     <FormSectionSubTitle text={"1. ¿En cuál de estas situaciones se encuentra actualmente?"} />
@@ -647,7 +649,7 @@ export const FormSocio = () => {
 
                 {/* 4. */}
 
-                <FormSection sectionName={"form-section-SDR"} id={"SDR"}>
+                <FormSection sectionName={"form-section-SDR"} id={"SDR"} sectionRef={setSectionRef}>
                     <FormSectionTitle text={"IV. Situación de Riesgo"} />
 
                     <FormSectionSubTitle text={"Aspectos que pueden incidir en una situación de riesgo:"} />

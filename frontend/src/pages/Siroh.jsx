@@ -15,12 +15,28 @@
    - siroh.html se conserva en esta carpeta como referencia. */
 
 import { lazy, Suspense, useCallback, useState } from "react";
+import {
+  FaArrowLeft,
+  FaClipboardList,
+  FaCloudRain,
+  FaCompassDrafting,
+  FaDroplet,
+  FaEarthAmericas,
+  FaMapLocationDot,
+  FaRightFromBracket,
+} from "react-icons/fa6";
 import { Navigate, Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/auth";
 import { canAccess, SIROH_EDIT_ACCESS, SIROH_SECTION_ACCESS } from "../auth/permissions";
 import { INSTITUTION } from "../config/institution";
 import "../components/siroh/siroh.css";
-import Sidebar from "../components/Sidebar";
+import Sidebar, {
+  SidebarFooterButton,
+  SidebarFooterLink,
+  SidebarLink,
+  SidebarSubButton,
+  SidebarSubLink,
+} from "../components/Sidebar";
 import TopNavbar from "../components/TopNavbar";
 import Territorial from "../components/siroh/Territorial";
 import Geoportal from "../components/siroh/Geoportal";
@@ -36,7 +52,7 @@ const ViewFichasModal = lazy(() => import("../components/siroh/ViewFichasModal")
 const MET_CHILDREN = MET_SUB_LINKS.map(({ key, label }) => ({
   key,
   id: `sublink-${key}`,
-  label: `▪️ ${label}`,
+  label,
   to: `/siroh/meteorologia?sub=${key}`,
   sub: key,
 }));
@@ -48,21 +64,24 @@ export const SIROH_ITEMS = [
   {
     key: "territorial",
     id: "link-territorial",
-    label: "× Gestion territorial",
+    label: "Gestión territorial",
+    icon: FaMapLocationDot,
     to: "/siroh/territorial",
     access: SIROH_SECTION_ACCESS.territorial,
   },
   {
     key: "geoportal",
     id: "link-geoportal",
-    label: "🌐 Geoportal Hídrico",
+    label: "Geoportal Hídrico",
+    icon: FaEarthAmericas,
     to: "/siroh/geoportal",
     access: SIROH_SECTION_ACCESS.geoportal,
   },
   {
     key: "siroh",
     id: "link-siroh",
-    label: "📋 SIROH (Obras)",
+    label: "SIROH (Obras)",
+    icon: FaClipboardList,
     to: "/siroh/siroh",
     access: SIROH_SECTION_ACCESS.siroh,
     submenu: "ficha",
@@ -76,7 +95,8 @@ export const SIROH_ITEMS = [
   {
     key: "meteorologia",
     id: "link-meteorologia",
-    label: "🌧️ Meteorología Municipal",
+    label: "Meteorología Municipal",
+    icon: FaCloudRain,
     to: "/siroh/meteorologia",
     access: SIROH_SECTION_ACCESS.meteorologia,
     submenu: "met",
@@ -86,14 +106,16 @@ export const SIROH_ITEMS = [
   {
     key: "hidrologia",
     id: "link-hidrologia",
-    label: "💧 Hidrología Municipal",
+    label: "Hidrología Municipal",
+    icon: FaDroplet,
     to: "/siroh/hidrologia",
     access: SIROH_SECTION_ACCESS.hidrologia,
   },
   {
     key: "morfometria",
     id: "link-morfometria",
-    label: "📐 Morfometría Municipal",
+    label: "Morfometría Municipal",
+    icon: FaCompassDrafting,
     to: "/siroh/morfometria",
     access: SIROH_SECTION_ACCESS.morfometria,
   },
@@ -186,8 +208,9 @@ export const SIROH_SECTION_ROUTES = [
 
 export const Siroh = () => {
   const { signOut, role } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
+  const sub = new URLSearchParams(search).get("sub");
   const [editFichaOpen, setEditFichaOpen] = useState(false);
   const [viewFichasOpen, setViewFichasOpen] = useState(false);
 
@@ -203,29 +226,9 @@ export const Siroh = () => {
   /* "Editar ficha" exige permiso de edición, distinto del permiso de alta:
      el transcriptor crea fichas pero no modifica las ya existentes. */
   const puedeEditarFicha = canAccess(SIROH_EDIT_ACCESS, role);
-  /* "Ver fichas" permite abrir cualquier registro en modo consulta. */
-  const puedeAbrirFicha = canAccess(SIROH_SECTION_ACCESS.siroh, role);
-  const sidebarItems = SIROH_ITEMS.map((item) =>
-    item.key !== "siroh"
-      ? item
-      : {
-          ...item,
-          children: item.children
-            .filter(
-              (child) =>
-                child.id !== "sub-link-editar-ficha" || puedeEditarFicha
-            )
-            .map((child) => {
-              if (child.id === "sub-link-editar-ficha") {
-                return { ...child, onClick: () => setEditFichaOpen(true) };
-              }
-              if (child.id === "sub-link-ver-fichas") {
-                return { ...child, onClick: () => setViewFichasOpen(true) };
-              }
-              return child;
-            }),
-        }
-  );
+
+  const isSectionOpen = (to) =>
+    pathname === to || pathname.startsWith(`${to}/`);
 
   /* Mientras el index redirige, el titulo usa la primera seccion permitida. */
   const activeKey =
@@ -244,9 +247,68 @@ export const Siroh = () => {
         title={INSTITUTION.sigla}
         subtitle={INSTITUTION.tagline}
         menuId="main-menu"
-        items={sidebarItems}
-        onLogout={handleLogout}
-      />
+        footer={
+          <>
+            <SidebarFooterLink to="/" icon={FaArrowLeft}>
+              Volver al inicio
+            </SidebarFooterLink>
+            <SidebarFooterButton onClick={handleLogout} icon={FaRightFromBracket}>
+              Cerrar sesión
+            </SidebarFooterButton>
+          </>
+        }
+      >
+        {SIROH_ITEMS.map((item) => (
+          <li key={item.key}>
+            <SidebarLink id={item.id} to={item.to} icon={item.icon}>
+              {item.label}
+            </SidebarLink>
+
+            {item.key === "siroh" && (
+              <ul
+                id={item.submenuId}
+                className={`nav-submenu list-none pl-4 ${isSectionOpen(item.to) ? "is-open" : ""}`}
+              >
+                <SidebarSubButton
+                  id="sub-link-ver-fichas"
+                  onClick={() => setViewFichasOpen(true)}
+                >
+                  Ver fichas
+                </SidebarSubButton>
+                {puedeEditarFicha && (
+                  <SidebarSubButton
+                    id="sub-link-editar-ficha"
+                    onClick={() => setEditFichaOpen(true)}
+                  >
+                    Editar ficha
+                  </SidebarSubButton>
+                )}
+                <SidebarSubLink id="sub-link-ficha-original" to="/siroh-raw-Form">
+                  Ficha original
+                </SidebarSubLink>
+              </ul>
+            )}
+
+            {item.key === "meteorologia" && (
+              <ul
+                id={item.submenuId}
+                className={`mb-2.5 list-none pl-4 ${isSectionOpen(item.to) ? "" : "hidden"}`}
+              >
+                {MET_CHILDREN.map((child) => (
+                  <SidebarSubLink
+                    key={child.key}
+                    id={child.id}
+                    to={child.to}
+                    active={sub === child.sub}
+                  >
+                    {child.label}
+                  </SidebarSubLink>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </Sidebar>
 
       <main className="w-[calc(100%-290px)] p-4">
 
@@ -279,7 +341,7 @@ export const Siroh = () => {
           }
         >
           <ViewFichasModal
-            canOpen={puedeAbrirFicha}
+            // canOpen={puedeAbrirFicha}
             onClose={handleViewFichasClose}
             onOpen={handleOpenFicha}
           />

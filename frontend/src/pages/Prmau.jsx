@@ -15,11 +15,22 @@
      marcados con TODO(backend) en los componentes de formulario.*/
 
 import { lazy, Suspense, useCallback, useState } from "react";
+import {
+  FaArrowLeft,
+  FaClipboardCheck,
+  FaHouseChimneyUser,
+  FaRightFromBracket,
+} from "react-icons/fa6";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/auth";
 import "../prmau.css";
 import "../components/siroh/siroh.css";
-import Sidebar from "../components/Sidebar";
+import Sidebar, {
+  SidebarFooterButton,
+  SidebarFooterLink,
+  SidebarLink,
+  SidebarSubButton,
+} from "../components/Sidebar";
 import TopNavbar from "../components/TopNavbar";
 import { FormVulne } from "../components/prmau/FormVulne";
 import { FormSocio } from "../components/prmau/FormSocio";
@@ -34,7 +45,8 @@ const ViewRegistrosVulneModal = lazy(
 export const PRMAU_ITEMS = [
   {
     key: "vulnerabilidad",
-    label: "📋 Vulnerabilidad Física",
+    label: "Vulnerabilidad Física",
+    icon: FaClipboardCheck,
     to: "/prmau/vulnerabilidad",
     submenu: "prmau",
     submenuId: "sub-prmau-vulne",
@@ -42,7 +54,12 @@ export const PRMAU_ITEMS = [
       { id: "sub-link-ver-registros-vulne", label: "Ver registros", type: "button" },
     ],
   },
-  { key: "socioeconomico", label: "🏘️ Socioeconómico", to: "/prmau/socioeconomico" },
+  {
+    key: "socioeconomico",
+    label: "Socioeconómico",
+    icon: FaHouseChimneyUser,
+    to: "/prmau/socioeconomico",
+  },
 ];
 
 const SectionPage = ({ id, children }) => (
@@ -80,6 +97,8 @@ export const Prmau = () => {
   const [viewRegistrosOpen, setViewRegistrosOpen] = useState(false);
 
   const activeKey = pathname.split("/")[2] || "vulnerabilidad";
+  const isSectionOpen = (to) =>
+    pathname === to || pathname.startsWith(`${to}/`);
 
   const handleViewRegistrosClose = useCallback(() => setViewRegistrosOpen(false), []);
 
@@ -93,19 +112,6 @@ export const Prmau = () => {
     [navigate]
   );
 
-  const sidebarItems = PRMAU_ITEMS.map((item) =>
-    item.key !== "vulnerabilidad"
-      ? item
-      : {
-          ...item,
-          children: item.children.map((child) =>
-            child.id === "sub-link-ver-registros-vulne"
-              ? { ...child, onClick: () => setViewRegistrosOpen(true) }
-              : child
-          ),
-        }
-  );
-
   const handleLogout = async () => {
     await signOut();
     navigate("/login", { replace: true });
@@ -117,9 +123,39 @@ export const Prmau = () => {
         title="PRMAU"
         subtitle="Programa de Microzonificación y Asentamientos Urbanos"
         menuId="prmau-menu"
-        items={sidebarItems}
-        onLogout={handleLogout}
-      />
+        footer={
+          <>
+            <SidebarFooterLink to="/" icon={FaArrowLeft}>
+              Volver al inicio
+            </SidebarFooterLink>
+            <SidebarFooterButton onClick={handleLogout} icon={FaRightFromBracket}>
+              Cerrar sesión
+            </SidebarFooterButton>
+          </>
+        }
+      >
+        {PRMAU_ITEMS.map((item) => (
+          <li key={item.key}>
+            <SidebarLink to={item.to} icon={item.icon}>
+              {item.label}
+            </SidebarLink>
+
+            {item.key === "vulnerabilidad" && (
+              <ul
+                id={item.submenuId}
+                className={`nav-submenu list-none pl-4 ${isSectionOpen(item.to) ? "is-open" : ""}`}
+              >
+                <SidebarSubButton
+                  id="sub-link-ver-registros-vulne"
+                  onClick={() => setViewRegistrosOpen(true)}
+                >
+                  Ver registros
+                </SidebarSubButton>
+              </ul>
+            )}
+          </li>
+        ))}
+      </Sidebar>
 
       <main className="w-[calc(100%-290px)] p-4">
 

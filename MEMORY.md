@@ -5,12 +5,13 @@ que ya no aporte.
 ## Estado actual
 - Auth por cookie `HttpOnly` + roles 1–5; `/me` restaura la sesión.
 - SIROH: fichas EOH con guardado en dos pasos, ver/editar y ficha plana.
-- PRMAU: vulnerabilidad física (`ficha_vf`) y socioeconómico (`ficha_se`).
+- PRMAU: vulnerabilidad física (`ficha_vf`) y socioeconómico (`ficha_se`),
+  con navegación por pestañas horizontales compartida (`usePrmauTabs`).
 - Perfil (datos + clave) y Administración (usuarios, roles, estatus, stats).
 - Backend con catálogos, SIROH, PRMAU y admin; esquemas y migraciones en
   `backend/database/`.
-- Pendiente: persistencia de los 4 módulos cartográficos, `initMap`, catálogo
-  de organizaciones.
+- Estilos estandarizados con paleta institucional (`#0f2c59` / `#1d70b8` / `#f8fafc`),
+  tipografía unificada en `src/index.css` e iconos `react-icons` en toda la UI.
 
 ## Decisiones (y por qué)
 - Cookie `HttpOnly` + `SameSite=Lax` y proxy `/api` en dev: sesión de primera
@@ -26,7 +27,12 @@ que ya no aporte.
   los ocupantes se guardan como JSON.
 - `trim` central en request/response (incluye filas MySQL) para datos
   consistentes.
-- Workspaces + `concurrently`: un solo `npm run dev` levanta API y SPA.
+- `Sidebar.jsx` es solo contenedor visual (`children`/`footer`); cada página
+  (`Siroh.jsx`, `Prmau.jsx`) maneja su lógica de rutas, submenús y acciones.
+- `src/index.css` centraliza `@theme`, foco visible y `prefers-reduced-motion`;
+  `prmau.css` y `siroh.css` conservan solo selectores que Tailwind no cubre.
+- Pendiente: persistencia de los 4 módulos cartográficos, `initMap`, catálogo
+  de organizaciones.
 
 ## Aprendizajes y errores a evitar
 - En `ficha_eoh` la columna es `user_id`, no `usuario_id`.

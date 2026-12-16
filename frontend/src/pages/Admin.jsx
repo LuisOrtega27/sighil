@@ -22,7 +22,7 @@ const RANGES = [
     { value: 0, label: "Todo" },
 ]
 
-const inputCls = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none transition focus:border-sub focus:ring-1 focus:ring-sub"
+const inputCls = "mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink outline-none transition-colors focus:border-secondary focus:ring-1 focus:ring-secondary"
 const thCls = "px-3 py-2 text-left text-[10px] font-bold uppercase tracking-wide text-slate-500"
 const tdCls = "px-3 py-2 text-xs text-slate-700"
 
@@ -204,11 +204,11 @@ export const Admin = () => {
     const maxCount = Math.max(1, ...dailyRows.flatMap((row) => row.counts))
 
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-800">
+        <div className="min-h-screen bg-page text-ink">
             <div className="mx-auto max-w-6xl px-6 py-8">
                 <TopNavbar section="administracion" />
 
-                <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <section className="rounded-xl border border-line bg-surface p-6 shadow-xs">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 className="text-lg font-bold text-slate-900">Usuarios registrados</h2>
@@ -390,7 +390,7 @@ export const Admin = () => {
                     )}
                 </section>
 
-                <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <section className="mt-6 rounded-xl border border-line bg-surface p-6 shadow-xs">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 className="text-lg font-bold text-slate-900">Estadísticas de formularios</h2>
