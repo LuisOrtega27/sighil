@@ -182,7 +182,7 @@ export const FormVulne = () => {
   return (
     <FormContainer>
         
-        <form onSubmit={onSubmit} onReset={handleReset} >
+        <form onSubmit={onSubmit} onReset={handleReset} className="flex min-h-0 flex-1 flex-col">
 
             <FormHeader title="REGISTRO DE VULNERABILIDAD FÍSICA (IMGRAD)"/>
 

@@ -205,8 +205,10 @@ export const Admin = () => {
 
     return (
         <div className="min-h-screen bg-page text-ink">
-            <div className="mx-auto max-w-6xl px-6 py-8">
+            <div className="mx-auto grid min-h-screen max-w-6xl grid-rows-[auto_1fr] px-6 py-8">
                 <TopNavbar section="administracion" />
+
+                <main className="min-w-0">
 
                 <section className="rounded-xl border border-line bg-surface p-6 shadow-xs">
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -483,6 +485,7 @@ export const Admin = () => {
                         <p className="mt-6 text-center text-sm text-slate-500">No se pudieron cargar las estadísticas.</p>
                     )}
                 </section>
+                </main>
             </div>
         </div>
     )

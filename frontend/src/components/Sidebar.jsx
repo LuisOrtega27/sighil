@@ -86,7 +86,7 @@ export const SidebarFooterButton = ({ onClick, icon: Icon, children }) => (
 
 const Sidebar = ({ title, subtitle, menuId, children, footer }) => {
   return (
-    <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col justify-between overflow-y-auto bg-primary px-4 py-6 text-white shadow-lg">
+    <aside className="flex h-full flex-col justify-between overflow-y-auto bg-primary p-4 text-white shadow-lg">
       <div>
         <Link
           to="/"

@@ -99,9 +99,11 @@ export const Profile = () => {
 
   return (
     <div className="min-h-screen bg-page text-ink">
-      <div className="mx-auto max-w-5xl px-6 py-8">
+      <div className="mx-auto grid min-h-screen max-w-5xl grid-rows-[auto_1fr] px-6 py-8">
 
         <TopNavbar section="perfil" onLogout={handleLogout} />
+
+        <main className="min-w-0">
 
         {loadError && (
           <div className="mb-4 rounded-lg bg-red-100 px-4 py-3 text-sm text-red-800">
@@ -337,6 +339,7 @@ export const Profile = () => {
             </section>
           </>
         ) : null}
+        </main>
       </div>
     </div>
   )

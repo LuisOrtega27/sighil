@@ -122,7 +122,7 @@ export const SIROH_ITEMS = [
 ];
 
 const SectionPage = ({ id, children }) => (
-  <div id={id} className="page-active">
+  <div id={id} className="page-active h-full min-h-0">
     {children}
   </div>
 );
@@ -242,111 +242,114 @@ export const Siroh = () => {
   };
 
   return (
-    <div className="siroh-root flex min-h-screen bg-page text-ink">
-      <Sidebar
-        title={INSTITUTION.sigla}
-        subtitle={INSTITUTION.tagline}
-        menuId="main-menu"
-        footer={
-          <>
-            <SidebarFooterLink to="/" icon={FaArrowLeft}>
-              Volver al inicio
-            </SidebarFooterLink>
-            <SidebarFooterButton onClick={handleLogout} icon={FaRightFromBracket}>
-              Cerrar sesión
-            </SidebarFooterButton>
-          </>
-        }
-      >
-        {SIROH_ITEMS.map((item) => (
-          <li key={item.key}>
-            <SidebarLink id={item.id} to={item.to} icon={item.icon}>
-              {item.label}
-            </SidebarLink>
-
-            {item.key === "siroh" && (
-              <ul
-                id={item.submenuId}
-                className={`nav-submenu list-none pl-4 ${isSectionOpen(item.to) ? "is-open" : ""}`}
-              >
-                <SidebarSubButton
-                  id="sub-link-ver-fichas"
-                  onClick={() => setViewFichasOpen(true)}
+    <div className="grid h-screen grid-cols-[300px_1fr] overflow-hidden bg-page text-ink">
+        <Sidebar
+          title={INSTITUTION.sigla}
+          subtitle={INSTITUTION.tagline}
+          menuId="main-menu"
+          footer={
+            <>
+              <SidebarFooterLink to="/" icon={FaArrowLeft}>
+                Volver al inicio
+              </SidebarFooterLink>
+              <SidebarFooterButton onClick={handleLogout} icon={FaRightFromBracket}>
+                Cerrar sesión
+              </SidebarFooterButton>
+            </>
+          }
+        >
+          {SIROH_ITEMS.map((item) => (
+            <li key={item.key}>
+              <SidebarLink id={item.id} to={item.to} icon={item.icon}>
+                {item.label}
+              </SidebarLink>
+  
+              {item.key === "siroh" && (
+                <ul
+                  id={item.submenuId}
+                  className={`nav-submenu list-none pl-4 ${isSectionOpen(item.to) ? "is-open" : ""}`}
                 >
-                  Ver fichas
-                </SidebarSubButton>
-                {puedeEditarFicha && (
                   <SidebarSubButton
-                    id="sub-link-editar-ficha"
-                    onClick={() => setEditFichaOpen(true)}
+                    id="sub-link-ver-fichas"
+                    onClick={() => setViewFichasOpen(true)}
                   >
-                    Editar ficha
+                    Ver fichas
                   </SidebarSubButton>
-                )}
-                <SidebarSubLink id="sub-link-ficha-original" to="/siroh-raw-Form">
-                  Ficha original
-                </SidebarSubLink>
-              </ul>
-            )}
-
-            {item.key === "meteorologia" && (
-              <ul
-                id={item.submenuId}
-                className={`mb-2.5 list-none pl-4 ${isSectionOpen(item.to) ? "" : "hidden"}`}
-              >
-                {MET_CHILDREN.map((child) => (
-                  <SidebarSubLink
-                    key={child.key}
-                    id={child.id}
-                    to={child.to}
-                    active={sub === child.sub}
-                  >
-                    {child.label}
+                  {puedeEditarFicha && (
+                    <SidebarSubButton
+                      id="sub-link-editar-ficha"
+                      onClick={() => setEditFichaOpen(true)}
+                    >
+                      Editar ficha
+                    </SidebarSubButton>
+                  )}
+                  <SidebarSubLink id="sub-link-ficha-original" to="/siroh-raw-Form">
+                    Ficha original
                   </SidebarSubLink>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
-      </Sidebar>
+                </ul>
+              )}
+  
+              {item.key === "meteorologia" && (
+                <ul
+                  id={item.submenuId}
+                  className={`mb-2.5 list-none pl-4 ${isSectionOpen(item.to) ? "" : "hidden"}`}
+                >
+                  {MET_CHILDREN.map((child) => (
+                    <SidebarSubLink
+                      key={child.key}
+                      id={child.id}
+                      to={child.to}
+                      active={sub === child.sub}
+                    >
+                      {child.label}
+                    </SidebarSubLink>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </Sidebar>
+  
+        <div className="min-w-0 min-h-0 grid h-full grid-rows-[auto_1fr] p-4 sm:p-6">
+          <TopNavbar section={activeKey} onLogout={handleLogout} />
 
-      <main className="w-[calc(100%-290px)] p-4">
-
-        <TopNavbar section={activeKey} onLogout={handleLogout} />
-
-        <Outlet />
-      </main>
-
-      {puedeEditarFicha && editFichaOpen && (
-        <Suspense
-          fallback={
-            <div className="fixed inset-0 z-2000 flex items-center justify-center bg-slate-950/70 text-sm text-white">
-              Cargando modal…
-            </div>
-          }
-        >
-          <EditFichaModal
-            onClose={handleEditFichaClose}
-            onLoaded={handleOpenFicha}
-          />
-        </Suspense>
-      )}
-
-      {viewFichasOpen && (
-        <Suspense
-          fallback={
-            <div className="fixed inset-0 z-2000 flex items-center justify-center bg-slate-950/70 text-sm text-white">
-              Cargando modal…
-            </div>
-          }
-        >
-          <ViewFichasModal
-            // canOpen={puedeAbrirFicha}
-            onClose={handleViewFichasClose}
-            onOpen={handleOpenFicha}
-          />
-        </Suspense>
-      )}
+          <main className="min-h-0 min-w-0 overflow-y-auto">
+            <Outlet />
+          </main>
+        </div>
+  
+        {puedeEditarFicha && editFichaOpen && (
+          <Suspense
+            fallback={
+              <div className="fixed inset-0 z-2000 flex items-center justify-center bg-slate-950/70 text-sm text-white">
+                Cargando modal…
+              </div>
+            }
+          >
+            <EditFichaModal
+              onClose={handleEditFichaClose}
+              onLoaded={handleOpenFicha}
+            />
+          </Suspense>
+        )}
+  
+        {viewFichasOpen && (
+          <Suspense
+            fallback={
+              <div className="fixed inset-0 z-2000 flex items-center justify-center bg-slate-950/70 text-sm text-white">
+                Cargando modal…
+              </div>
+            }
+          >
+            <ViewFichasModal
+              // canOpen={puedeAbrirFicha}
+              onClose={handleViewFichasClose}
+              onOpen={handleOpenFicha}
+            />
+          </Suspense>
+        )}
+      
     </div>
+
   );
 };

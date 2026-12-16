@@ -18,55 +18,57 @@ function AppRoutes() {
   if(loading) return <div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-300 text-sm">Verificando sesión…</div>
 
   return (
-    <Routes>
-      <Route path="/login" element={<Login/>}></Route>
+      <div className="max-w-full">
+        <Routes>
+          <Route path="/login" element={<Login/>}></Route>
 
-      {/* Protected routes */}
-      <Route element={<ProtectedRoute/>}>
-        <Route path="/" element={<Home/>}></Route>
-      </Route>
+          {/* Protected routes */}
+          <Route element={<ProtectedRoute/>}>
+            <Route path="/" element={<Home/>}></Route>
+          </Route>
 
-      <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS["/perfil"]}/>}>
-        <Route path="/perfil" element={<Profile/>}></Route>
-      </Route>
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS["/perfil"]}/>}>
+            <Route path="/perfil" element={<Profile/>}></Route>
+          </Route>
 
-      <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS["/administracion"]}/>}>
-        <Route path="/administracion" element={<Admin/>}></Route>
-      </Route>
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS["/administracion"]}/>}>
+            <Route path="/administracion" element={<Admin/>}></Route>
+          </Route>
 
-      <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS["/siroh"]}/>}>
-        <Route path="/siroh" element={<Siroh/>}>
-          <Route index element={<ModuleIndex items={SIROH_ITEMS} fallback="/siroh/geoportal"/>}/>
-          {SIROH_SECTION_ROUTES.map(({ key, path, access, element }) => (
-            <Route
-              key={key}
-              path={path}
-              element={<SectionGuard access={access}>{element}</SectionGuard>}
-            />
-          ))}
-          <Route path="*" element={<ModuleIndex items={SIROH_ITEMS} fallback="/siroh/geoportal"/>}/>
-        </Route>
-      </Route>
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS["/siroh"]}/>}>
+            <Route path="/siroh" element={<Siroh/>}>
+              <Route index element={<ModuleIndex items={SIROH_ITEMS} fallback="/siroh/geoportal"/>}/>
+              {SIROH_SECTION_ROUTES.map(({ key, path, access, element }) => (
+                <Route
+                  key={key}
+                  path={path}
+                  element={<SectionGuard access={access}>{element}</SectionGuard>}
+                />
+              ))}
+              <Route path="*" element={<ModuleIndex items={SIROH_ITEMS} fallback="/siroh/geoportal"/>}/>
+            </Route>
+          </Route>
 
-      <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS["/siroh-raw-Form"]}/>}>
-        <Route path="/siroh-raw-Form" element={<SirohRawForm/>}></Route>
-      </Route>
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS["/siroh-raw-Form"]}/>}>
+            <Route path="/siroh-raw-Form" element={<SirohRawForm/>}></Route>
+          </Route>
 
-      <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS["/prmau"]}/>}>
-        <Route path="/prmau" element={<Prmau/>}>
-          <Route index element={<ModuleIndex items={PRMAU_ITEMS} fallback="/prmau/vulnerabilidad"/>}/>
-          {PRMAU_SECTION_ROUTES.map(({ key, path, element }) => (
-            <Route key={key} path={path} element={element}/>
-          ))}
-          <Route path="*" element={<ModuleIndex items={PRMAU_ITEMS} fallback="/prmau/vulnerabilidad"/>}/>
-        </Route>
-      </Route>
+          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS["/prmau"]}/>}>
+            <Route path="/prmau" element={<Prmau/>}>
+              <Route index element={<ModuleIndex items={PRMAU_ITEMS} fallback="/prmau/vulnerabilidad"/>}/>
+              {PRMAU_SECTION_ROUTES.map(({ key, path, element }) => (
+                <Route key={key} path={path} element={element}/>
+              ))}
+              <Route path="*" element={<ModuleIndex items={PRMAU_ITEMS} fallback="/prmau/vulnerabilidad"/>}/>
+            </Route>
+          </Route>
 
-      <Route element={<ProtectedRoute/>}>
-        <Route path="/acceso-denegado" element={<AccessDenied/>}></Route>
-      </Route>
+          <Route element={<ProtectedRoute/>}>
+            <Route path="/acceso-denegado" element={<AccessDenied/>}></Route>
+          </Route>
 
-    </Routes>
+        </Routes>
+      </div>  
   )
 }
 

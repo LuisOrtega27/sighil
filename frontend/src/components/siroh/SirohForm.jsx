@@ -375,7 +375,7 @@ const SirohForm = () => {
   };
 
   return (
-    <div className="mb-6 rounded-lg border-t-4 border-secondary bg-white p-7 shadow-[0_4px_6px_rgba(0,0,0,0.05)]">
+    <div className="flex h-full min-h-0 flex-col rounded-lg border-t-4 border-secondary bg-white p-6 shadow-[0_4px_6px_rgba(0,0,0,0.05)]">
       <div className="mb-5 rounded-md border border-line bg-[#f1f5f9] px-3 py-3 text-center text-[11px] font-bold leading-[1.4] text-checkboxItem">
         MINISTERIO DEL PODER POPULAR DE LAS AGUAS • VICEMINISTERIO DE
         ADMINISTRACIÓN DE CUENCAS HIDROGRÁFICAS
@@ -402,7 +402,7 @@ const SirohForm = () => {
         ))}
       </div>
 
-      <form ref={formRef} id="form-siroh" className="siroh-form relative max-h-4/5 overflow-y-scroll" onSubmit={handleSubmit}>
+      <form ref={formRef} id="form-siroh" className="siroh-form relative min-h-0 flex-1" onSubmit={handleSubmit}>
         {soloLectura && (
           <p role="status" className="mb-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
             Modo consulta: la ficha cargada es de solo lectura. Pulsa “Nuevo registro” para crear una ficha nueva.

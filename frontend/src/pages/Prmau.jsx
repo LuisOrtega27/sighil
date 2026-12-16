@@ -63,7 +63,7 @@ export const PRMAU_ITEMS = [
 ];
 
 const SectionPage = ({ id, children }) => (
-  <div id={id} className="page-active">
+  <div id={id} className="page-active h-full min-h-0">
     {children}
   </div>
 );
@@ -118,7 +118,7 @@ export const Prmau = () => {
   };
 
   return (
-    <div className="siroh-root flex min-h-screen bg-page text-ink">
+    <div className="grid h-screen grid-cols-[300px_1fr] overflow-hidden bg-page text-ink">
       <Sidebar
         title="PRMAU"
         subtitle="Programa de Microzonificación y Asentamientos Urbanos"
@@ -157,12 +157,13 @@ export const Prmau = () => {
         ))}
       </Sidebar>
 
-      <main className="w-[calc(100%-290px)] p-4">
-
+      <div className="min-w-0 min-h-0 grid h-full grid-rows-[auto_1fr] p-4 sm:p-6">
         <TopNavbar section={activeKey} fallback="vulnerabilidad" onLogout={handleLogout} />
 
-        <Outlet />
-      </main>
+        <main className="min-h-0 min-w-0 overflow-y-auto">
+          <Outlet />
+        </main>
+      </div>
 
       {viewRegistrosOpen && (
         <Suspense
