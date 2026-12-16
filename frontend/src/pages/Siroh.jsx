@@ -46,18 +46,31 @@ import Meteorologia from "../components/siroh/Meteorologia";
 import Hidrologia from "../components/siroh/Hidrologia";
 import Morfometria from "../components/siroh/Morfometria";
 import Dashboard from "../components/siroh/Dashboard";
-import { MET_SUB_LINKS } from "../components/siroh/options";
+import { DASHBOARD_SUB_LINKS, MET_SUB_LINKS } from "../components/siroh/options";
 
 const EditFichaModal = lazy(() => import("../components/siroh/EditFichaModal"));
 const ViewFichasModal = lazy(() => import("../components/siroh/ViewFichasModal"));
 
-const MET_CHILDREN = MET_SUB_LINKS.map(({ key, label }) => ({
-  key,
-  id: `sublink-${key}`,
-  label,
-  to: `/siroh/meteorologia?sub=${key}`,
-  sub: key,
-}));
+const buildSubChildren = (basePath, idPrefix, links) =>
+  links.map(({ key, label }) => ({
+    key,
+    id: `${idPrefix}-${key}`,
+    label,
+    to: `${basePath}?sub=${key}`,
+    sub: key,
+  }));
+
+const DASHBOARD_CHILDREN = buildSubChildren(
+  "/siroh/dashboard",
+  "sublink-dashboard",
+  DASHBOARD_SUB_LINKS,
+);
+
+const MET_CHILDREN = buildSubChildren(
+  "/siroh/meteorologia",
+  "sublink",
+  MET_SUB_LINKS,
+);
 
 /* Fuente de verdad del menu de SIROH: la consume el Sidebar y las guardas
    de ruta definidas en App.jsx. Es configuracion estatica, no un componente. */
@@ -70,6 +83,9 @@ export const SIROH_ITEMS = [
     icon: FaChartColumn,
     to: "/siroh/dashboard",
     access: SIROH_SECTION_ACCESS.dashboard,
+    submenu: "dashboard",
+    submenuId: "sub-dashboard-list",
+    children: DASHBOARD_CHILDREN,
   },
   {
     key: "territorial",
@@ -137,6 +153,30 @@ const SectionPage = ({ id, children }) => (
   </div>
 );
 
+/* La subvista del dashboard viaja en la URL (?sub=...). Si falta o no es
+   valida, se normaliza para que el sidebar marque "Resumen" como activa. */
+const DashboardRoute = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requested = searchParams.get("sub");
+
+  if (!DASHBOARD_SUB_LINKS.some(({ key }) => key === requested)) {
+    return <Navigate to="?sub=resumen" replace />;
+  }
+
+  return (
+    <Dashboard
+      sub={requested}
+      onSubChange={(next) =>
+        setSearchParams((prev) => {
+          const params = new URLSearchParams(prev);
+          params.set("sub", next);
+          return params;
+        })
+      }
+    />
+  );
+};
+
 /* La subvista de meteorologia viaja en la URL (?sub=...). Si falta o no es
    valida, se normaliza para que el sidebar marque "Estaciones" como activa. */
 const MeteorologiaRoute = () => {
@@ -160,7 +200,7 @@ export const SIROH_SECTION_ROUTES = [
     access: SIROH_SECTION_ACCESS.dashboard,
     element: (
       <SectionPage id="page-dashboard">
-        <Dashboard />
+        <DashboardRoute />
       </SectionPage>
     ),
   },
@@ -309,12 +349,12 @@ export const Siroh = () => {
                 </ul>
               )}
   
-              {item.key === "meteorologia" && (
+              {(item.key === "dashboard" || item.key === "meteorologia") && (
                 <ul
                   id={item.submenuId}
                   className={`mb-2.5 list-none pl-4 ${isSectionOpen(item.to) ? "" : "hidden"}`}
                 >
-                  {MET_CHILDREN.map((child) => (
+                  {item.children.map((child) => (
                     <SidebarSubLink
                       key={child.key}
                       id={child.id}

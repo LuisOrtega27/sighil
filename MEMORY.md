@@ -5,7 +5,7 @@ que ya no aporte.
 ## Estado actual
 - Auth por cookie `HttpOnly` + roles 1–5; `/me` restaura la sesión.
 - SIROH: fichas EOH con guardado en dos pasos, ver/editar y ficha plana.
-- SIROH ahora incluye Dashboard (`/siroh/dashboard`) con métricas de fichas (datos de ejemplo) + sección Meteorología con subvista dashboard propia.
+- SIROH incluye Dashboard (`/siroh/dashboard?sub=`) con sub-items en el menú lateral sincronizados con sus pestañas (datos mock) y Meteorología con subvista propia.
 - PRMAU: vulnerabilidad física (`ficha_vf`) y socioeconómico (`ficha_se`),
   con navegación por pestañas horizontales compartida (`usePrmauTabs`).
 - Perfil (datos + clave) y Administración (usuarios, roles, estatus, stats).

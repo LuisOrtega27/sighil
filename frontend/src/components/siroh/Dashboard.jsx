@@ -617,7 +617,7 @@ const TABS = [
 
 const EMPTY_TEXT = "Sin datos — pendiente de conexión con el backend.";
 
-export default function Dashboard() {
+export default function Dashboard({ sub = "resumen", onSubChange }) {
   const ultima = useMemo(() => {
     const fechas = SAMPLE_REGISTROS.map((r) => parseFechaISO(r.header_fecha__fecha)).filter(Boolean).sort((a, b) => b - a);
     return fechas[0] ? fmt(fechas[0]) : fmt(new Date());
@@ -632,7 +632,9 @@ export default function Dashboard() {
     [],
   );
 
-  const [activeTab, setActiveTab] = useState("resumen");
+  const [localTab, setLocalTab] = useState("resumen");
+  const activeTab = onSubChange ? (TAB_TITLES[sub] ? sub : "resumen") : localTab;
+  const setActiveTab = (next) => (onSubChange ? onSubChange(next) : setLocalTab(next));
   const [periodo, setPeriodo] = useState("dia");
   const [refDate, setRefDate] = useState(ultima);
   const [filtros, setFiltros] = useState({

@@ -251,6 +251,16 @@ export const NIVELES_COLMATAcion = [
 /* ---- Sidebar: opciones de submenus ---- */
 export const SIROH_SUB_LINKS = ["Efitar ficha"];
 
+export const DASHBOARD_SUB_LINKS = [
+  { key: "resumen", label: "Resumen" },
+  { key: "parroquias", label: "Parroquias" },
+  { key: "personas", label: "Personas" },
+  { key: "condicion", label: "Condición y tipología" },
+  { key: "caracteristicas", label: "Características" },
+  { key: "colmatacion", label: "Colmatación" },
+  { key: "detalle", label: "Detalle de fichas" },
+];
+
 export const MET_SUB_LINKS = [
   { key: "estaciones", label: "Estaciones" },
   { key: "carga", label: "Carga" },
