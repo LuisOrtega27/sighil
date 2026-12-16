@@ -17,6 +17,7 @@
 import { lazy, Suspense, useCallback, useState } from "react";
 import {
   FaArrowLeft,
+  FaChartColumn,
   FaClipboardList,
   FaCloudRain,
   FaCompassDrafting,
@@ -44,6 +45,7 @@ import SirohForm from "../components/siroh/SirohForm";
 import Meteorologia from "../components/siroh/Meteorologia";
 import Hidrologia from "../components/siroh/Hidrologia";
 import Morfometria from "../components/siroh/Morfometria";
+import Dashboard from "../components/siroh/Dashboard";
 import { MET_SUB_LINKS } from "../components/siroh/options";
 
 const EditFichaModal = lazy(() => import("../components/siroh/EditFichaModal"));
@@ -61,6 +63,14 @@ const MET_CHILDREN = MET_SUB_LINKS.map(({ key, label }) => ({
    de ruta definidas en App.jsx. Es configuracion estatica, no un componente. */
 // eslint-disable-next-line react-refresh/only-export-components
 export const SIROH_ITEMS = [
+  {
+    key: "dashboard",
+    id: "link-dashboard",
+    label: "Dashboard",
+    icon: FaChartColumn,
+    to: "/siroh/dashboard",
+    access: SIROH_SECTION_ACCESS.dashboard,
+  },
   {
     key: "territorial",
     id: "link-territorial",
@@ -144,6 +154,16 @@ const MeteorologiaRoute = () => {
    la URL y aplica la guarda de permisos con el "access" de cada item. */
 // eslint-disable-next-line react-refresh/only-export-components
 export const SIROH_SECTION_ROUTES = [
+  {
+    key: "dashboard",
+    path: "dashboard",
+    access: SIROH_SECTION_ACCESS.dashboard,
+    element: (
+      <SectionPage id="page-dashboard">
+        <Dashboard />
+      </SectionPage>
+    ),
+  },
   {
     key: "territorial",
     path: "territorial",

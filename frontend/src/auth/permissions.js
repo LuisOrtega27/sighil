@@ -41,6 +41,7 @@ export const ROUTE_ACCESS = Object.freeze({
 
 /* Secciones internas de la pagina /siroh (ids del sidebar original). */
 export const SIROH_SECTION_ACCESS = Object.freeze({
+  dashboard: CONSULTA,
   territorial: CONSULTA,
   geoportal: TODOS,
   siroh: ALTA,

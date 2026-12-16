@@ -1,0 +1,285 @@
+/* Dashboard SIROH - estilos propios (layout de gráficas/tablas que Tailwind no cubre cómodamente) */
+.siroh-dashboard {
+  --db-primary: #0f2c59;
+  --db-secondary: #1d70b8;
+  --db-success: #059669;
+  --db-line: #e2e8f0;
+  --db-bg: #f1f5f9;
+  --db-panel: #ffffff;
+  --db-text: #0f172a;
+  --db-muted: #64748b;
+  --db-danger: #dc2626;
+  --db-warning: #d97706;
+  --db-radius: 12px;
+  --db-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+  color: var(--db-text);
+  font-size: 14px;
+}
+
+.siroh-dashboard .db-topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.siroh-dashboard .db-topbar h2 {
+  margin: 0;
+  font-size: 18px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--db-primary);
+}
+.siroh-dashboard .db-topbar p {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--db-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.siroh-dashboard .db-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+
+.siroh-dashboard .db-filters {
+  background: var(--db-panel);
+  border: 1px solid var(--db-line);
+  border-radius: var(--db-radius);
+  padding: 12px 14px;
+  box-shadow: var(--db-shadow);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.siroh-dashboard .db-filters label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--db-muted);
+}
+.siroh-dashboard .db-filters select,
+.siroh-dashboard .db-filters input {
+  border: 1px solid var(--db-line);
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 12px;
+  background: #fff;
+  outline: none;
+  color: var(--db-text);
+}
+.siroh-dashboard .db-period {
+  display: inline-flex;
+  border: 1px solid var(--db-line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+.siroh-dashboard .db-period button {
+  background: #fff;
+  color: var(--db-muted);
+  border: none;
+  padding: 7px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+}
+.siroh-dashboard .db-period button.active {
+  background: var(--db-secondary);
+  color: #fff;
+}
+.siroh-dashboard .db-range {
+  font-size: 11px;
+  color: var(--db-muted);
+  font-weight: 600;
+  margin-left: auto;
+}
+.siroh-dashboard .db-btn-primary {
+  border: none;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+  background: var(--db-secondary);
+  color: #fff;
+}
+.siroh-dashboard .db-btn-ghost {
+  background: #fff;
+  color: var(--db-secondary);
+  border: 1px solid var(--db-line);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.siroh-dashboard .db-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.siroh-dashboard .db-kpi {
+  background: var(--db-panel);
+  border: 1px solid var(--db-line);
+  border-radius: var(--db-radius);
+  padding: 12px 14px;
+  box-shadow: var(--db-shadow);
+  position: relative;
+  overflow: hidden;
+}
+.siroh-dashboard .db-kpi::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--db-secondary);
+}
+.siroh-dashboard .db-kpi.ok::before { background: var(--db-success); }
+.siroh-dashboard .db-kpi.warn::before { background: var(--db-warning); }
+.siroh-dashboard .db-kpi.danger::before { background: var(--db-danger); }
+.siroh-dashboard .db-kpi .db-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--db-muted);
+  font-weight: 700;
+}
+.siroh-dashboard .db-kpi .db-value {
+  font-size: 22px;
+  font-weight: 800;
+  margin-top: 4px;
+  color: var(--db-primary);
+}
+.siroh-dashboard .db-kpi .db-sub {
+  font-size: 10px;
+  color: var(--db-muted);
+  margin-top: 2px;
+}
+
+.siroh-dashboard .db-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 2px solid var(--db-line);
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.siroh-dashboard .db-tabs button {
+  background: transparent;
+  border: none;
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--db-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+}
+.siroh-dashboard .db-tabs button.active {
+  color: var(--db-primary);
+  border-bottom-color: var(--db-secondary);
+}
+
+.siroh-dashboard .db-panel {
+  background: var(--db-panel);
+  border: 1px solid var(--db-line);
+  border-radius: var(--db-radius);
+  padding: 16px;
+  box-shadow: var(--db-shadow);
+  margin-bottom: 16px;
+}
+.siroh-dashboard .db-panel h3 {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--db-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.siroh-dashboard .db-panel h3 .db-hint {
+  font-size: 10px;
+  color: var(--db-muted);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.siroh-dashboard .db-cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.siroh-dashboard .db-cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 900px) {
+  .siroh-dashboard .db-cols-2,
+  .siroh-dashboard .db-cols-3 { grid-template-columns: 1fr; }
+}
+
+.siroh-dashboard .db-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.siroh-dashboard .db-table th,
+.siroh-dashboard .db-table td { padding: 7px 9px; text-align: left; border-bottom: 1px solid var(--db-line); }
+.siroh-dashboard .db-table th {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--db-muted);
+  font-weight: 700;
+  background: #f8fafc;
+}
+.siroh-dashboard .db-table tr:last-child td { border-bottom: none; }
+.siroh-dashboard .db-table tbody tr.db-clickable { cursor: pointer; }
+.siroh-dashboard .db-table tbody tr.db-clickable:hover { background: #f8fafc; }
+.siroh-dashboard .db-table td.db-empty { color: var(--db-muted); font-style: italic; text-align: center; padding: 16px; }
+.siroh-dashboard .db-table td.db-num,
+.siroh-dashboard .db-table th.db-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.siroh-dashboard .db-rank {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: var(--db-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 20px;
+  margin-right: 6px;
+}
+.siroh-dashboard .db-rank.top1 { background: #fef3c7; color: #92400e; }
+.siroh-dashboard .db-rank.top2 { background: #e2e8f0; color: #475569; }
+.siroh-dashboard .db-rank.top3 { background: #ffedd5; color: #9a3412; }
+
+.siroh-dashboard .db-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 11.5px; }
+.siroh-dashboard .db-bar-row .db-name { width: 170px; flex: none; color: var(--db-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.siroh-dashboard .db-bar-row .db-track { flex: 1; height: 9px; background: #f1f5f9; border-radius: 6px; overflow: hidden; }
+.siroh-dashboard .db-bar-row .db-fill { height: 100%; background: var(--db-secondary); border-radius: 6px; min-width: 0; }
+.siroh-dashboard .db-bar-row .db-num { width: 34px; text-align: right; font-weight: 700; color: var(--db-primary); }
+.siroh-dashboard .db-bar-row .db-fill.ok { background: var(--db-success); }
+.siroh-dashboard .db-bar-row .db-fill.warn { background: var(--db-warning); }
+.siroh-dashboard .db-bar-row .db-fill.danger { background: var(--db-danger); }
+.siroh-dashboard .db-bar-row .db-fill.neutral { background: #94a3b8; }
+.siroh-dashboard .db-bar-row .db-fill.canal { background: var(--db-secondary); }
+.siroh-dashboard .db-bar-row .db-fill.dique { background: var(--db-primary); }
+
+.siroh-dashboard .db-vchart { width: 100%; height: 170px; display: block; }
+.siroh-dashboard 

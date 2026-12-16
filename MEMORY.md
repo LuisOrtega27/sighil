@@ -5,13 +5,14 @@ que ya no aporte.
 ## Estado actual
 - Auth por cookie `HttpOnly` + roles 1–5; `/me` restaura la sesión.
 - SIROH: fichas EOH con guardado en dos pasos, ver/editar y ficha plana.
+- SIROH ahora incluye Dashboard (`/siroh/dashboard`) con métricas de fichas (datos de ejemplo) + sección Meteorología con subvista dashboard propia.
 - PRMAU: vulnerabilidad física (`ficha_vf`) y socioeconómico (`ficha_se`),
   con navegación por pestañas horizontales compartida (`usePrmauTabs`).
 - Perfil (datos + clave) y Administración (usuarios, roles, estatus, stats).
 - Backend con catálogos, SIROH, PRMAU y admin; esquemas y migraciones en
   `backend/database/`.
-- Estilos estandarizados con paleta institucional (`#0f2c59` / `#1d70b8` / `#f8fafc`),
-  tipografía unificada en `src/index.css` e iconos `react-icons` en toda la UI.
+- Estilos con paleta institucional (`#0f2c59` / `#1d70b8` / `#f8fafc`) en
+  `src/index.css`; SIROH/PRMAU usan `siroh.css`/`prmau.css` mínimos.
 
 ## Decisiones (y por qué)
 - Cookie `HttpOnly` + `SameSite=Lax` y proxy `/api` en dev: sesión de primera
@@ -29,8 +30,8 @@ que ya no aporte.
   consistentes.
 - `Sidebar.jsx` es solo contenedor visual (`children`/`footer`); cada página
   (`Siroh.jsx`, `Prmau.jsx`) maneja su lógica de rutas, submenús y acciones.
-- `src/index.css` centraliza `@theme`, foco visible y `prefers-reduced-motion`;
-  `prmau.css` y `siroh.css` conservan solo selectores que Tailwind no cubre.
+- Dashboard SIROH traducido a React (`siroh/Dashboard.jsx` + `dashboard.css`);
+  datos mock locales y TODO de conexión a `/api/siroh`. Acceso: `CONSULTA`.
 - Pendiente: persistencia de los 4 módulos cartográficos, `initMap`, catálogo
   de organizaciones.
 
@@ -55,8 +56,8 @@ que ya no aporte.
   `.env`.
 
 ## Próximos pasos
+- Conectar Dashboard SIROH a datos reales de `/api/siroh` (y definir agregaciones en backend).
 - Corregir el `INSERT` de `ficha_eoh` y la ruta duplicada de catálogos.
 - Mover la key de Maps a `frontend/.env`.
 - Conectar Territorial, Meteorología, Hidrología y Morfometría al backend.
 - Implementar `initMap` y el mapa real del Geoportal.
-- Crear el catálogo de organizaciones y el enlace "¿La olvidaste?".
