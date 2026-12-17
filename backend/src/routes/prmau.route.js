@@ -1,8 +1,7 @@
 import { Router } from "express";
 
 import authRequired from "../middlewares/authRequired.js";
-import roleRequired from "../middlewares/roleRequired.js";
-import { ROLES_ALTA } from "../lib/roles.js";
+import { can } from "../middlewares/roleRequired.js";
 import {
   getVulnParroquias,
   getVulnSectores,
@@ -15,19 +14,20 @@ import {
 
 const router = Router();
 
+/* 1. authRequired exige sesion para todo el modulo PRMAU. */
 router.use(authRequired);
 
-// Catálogos (lectura) para el formulario de vulnerabilidad.
+// Catálogos (lectura) para el formulario de vulnerabilidad (solo requieren sesion).
 router.get("/catalogos/parroquias", getVulnParroquias);
 router.get("/catalogos/sectores", getVulnSectores);
 router.get("/catalogos/manzanas", getVulnManzanas);
 router.get("/catalogos/organizaciones", getVulnOrganizaciones);
 
-// Listado de fichas de vulnerabilidad para el modal "Ver registros".
-router.get("/vulnerabilidad", roleRequired(...ROLES_ALTA), listVulnerabilidades);
+/* 2. CASL (can) limita listado y envio a roles con acceso a la ruta /prmau (admin/editor/transcriptor). */
+router.get("/vulnerabilidad", can('access', { __caslSubjectType__: 'Route', path: '/prmau' }), listVulnerabilidades);
+router.post("/vulnerabilidad", can('access', { __caslSubjectType__: 'Route', path: '/prmau' }), submitVulnerabilidad);
+router.post("/socioeconomico", can('access', { __caslSubjectType__: 'Route', path: '/prmau' }), submitSocioeconomico);
 
-// Envío de formularios PRMAU (alta: admin/editor/transcriptor).
-router.post("/vulnerabilidad", roleRequired(...ROLES_ALTA), submitVulnerabilidad);
-router.post("/socioeconomico", roleRequired(...ROLES_ALTA), submitSocioeconomico);
+/* 3. Si el rol no tiene esa regla en ability.js, can(...) responde 403 y no ejecuta el controlador. */
 
 export default router;

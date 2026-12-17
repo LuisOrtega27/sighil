@@ -10,14 +10,14 @@ import { useLocation, useSearchParams } from "react-router-dom";
 
 import { getInspeccion } from "../../api/siroh";
 import { useAuth } from "../../context/auth";
-import { canAccess, SIROH_EDIT_ACCESS, SIROH_SECTION_ACCESS } from "../../auth/permissions";
+import { canAccessSirohSection } from "../../auth/ability";
 
 export const useSirohEdit = ({ cargarInspeccion, setSaveMessage }) => {
-  const { role } = useAuth();
+  const { ability } = useAuth();
   /* Cualquier rol con acceso a fichas puede cargarla; solo admin/editor
      conserva la edición. Los demás la abren en modo consulta. */
-  const puedeCargar = canAccess(SIROH_SECTION_ACCESS.siroh, role);
-  const soloLectura = !canAccess(SIROH_EDIT_ACCESS, role);
+  const puedeCargar = canAccessSirohSection(ability, "siroh");
+  const soloLectura = !ability.can("edit", "SirohFicha");
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const editId = searchParams.get("edit");

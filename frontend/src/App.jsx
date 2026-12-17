@@ -9,7 +9,6 @@ import { Profile } from "./pages/Profile"
 import { Admin } from "./pages/Admin"
 import { AuthProvider } from "./context/AuthContext"
 import { useAuth } from "./context/auth"
-import { ROUTE_ACCESS } from "./auth/permissions"
 import { ModuleIndex, ProtectedRoute, SectionGuard } from "./ProtectedRoute"
 
 function AppRoutes() {
@@ -20,40 +19,43 @@ function AppRoutes() {
   return (
       <div className="max-w-full">
         <Routes>
+          {/* 1. /login es publica. */}
           <Route path="/login" element={<Login/>}></Route>
 
-          {/* Protected routes */}
+          {/* 2. Rutas protegidas: ProtectedRoute exige sesion; si recibe `route` tambien exige ability.can('access','Route',{path}). */}
           <Route element={<ProtectedRoute/>}>
             <Route path="/" element={<Home/>}></Route>
           </Route>
 
-          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS["/perfil"]}/>}>
+          <Route element={<ProtectedRoute route="/perfil"/>}>
             <Route path="/perfil" element={<Profile/>}></Route>
           </Route>
 
-          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS["/administracion"]}/>}>
+          <Route element={<ProtectedRoute route="/administracion"/>}>
             <Route path="/administracion" element={<Admin/>}></Route>
           </Route>
 
-          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS["/siroh"]}/>}>
+          <Route element={<ProtectedRoute route="/siroh"/>}>
             <Route path="/siroh" element={<Siroh/>}>
+              {/* 3. Indice/fallback: ModuleIndex redirige a la primera seccion permitida por CASL. */}
               <Route index element={<ModuleIndex items={SIROH_ITEMS} fallback="/siroh/geoportal"/>}/>
-              {SIROH_SECTION_ROUTES.map(({ key, path, access, element }) => (
+              {SIROH_SECTION_ROUTES.map(({ key, path, element }) => (
                 <Route
                   key={key}
                   path={path}
-                  element={<SectionGuard access={access}>{element}</SectionGuard>}
+                  /* 4. SectionGuard valida acceso por seccion SIROH (ability + key) antes de renderizar. */
+                  element={<SectionGuard section={key}>{element}</SectionGuard>}
                 />
               ))}
               <Route path="*" element={<ModuleIndex items={SIROH_ITEMS} fallback="/siroh/geoportal"/>}/>
             </Route>
           </Route>
 
-          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS["/siroh-raw-Form"]}/>}>
+          <Route element={<ProtectedRoute route="/siroh-raw-Form"/>}>
             <Route path="/siroh-raw-Form" element={<SirohRawForm/>}></Route>
           </Route>
 
-          <Route element={<ProtectedRoute allowedRoles={ROUTE_ACCESS["/prmau"]}/>}>
+          <Route element={<ProtectedRoute route="/prmau"/>}>
             <Route path="/prmau" element={<Prmau/>}>
               <Route index element={<ModuleIndex items={PRMAU_ITEMS} fallback="/prmau/vulnerabilidad"/>}/>
               {PRMAU_SECTION_ROUTES.map(({ key, path, element }) => (

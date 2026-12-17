@@ -6,7 +6,7 @@
 
 import { FaArrowLeft, FaShieldHalved, FaUser } from "react-icons/fa6";
 import { Link } from "react-router-dom";
-import { ROLES } from "../auth/permissions";
+import { canAccessRoute } from "../auth/ability";
 import { useAuth } from "../context/auth";
 
 const SECTION_META = {
@@ -57,7 +57,8 @@ const SECTION_META = {
 };
 
 const TopNavbar = ({ section, fallback = "territorial" }) => {
-  const { role } = useAuth();
+  // 1. Obtiene la habilidad CASL del usuario actual desde AuthContext.
+  const { ability } = useAuth();
   const meta = SECTION_META[section] ?? SECTION_META[fallback] ?? SECTION_META.territorial;
 
   return (
@@ -73,7 +74,7 @@ const TopNavbar = ({ section, fallback = "territorial" }) => {
         </Link>
       </div>
 
-      <div className="min-w-[200px] flex-1 text-center">
+      <div className="min-w-50 flex-1 text-center">
         <h1 className="text-xl font-bold tracking-tight text-primary sm:text-2xl">
           {meta.title}
         </h1>
@@ -81,7 +82,8 @@ const TopNavbar = ({ section, fallback = "territorial" }) => {
       </div>
 
       <div className="flex items-center gap-2.5">
-        {Number(role) === ROLES.ADMIN && (
+        {/* 2. Renderiza el boton de Administracion solo si CASL permite acceder a la ruta /administracion. */}
+        {canAccessRoute(ability, "/administracion") && (
           <Link
             to="/administracion"
             id="topnav-admin"

@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { loginRequest, logoutRequest, meRequest, registerRequest } from '../api/auth';
 import { getProfile } from '../api/profile';
-import { canAccess } from '../auth/permissions';
+import { defineAbilityFor, emptyAbility } from '../auth/ability';
 import { AuthContext } from './auth';
 
 export const AuthProvider = ({children})=>{
@@ -88,7 +88,11 @@ export const AuthProvider = ({children})=>{
         }
     }
 
-    const hasRole = (allowedRoles)=> canAccess(allowedRoles, user?.rol_id)
+    // 1. El rol viene del usuario autenticado (restaurado por /me o por login).
+    const role = user?.rol_id ?? null
+    // 2. CASL: se construye la habilidad para ese rol (o una habilidad vacia si no hay sesion).
+    // 3. Se memoiza por rol y se expone en el contexto para que guardas y UI consulten ability.can(...).
+    const ability = useMemo(() => (role ? defineAbilityFor(role) : emptyAbility()), [role])
 
     return(
         <AuthContext.Provider value={{
@@ -98,8 +102,8 @@ export const AuthProvider = ({children})=>{
             refreshUser,
             isAuthenticated,
             user,
-            role: user?.rol_id ?? null,
-            hasRole,
+            role,
+            ability,
             loading
         }}>
             {children}

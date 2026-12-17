@@ -28,7 +28,7 @@ import {
 } from "react-icons/fa6";
 import { Navigate, Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/auth";
-import { canAccess, SIROH_EDIT_ACCESS, SIROH_SECTION_ACCESS } from "../auth/permissions";
+import { canAccessSirohSection } from "../auth/ability";
 import { INSTITUTION } from "../config/institution";
 import "../components/siroh/siroh.css";
 import Sidebar, {
@@ -82,7 +82,6 @@ export const SIROH_ITEMS = [
     label: "Dashboard",
     icon: FaChartColumn,
     to: "/siroh/dashboard",
-    access: SIROH_SECTION_ACCESS.dashboard,
     submenu: "dashboard",
     submenuId: "sub-dashboard-list",
     children: DASHBOARD_CHILDREN,
@@ -93,7 +92,6 @@ export const SIROH_ITEMS = [
     label: "Gestión territorial",
     icon: FaMapLocationDot,
     to: "/siroh/territorial",
-    access: SIROH_SECTION_ACCESS.territorial,
   },
   {
     key: "geoportal",
@@ -101,7 +99,6 @@ export const SIROH_ITEMS = [
     label: "Geoportal Hídrico",
     icon: FaEarthAmericas,
     to: "/siroh/geoportal",
-    access: SIROH_SECTION_ACCESS.geoportal,
   },
   {
     key: "siroh",
@@ -109,7 +106,6 @@ export const SIROH_ITEMS = [
     label: "SIROH (Obras)",
     icon: FaClipboardList,
     to: "/siroh/siroh",
-    access: SIROH_SECTION_ACCESS.siroh,
     submenu: "ficha",
     submenuId: "sub-for-list",
     children: [
@@ -124,7 +120,6 @@ export const SIROH_ITEMS = [
     label: "Meteorología Municipal",
     icon: FaCloudRain,
     to: "/siroh/meteorologia",
-    access: SIROH_SECTION_ACCESS.meteorologia,
     submenu: "met",
     submenuId: "sub-met-list",
     children: MET_CHILDREN,
@@ -135,7 +130,6 @@ export const SIROH_ITEMS = [
     label: "Hidrología Municipal",
     icon: FaDroplet,
     to: "/siroh/hidrologia",
-    access: SIROH_SECTION_ACCESS.hidrologia,
   },
   {
     key: "morfometria",
@@ -143,7 +137,6 @@ export const SIROH_ITEMS = [
     label: "Morfometría Municipal",
     icon: FaCompassDrafting,
     to: "/siroh/morfometria",
-    access: SIROH_SECTION_ACCESS.morfometria,
   },
 ];
 
@@ -194,80 +187,17 @@ const MeteorologiaRoute = () => {
    la URL y aplica la guarda de permisos con el "access" de cada item. */
 // eslint-disable-next-line react-refresh/only-export-components
 export const SIROH_SECTION_ROUTES = [
-  {
-    key: "dashboard",
-    path: "dashboard",
-    access: SIROH_SECTION_ACCESS.dashboard,
-    element: (
-      <SectionPage id="page-dashboard">
-        <DashboardRoute />
-      </SectionPage>
-    ),
-  },
-  {
-    key: "territorial",
-    path: "territorial",
-    access: SIROH_SECTION_ACCESS.territorial,
-    element: (
-      <SectionPage id="page-territorial">
-        <Territorial />
-      </SectionPage>
-    ),
-  },
-  {
-    key: "geoportal",
-    path: "geoportal",
-    access: SIROH_SECTION_ACCESS.geoportal,
-    element: (
-      <SectionPage id="page-geoportal">
-        <Geoportal />
-      </SectionPage>
-    ),
-  },
-  {
-    key: "siroh",
-    path: "siroh",
-    access: SIROH_SECTION_ACCESS.siroh,
-    element: (
-      <SectionPage id="page-siroh">
-        <SirohForm />
-      </SectionPage>
-    ),
-  },
-  {
-    key: "meteorologia",
-    path: "meteorologia",
-    access: SIROH_SECTION_ACCESS.meteorologia,
-    element: (
-      <SectionPage id="page-meteorologia">
-        <MeteorologiaRoute />
-      </SectionPage>
-    ),
-  },
-  {
-    key: "hidrologia",
-    path: "hidrologia",
-    access: SIROH_SECTION_ACCESS.hidrologia,
-    element: (
-      <SectionPage id="page-hidrologia">
-        <Hidrologia />
-      </SectionPage>
-    ),
-  },
-  {
-    key: "morfometria",
-    path: "morfometria",
-    access: SIROH_SECTION_ACCESS.morfometria,
-    element: (
-      <SectionPage id="page-morfometria">
-        <Morfometria />
-      </SectionPage>
-    ),
-  },
+  { key: "dashboard", path: "dashboard", element: (<SectionPage id="page-dashboard"><DashboardRoute /></SectionPage>) },
+  { key: "territorial", path: "territorial", element: (<SectionPage id="page-territorial"><Territorial /></SectionPage>) },
+  { key: "geoportal", path: "geoportal", element: (<SectionPage id="page-geoportal"><Geoportal /></SectionPage>) },
+  { key: "siroh", path: "siroh", element: (<SectionPage id="page-siroh"><SirohForm /></SectionPage>) },
+  { key: "meteorologia", path: "meteorologia", element: (<SectionPage id="page-meteorologia"><MeteorologiaRoute /></SectionPage>) },
+  { key: "hidrologia", path: "hidrologia", element: (<SectionPage id="page-hidrologia"><Hidrologia /></SectionPage>) },
+  { key: "morfometria", path: "morfometria", element: (<SectionPage id="page-morfometria"><Morfometria /></SectionPage>) },
 ];
 
 export const Siroh = () => {
-  const { signOut, role } = useAuth();
+  const { signOut, ability } = useAuth();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const sub = new URLSearchParams(search).get("sub");
@@ -284,8 +214,10 @@ export const Siroh = () => {
   }, [navigate]);
 
   /* "Editar ficha" exige permiso de edición, distinto del permiso de alta:
-     el transcriptor crea fichas pero no modifica las ya existentes. */
-  const puedeEditarFicha = canAccess(SIROH_EDIT_ACCESS, role);
+     1. La habilidad CASL viene de AuthContext (calculada por rol).
+     2. ability.can('edit','SirohFicha') es true solo para admin/editor.
+     3. Con eso se muestra/oculta el boton y el modal de editar ficha. */
+  const puedeEditarFicha = ability.can("edit", "SirohFicha");
 
   const isSectionOpen = (to) =>
     pathname === to || pathname.startsWith(`${to}/`);
@@ -293,7 +225,7 @@ export const Siroh = () => {
   /* Mientras el index redirige, el titulo usa la primera seccion permitida. */
   const activeKey =
     pathname.split("/")[2] ||
-    SIROH_ITEMS.find(({ access }) => canAccess(access, role))?.key ||
+    SIROH_ITEMS.find(({ key }) => canAccessSirohSection(ability, key))?.key ||
     "geoportal";
 
   const handleLogout = async () => {

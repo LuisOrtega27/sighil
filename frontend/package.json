@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@casl/ability": "^7.1.4",
+    "@casl/react": "^7.1.1",
     "@tailwindcss/vite": "^4.3.3",
     "axios": "^1.21.0",
     "dotenv": "^18.0.9",

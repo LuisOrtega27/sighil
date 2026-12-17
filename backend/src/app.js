@@ -12,7 +12,7 @@ import prmauRoutes from "./routes/prmau.route.js";
 import adminRoutes from "./routes/admin.route.js";
 
 import authRequired from './middlewares/authRequired.js';
-import roleRequired from './middlewares/roleRequired.js';
+import { can } from './middlewares/roleRequired.js';
 import { trimRequest, trimResponse } from './middlewares/trim.js';
 
 
@@ -54,9 +54,11 @@ app.use(cookieParser());
 
 
 // Routes
+/* 1. /auth es publico (login/registro/me/logout); el resto exige sesion (authRequired en el montaje o dentro del router). */
 app.use("/api/auth", authRoutes);
-/* Legacy: se mantiene, pero solo administradores. El modulo nuevo usa /api/admin. */
-app.use("/api/users", authRequired, roleRequired(1), userRoutes);
+/* 2. /users es legacy: se protege con CASL igual que administracion (solo quien puede acceder a /administracion). */
+app.use("/api/users", authRequired, can('access', { __caslSubjectType__: 'Route', path: '/administracion' }), userRoutes);
+/* 3. /admin, /siroh y /prmau aplican authRequired + can(...) dentro de cada router; /profile solo exige sesion. */
 app.use("/api/admin", adminRoutes);
 app.use("/api/profile", authRequired, profileRoutes);
 app.use("/api/catalogos", catalogosRoutes);

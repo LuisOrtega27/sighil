@@ -1,8 +1,7 @@
 import { Router } from "express";
 
 import authRequired from "../middlewares/authRequired.js";
-import roleRequired from "../middlewares/roleRequired.js";
-import { ROLES_ALTA } from "../lib/roles.js";
+import { can } from "../middlewares/roleRequired.js";
 import {
     getInspeccion,
     searchInspecciones,
@@ -12,16 +11,15 @@ import {
 
 const router = Router();
 
+/* 1. authRequired valida la sesion; sin usuario la cadena corta con 401. */
 router.use(authRequired);
 
-/* Tanto la busqueda como el detalle por id son de solo lectura: alimentan
-   "Ver fichas" y la carga del formulario (edicion o consulta). */
-router.get("/inspecciones", roleRequired(...ROLES_ALTA), searchInspecciones);
-router.get("/inspecciones/:id", roleRequired(...ROLES_ALTA), getInspeccion);
+/* 2. CASL (can) autoriza por seccion SIROH: solo roles con acceso a la seccion 'siroh' (admin/editor/transcriptor) pasan. */
+router.get("/inspecciones", can('access', { __caslSubjectType__: 'SirohSection', key: 'siroh' }), searchInspecciones);
+router.get("/inspecciones/:id", can('access', { __caslSubjectType__: 'SirohSection', key: 'siroh' }), getInspeccion);
 
-/* El transcriptor puede crear y completar su borrador; el controlador
-   impide que modifique fichas ajenas o ya cerradas. */
-router.post("/inspecciones", roleRequired(...ROLES_ALTA), createInspeccion);
-router.patch("/inspecciones/:id", roleRequired(...ROLES_ALTA), updateInspeccion);
+/* 3. La ruta permite crear/completar; la regla fina (p. ej. transcriptor solo su borrador) se refuerza en el controlador. */
+router.post("/inspecciones", can('access', { __caslSubjectType__: 'SirohSection', key: 'siroh' }), createInspeccion);
+router.patch("/inspecciones/:id", can('access', { __caslSubjectType__: 'SirohSection', key: 'siroh' }), updateInspeccion);
 
 export default router;

@@ -8,7 +8,7 @@ import {
 } from "react-icons/fa6";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/auth";
-import { canAccess, ROUTE_ACCESS } from "../auth/permissions";
+import { canAccessRoute } from "../auth/ability";
 import { INSTITUTION } from "../config/institution";
 
 const menu = [
@@ -39,9 +39,9 @@ const menu = [
 ];
 
 export const Home = () => {
-  const { role, signOut } = useAuth();
+  const { ability, signOut } = useAuth();
   const navigate = useNavigate();
-  const visibleMenu = menu.filter(({ to }) => canAccess(ROUTE_ACCESS[to], role));
+  const visibleMenu = menu.filter(({ to }) => canAccessRoute(ability, to));
 
   const handleLogout = async () => {
     await signOut();

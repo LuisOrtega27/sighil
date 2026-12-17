@@ -193,6 +193,6 @@ Estructura: `routes/ → controllers/ → middlewares/ → lib/`, más `app.js`,
 
 **Limites**
 1. Siempre: respetar las reglas establecidas.
-1. Pregunta: si surge un caso imprevisto, pregunta antes de actuar.
-1. Nunca: agregar dependencias o frameworks.
-1. Siempre: actualizar `MEMORY.md` al terminar cada tarea.
+2. Pregunta: si surge un caso imprevisto, pregunta antes de actuar.
+3. Nunca: agregar dependencias o frameworks.
+4. Siempre: actualizar `MEMORY.md` al terminar cada tarea.
