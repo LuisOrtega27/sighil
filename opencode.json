@@ -16,6 +16,15 @@
             "headers": {
                 "CONTEXT7_API_KEY": "<TU APIKEY DE CONTEXT7>"
             }
+      },
+      "postgres": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-postgres",
+          "{env:POSTGRES_URL}"
+        ]
       }
     }
   }
