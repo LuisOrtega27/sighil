@@ -11,7 +11,7 @@ que ya no aporte.
 - Perfil (datos + clave) y Administración (usuarios, roles, estatus, stats).
 - Backend con catálogos, SIROH, PRMAU y admin; esquemas/migraciones en `backend/database/`.
 - Estilos con paleta institucional (`#0f2c59` / `#1d70b8` / `#f8fafc`) en `src/index.css`; SIROH/PRMAU usan `siroh.css`/`prmau.css`.
-- Componentes compartidos en `components/`: `Modal` (+`ModalLoader`), `FormStatus`, `FormField`, `SectionCard`, `SectionPage`; primitivas de formulario solo en `formPrimitives.jsx`.
+- Componentes compartidos en `components/`: `Modal` (+`ModalLoader`), `FormStatus`, `FormField`, `SectionCard`, `SectionPage`, `FormTabs`, `PrmauGeoFields`; primitivas de formulario solo en `formPrimitives.jsx`.
 
 ## Decisiones (y por qué)
 - Cookie `HttpOnly` + `SameSite=Lax` y proxy `/api` en dev: sesión de primera parte.
@@ -23,6 +23,7 @@ que ya no aporte.
 - `trim` central en request/response (incluye filas MySQL).
 - `Sidebar.jsx` es contenedor visual; cada página maneja rutas/submenús/acciones.
 - Modales delegan overlay/Escape/backdrop/cabecera en `Modal`; mensajes de envío usan `FormStatus` (box/text) y campos de Perfil/Admin usan `FormField`.
+- Formularios: `FormTabs` unifica tabs de SIROH/PRMAU/Morfometría; SIROH usa `SirohFormControls`/`SirohOptionsGroup`; PRMAU usa `PrmauChoiceGrid`, `PrmauGeoFields`, `usePrmauParroquias` y `OcupanteSelect`; `ESTADO_FIJO`/`MUNICIPIO_FIJO` viven en `codigoCatastral.js`.
 
 ## Aprendizajes y errores a evitar
 - En `ficha_eoh` la columna es `user_id`, no `usuario_id`.

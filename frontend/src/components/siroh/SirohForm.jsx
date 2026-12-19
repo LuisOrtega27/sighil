@@ -35,18 +35,18 @@ import {
 
 /* Leaflet se carga solo cuando se abre el modal (mantiene ligero el bundle inicial). */
 const CoordinateMapModal = lazy(() => import("./CoordinateMapModal"));
-import { ImgCheckItem, ImgRadioItem, TabBtn } from "./helpers";
 import {
   CbGrid,
-  CheckItem,
   Field,
   FormRow,
-  RadioItem,
   SectionTitle,
   SubTitle,
 } from "../formPrimitives";
 import { FormStatus } from "../FormStatus";
+import { FormTabs } from "../FormTabs";
 import { ModalLoader } from "../Modal";
+import { SirohInput, SirohSelect, SirohTextarea } from "./SirohFormControls";
+import { SirohOptionsGroup } from "./SirohOptionsGroup";
 import { useSirohForm } from "./useSirohForm";
 import { useSirohEdit } from "./useSirohEdit";
 import { INSTITUTION } from "../../config/institution";
@@ -386,22 +386,11 @@ const SirohForm = () => {
       <h2 className="mb-1 text-xl font-bold uppercase text-primary">
         Sistema de Inspección y Registro de Obras Hidráulicas (SIROH)
       </h2>
-      <div className="mb-6 text-[12.5px] font-semibold uppercase tracking-[0.5px] text-[#64748b]">
+      <div className="mb-6 text-[12.5px] font-semibold uppercase tracking-[0.5px] text-muted">
         Formulario Técnico de Evaluación de Infraestructura Fluvial
       </div>
 
-      <div className="mb-5 flex gap-1 overflow-x-auto rounded-t-md border-b-2 border-line bg-[#e2e8f0] px-1 pt-1">
-        {TABS.map((tab) => (
-          <TabBtn
-            key={tab.key}
-            id={tab.id}
-            active={activeTab === tab.key}
-            onClick={() => goToTab(tab.key)}
-          >
-            {tab.label}
-          </TabBtn>
-        ))}
-      </div>
+      <FormTabs tabList={TABS} activeTab={activeTab} onTabChange={goToTab} />
 
       <form ref={formRef} id="form-siroh" className="siroh-form relative min-h-0 flex-1" onSubmit={handleSubmit}>
         {soloLectura && (
@@ -415,17 +404,16 @@ const SirohForm = () => {
           <SectionTitle>Control de la Inspección</SectionTitle>
           <FormRow>
             <Field label="Fecha de Inspección" htmlFor="header_fecha__fecha">
-              <input
+              <SirohInput
                 type="date"
                 name="header_fecha__fecha"
                 id="header_fecha__fecha"
                 required
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
             </Field>
 
             <Field label="Tiempo de Inspección (Hrs)" htmlFor="tiem_ins">
-              <input
+              <SirohInput
                 type="text"
                 name="tiem_ins"
                 id="tiem_ins"
@@ -434,12 +422,11 @@ const SirohForm = () => {
                 title="el patron es: 'Horas:Minutos'"
                 maxLength={6}
                 required
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
             </Field>
 
             <Field label="CODIGO Nº:" htmlFor="id">
-              <input
+              <SirohInput
                 type="text"
                 name="id"
                 id="id"
@@ -447,7 +434,6 @@ const SirohForm = () => {
                 pattern="\d{6}"
                 required
                 readOnly
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
               <button
                 type="button"
@@ -469,9 +455,8 @@ const SirohForm = () => {
             <Field label="FICHA Nº:" htmlFor="ficha_n">
 
               <div className="flex">
-                <select
+                <SirohSelect
                   id="filter-cuenca"
-                  className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
                   value={cuencaId}
                   onChange={handleCuencaChange}
                 >
@@ -481,11 +466,10 @@ const SirohForm = () => {
                       {cuenca.nombre}
                     </option>
                   ))}
-                </select>
+                </SirohSelect>
 
-                <select
+                <SirohSelect
                   id="filter-sub-cuenca"
-                  className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
                   value={subcuencaId}
                   onChange={handleSubcuencaChange}
                   disabled={!cuencaId}
@@ -496,11 +480,10 @@ const SirohForm = () => {
                       {subcuenca.nombre}
                     </option>
                   ))}
-                </select>
+                </SirohSelect>
 
-                <select
+                <SirohSelect
                   id="filter-parroquia"
-                  className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
                   value={parroquiaId}
                   onChange={handleParroquiaChange}
                   disabled={!subcuencaId}
@@ -511,7 +494,7 @@ const SirohForm = () => {
                       {parroquia.nombre}
                     </option>
                   ))}
-                </select>
+                </SirohSelect>
               </div>
 
               {(catalogLoading || catalogError) && (
@@ -522,7 +505,7 @@ const SirohForm = () => {
                 </p>
               )}
 
-              <input
+              <SirohInput
                 type="text"
                 name="ficha_n"
                 id="ficha_n"
@@ -537,7 +520,6 @@ const SirohForm = () => {
                 list=""
                 autoFocus
                 required
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
 
               {fichaEditable && (
@@ -550,7 +532,7 @@ const SirohForm = () => {
           <SectionTitle>Ubicación Espacial y Georreferenciación</SectionTitle>
           <FormRow>
             <Field label="Coordenadas UTM: Este (E)" htmlFor="coor_utm__e">
-              <input
+              <SirohInput
                 type="text"
                 name="coor_utm__e"
                 id="coor_utm__e"
@@ -560,12 +542,11 @@ const SirohForm = () => {
                 title="Patron esperado: 123456.12"
                 maxLength={9}
                 required
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
             </Field>
 
             <Field label="Coordenadas UTM: Norte (N)" htmlFor="coor_utm__n">
-              <input
+              <SirohInput
                 type="text"
                 name="coor_utm__n"
                 id="coor_utm__n"
@@ -575,7 +556,6 @@ const SirohForm = () => {
                 title="Patron esperado: 1234567.12"
                 maxLength={10}
                 required
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
             </Field>
 
@@ -604,7 +584,7 @@ const SirohForm = () => {
             </div>
 
             <Field label="Huso SIG" htmlFor="header_codigo__huso">
-              <input
+              <SirohInput
                 type="number"
                 name="header_codigo__huso"
                 id="header_codigo__huso"
@@ -612,19 +592,17 @@ const SirohForm = () => {
                 tabIndex={-1}
                 required
                 readOnly
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
             </Field>
 
             <Field label="Altura (M.S.N.M.)" htmlFor="header_codigo__altura">
-              <input
+              <SirohInput
                 type="text"
                 name="header_codigo__altura"
                 id="header_codigo__altura"
                 pattern="\d{1,4}(.\d{2})?"
                 maxLength={7}
                 required
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
             </Field>
           </FormRow>
@@ -632,17 +610,16 @@ const SirohForm = () => {
           <SectionTitle>Datos del Personal Técnico Evaluador</SectionTitle>
           <FormRow>
             <Field label="Técnico Evaluador 1 (Nombre Completo)" htmlFor="id_tec__nom_ape_1">
-              <input
+              <SirohInput
                 type="text"
                 name="id_tec__nom_ape_1"
                 id="id_tec__nom_ape_1"
                 required
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
             </Field>
 
             <Field label="Teléfono Contacto" htmlFor="id_tec__tlf_1">
-              <input
+              <SirohInput
                 type="tel"
                 name="id_tec__tlf_1"
                 id="id_tec__tlf_1"
@@ -650,28 +627,25 @@ const SirohForm = () => {
                 pattern="^\d{4}-\d{7}$"
                 maxLength={12}
                 required
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
             </Field>
 
             <Field label="Técnico Evaluador 2 (Nombre Completo)" htmlFor="id_tec__nom_ape_2">
-              <input
+              <SirohInput
                 type="text"
                 name="id_tec__nom_ape_2"
                 id="id_tec__nom_ape_2"
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
             </Field>
 
             <Field label="Teléfono Contacto 2" htmlFor="id_tec__tlf_2">
-              <input
+              <SirohInput
                 type="tel"
                 name="id_tec__tlf_2"
                 id="id_tec__tlf_2"
                 placeholder="0000-0000000"
                 pattern="^\d{4}-\d{7}$"
                 maxLength={12}
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
             </Field>
           </FormRow>
@@ -679,49 +653,45 @@ const SirohForm = () => {
           <SectionTitle>Datos Territoriales Base</SectionTitle>
           <FormRow>
             <Field label="Nombre de la Cuenca / Quebrada" htmlFor="datos_cuenta__nombre">
-              <input
+              <SirohInput
                 type="text"
                 name="datos_cuenta__nombre"
                 id="datos_cuenta__nombre"
                 required
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
             </Field>
 
             <Field label="Estado / Distrito" htmlFor="datos_cuenta__estado">
-              <input
+              <SirohInput
                 type="text"
                 name="datos_cuenta__estado"
                 id="datos_cuenta__estado"
                 defaultValue="Distrito Capital"
                 required
                 readOnly
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
             </Field>
 
             <Field label="Municipio" htmlFor="datos_cuenta__municipio">
-              <input
+              <SirohInput
                 type="text"
                 name="datos_cuenta__municipio"
                 id="datos_cuenta__municipio"
                 defaultValue={INSTITUTION.municipio}
                 required
                 readOnly
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
             </Field>
           </FormRow>
 
           <FormRow>
             <Field label="Parroquia" htmlFor="datos_cuenta__parroquia">
-              <input
+              <SirohInput
                 type="text"
                 name="datos_cuenta__parroquia"
                 id="datos_cuenta__parroquia"
                 list="parroquias"
                 required
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
               <datalist id="parroquias">
                 {PARROQUIAS.map((p) => (
@@ -731,12 +701,11 @@ const SirohForm = () => {
             </Field>
 
             <Field label="Centro Poblado / Comunidad" htmlFor="datos_cuenta__cent_pobl">
-              <input
+              <SirohInput
                 type="text"
                 name="datos_cuenta__cent_pobl"
                 id="datos_cuenta__cent_pobl"
                 required
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
             </Field>
           </FormRow>
@@ -746,71 +715,48 @@ const SirohForm = () => {
         <div id="view-s-entorno" ref={setViewRef} className="siroh-view">
           <SectionTitle>Entorno Físico y Variación del Flujo</SectionTitle>
 
-          <SubTitle>Covertura Vegetal</SubTitle>
-          <CbGrid>
-            {COBERTURA_VEGETAL.map((o) => (
-              <CheckItem key={o.id} {...o} />
-            ))}
+          <SirohOptionsGroup title="Covertura Vegetal" items={COBERTURA_VEGETAL}>
             <Field label="ALTURA PROMEDIO" htmlFor="ent_fisi__alt_pro">
-              <input
+              <SirohInput
                 type="text"
                 name="ent_fisi__alt_pro"
                 id="ent_fisi__alt_pro"
                 maxLength={2}
                 pattern="[0-9]{1,2}"
                 inputMode="numeric"
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
             </Field>
-          </CbGrid>
+          </SirohOptionsGroup>
 
-          <SubTitle>Factores Contaminantes</SubTitle>
-          <CbGrid>
-            {FACTORES_CONTAMINANTES.map((o) => (
-              <CheckItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Factores Contaminantes"
+            items={FACTORES_CONTAMINANTES}
+          />
 
-          <SubTitle>Usos del Suelo en Cercanías de la Obra</SubTitle>
-          <CbGrid>
-            {USOS_SUELO.map((o) => (
-              <CheckItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Usos del Suelo en Cercanías de la Obra"
+            items={USOS_SUELO}
+          />
 
-          <SubTitle>Variacion</SubTitle>
-          <CbGrid>
-            {VARIACION.map((o) => (
-              <RadioItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup title="Variacion" items={VARIACION} kind="radio" />
 
-          <SubTitle>Retiro del Cuerpo de Agua</SubTitle>
-          <CbGrid>
-            {RETIRO_CUERPO_AGUA.map((o) => (
-              <RadioItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Retiro del Cuerpo de Agua"
+            items={RETIRO_CUERPO_AGUA}
+            kind="radio"
+          />
 
-          <SubTitle>Alteraciones en el Cause</SubTitle>
-          <CbGrid>
-            {ALTERACIONES_CAUSE.map((o) => (
-              <CheckItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Alteraciones en el Cause"
+            items={ALTERACIONES_CAUSE}
+          />
 
-          <SubTitle>Presencia de Viviendas</SubTitle>
-          <CbGrid>
-            {VIVIENDAS.map((o) => (
-              <CheckItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup title="Presencia de Viviendas" items={VIVIENDAS} />
 
           <SubTitle>Observaciones</SubTitle>
           <FormRow>
             <Field>
-              <textarea
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none min-h-50 resize-y"
+              <SirohTextarea
                 name="ent_fisi__obsevaciones"
                 id="ent_fisi__obsevaciones"
                 wrap="soft"
@@ -826,92 +772,73 @@ const SirohForm = () => {
           <SubTitle>Tipologia de la Obra</SubTitle>
           <FormRow>
             <Field label="NOMBRE:" htmlFor="tipo_obra__nombre">
-              <input
+              <SirohInput
                 type="text"
                 name="tipo_obra__nombre"
                 id="tipo_obra__nombre"
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
             </Field>
 
             <Field label="TIEMPO DE CONTRUCCION:" htmlFor="tipo_obra__tiempo">
-              <input
+              <SirohInput
                 type="text"
                 name="tipo_obra__tiempo"
                 id="tipo_obra__tiempo"
                 maxLength={2}
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
             </Field>
 
             <Field label="Formato" htmlFor="tipo_obra__tiempo_formato">
-              <select
+              <SirohSelect
                 name="tipo_obra__tiempo_formato"
                 id="tipo_obra__tiempo_formato"
                 defaultValue="NULL"
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               >
                 <option value="NULL"></option>
                 <option value="Años">Años</option>
                 <option value="Meses">Meses</option>
-              </select>
+              </SirohSelect>
             </Field>
           </FormRow>
 
-          <SubTitle>Condicion Actual de la Obra</SubTitle>
-          <CbGrid>
-            {CONDICION_ACTUAL.map((o) => (
-              <RadioItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Condicion Actual de la Obra"
+            items={CONDICION_ACTUAL}
+            kind="radio"
+          />
 
-          <SubTitle>Elementos de Contruccion</SubTitle>
-          <CbGrid>
-            {ELEMENTOS_CONSTRUCCION.map((o) => (
-              <CheckItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Elementos de Contruccion"
+            items={ELEMENTOS_CONSTRUCCION}
+          />
 
-          <SubTitle>Clasificacion</SubTitle>
-          <CbGrid>
-            {CLASIFICACION.map((o) => (
-              <CheckItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup title="Clasificacion" items={CLASIFICACION} />
 
-          <SubTitle>Funcion</SubTitle>
-          <CbGrid>
-            {FUNCION.map((o) => (
-              <CheckItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup title="Funcion" items={FUNCION} />
 
           <SubTitle>Dimenciones de Rocas de Prestamo</SubTitle>
           <Field label="DIMENCIONES DE ROCAS DE PRESTAMO" htmlFor="tipo_obra__drp">
-            <input
+            <SirohInput
               type="text"
               name="tipo_obra__drp"
               id="tipo_obra__drp"
               maxLength={5}
               placeholder="00,00"
-              className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
             />
           </Field>
 
           <SubTitle>Otros Materiales Constructivos</SubTitle>
           <Field label="OTROS MATERIALES CONTRUCTIVOS" htmlFor="tipo_obra__omc">
-            <input
+            <SirohInput
               type="text"
               name="tipo_obra__omc"
               id="tipo_obra__omc"
-              className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
             />
           </Field>
 
           <SubTitle>Observaciones</SubTitle>
           <Field>
-            <textarea
-              className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none min-h-50 resize-y"
+            <SirohTextarea
               name="tipo_obra__observaciones"
               id="tipo_obra__observaciones"
               wrap="soft"
@@ -923,106 +850,99 @@ const SirohForm = () => {
         <div id="view-s-Caracteristicas" ref={setViewRef} className="siroh-view">
           <SectionTitle>Caracteristicas de la Obra</SectionTitle>
 
-          <SubTitle>Diseño de Dique</SubTitle>
-          <CbGrid>
-            {DISENO_DIQUE.map((o) => (
-              <RadioItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Diseño de Dique"
+            items={DISENO_DIQUE}
+            kind="radio"
+          />
 
-          <SubTitle>Tipo de Dique</SubTitle>
-          <CbGrid>
-            {TIPO_DIQUE.map((o) => (
-              <RadioItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Tipo de Dique"
+            items={TIPO_DIQUE}
+            kind="radio"
+          />
 
-          <SubTitle>Tipo de Muro</SubTitle>
-          <CbGrid>
-            {TIPO_MURO.map((o) => (
-              <RadioItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Tipo de Muro"
+            items={TIPO_MURO}
+            kind="radio"
+          />
 
           <SubTitle>Observaciones</SubTitle>
           <Field>
-            <textarea
-              className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none min-h-50 resize-y"
+            <SirohTextarea
               name="carac_obra__observaciones"
               id="carac_obra__observaciones"
               wrap="soft"
             />
           </Field>
 
-          <SubTitle>Tipo de Descanso</SubTitle>
-          <CbGrid>
-            {TIPO_DESCANSO.map((o) => (
-              <RadioItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Tipo de Descanso"
+            items={TIPO_DESCANSO}
+            kind="radio"
+          />
 
-          <SubTitle>Vertederos</SubTitle>
-          <CbGrid>
-            {VERTEDEROS.map((o) => (
-              <RadioItem key={o.id} {...o} labelFirst={o.id === "carac_obra__simple"} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Vertederos"
+            items={VERTEDEROS}
+            kind="radio"
+            itemProps={(o) => ({ labelFirst: o.id === "carac_obra__simple" })}
+          />
 
           <SubTitle>Estructuras Auxiliares</SubTitle>
           <CbGrid>
             {ESTRUCTURAS_AUXILIARES.map((o) => (
               <Field key={o.id} label={o.label} htmlFor={o.id}>
-                <input
+                <SirohInput
                   type="text"
                   name={o.name}
                   id={o.id}
                   maxLength={2}
                   pattern="[0-9]*"
                   inputMode="numeric"
-                  className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
                 />
               </Field>
             ))}
           </CbGrid>
 
-          <SubTitle>Canales</SubTitle>
-          <CbGrid>
-            {CANALES.map((o) => (
-              <ImgCheckItem key={o.id} {...o} src={IMG[o.img]} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Canales"
+            items={CANALES}
+            kind="imageCheck"
+            itemProps={(o) => ({ src: IMG[o.img] })}
+          />
 
           <SubTitle>Otros diseños de canales:</SubTitle>
           <FormRow>
             <Field>
-              <input
+              <SirohInput
                 type="text"
                 name="carac_obra__otros_canales"
                 id="carac_obra__otros_canales"
-                className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
               />
             </Field>
           </FormRow>
 
-          <SubTitle>Diques Cerrados</SubTitle>
-          <CbGrid>
-            {DIQUES_CERRADOS.map((o) => (
-              <ImgCheckItem key={o.id} {...o} src={IMG[o.img]} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Diques Cerrados"
+            items={DIQUES_CERRADOS}
+            kind="imageCheck"
+            itemProps={(o) => ({ src: IMG[o.img] })}
+          />
 
-          <SubTitle>Diques Abiertos</SubTitle>
-          <CbGrid>
-            {DIQUES_ABIERTOS.map((o) => (
-              <ImgCheckItem key={o.id} {...o} src={IMG[o.img]} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Diques Abiertos"
+            items={DIQUES_ABIERTOS}
+            kind="imageCheck"
+            itemProps={(o) => ({ src: IMG[o.img] })}
+          />
 
           <SubTitle>Medidas</SubTitle>
           <FormRow>
             {MEDIDAS.map((o) => (
               <Field key={o.id} label={o.label} htmlFor={o.id}>
-                <input
+                <SirohInput
                   type="text"
                   name={o.name}
                   id={o.id}
@@ -1030,7 +950,6 @@ const SirohForm = () => {
                   pattern={o.pattern}
                   maxLength={o.maxLength}
                   placeholder={o.placeholder}
-                  className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
                 />
               </Field>
             ))}
@@ -1039,40 +958,35 @@ const SirohForm = () => {
 
         {/* ================= 5. DANOS ESTRUCTURALES ================= */}
         <div id="view-s-danos" ref={setViewRef} className="siroh-view">
-          <SectionTitle>Daños Estructurares</SectionTitle>
-          <CbGrid>
-            {DANOS_ESTRUCTURALES.map((o) => (
-              <CheckItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Daños Estructurares"
+            titleKind="section"
+            items={DANOS_ESTRUCTURALES}
+          />
 
-          <SectionTitle>Daños Visibles</SectionTitle>
-          <CbGrid>
-            {DANOS_VISIBLES.map((o) => (
-              <CheckItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Daños Visibles"
+            titleKind="section"
+            items={DANOS_VISIBLES}
+          />
 
-          <SectionTitle>Daños Funcionales</SectionTitle>
-          <CbGrid>
-            {DANOS_FUNCIONALES.map((o) => (
-              <CheckItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Daños Funcionales"
+            titleKind="section"
+            items={DANOS_FUNCIONALES}
+          />
 
-          <SectionTitle>Daños en el Concreto</SectionTitle>
-          <CbGrid>
-            {DANOS_CONCRETO.map((o) => (
-              <CheckItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Daños en el Concreto"
+            titleKind="section"
+            items={DANOS_CONCRETO}
+          />
 
-          <SectionTitle>Daños en el Acero</SectionTitle>
-          <CbGrid>
-            {DANOS_ACERO.map((o) => (
-              <CheckItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Daños en el Acero"
+            titleKind="section"
+            items={DANOS_ACERO}
+          />
         </div>
 
         {/* ================= 6. METODOLOGIA APLICADA ================= */}
@@ -1081,24 +995,22 @@ const SirohForm = () => {
 
           <SubTitle>Boceto de la Obra y Niveles de Colmatacion</SubTitle>
 
-          <SubTitle>Prueba del Mortero</SubTitle>
-          <CbGrid>
-            {MORTEROS.map((o) => (
-              <ImgRadioItem key={o.id} {...o} src={IMG[o.img]} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Prueba del Mortero"
+            items={MORTEROS}
+            kind="imageRadio"
+            itemProps={(o) => ({ src: IMG[o.img] })}
+          />
 
-          <SubTitle>Niveles de Colmatacion</SubTitle>
-          <CbGrid>
-            {NIVELES_COLMATAcion.map((o) => (
-              <RadioItem key={o.id} {...o} />
-            ))}
-          </CbGrid>
+          <SirohOptionsGroup
+            title="Niveles de Colmatacion"
+            items={NIVELES_COLMATAcion}
+            kind="radio"
+          />
 
           <SubTitle>Observaciones</SubTitle>
           <Field>
-            <textarea
-              className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none min-h-50 resize-y"
+            <SirohTextarea
               name="meto_apli__observaciones"
               id="meto_apli__observaciones"
               wrap="soft"
@@ -1113,34 +1025,31 @@ const SirohForm = () => {
           {ORGANIZACIONES.map(({ n, required }) => (
             <FormRow key={n}>
               <Field label="Nombre y Apellido" htmlFor={`org_parti__nom_ape_${n}`}>
-                <input
+                <SirohInput
                   type="text"
                   name={`org_parti__nom_ape_${n}`}
                   id={`org_parti__nom_ape_${n}`}
                   required={required}
-                  className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
                 />
               </Field>
 
               <Field label="Institucion" htmlFor={`org_parti__insti_${n}`}>
-                <input
+                <SirohInput
                   type="text"
                   name={`org_parti__insti_${n}`}
                   id={`org_parti__insti_${n}`}
                   required={required}
-                  className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
                 />
               </Field>
 
               <Field label="Telefono" htmlFor={`org_parti__tlf_${n}`}>
-                <input
+                <SirohInput
                   type="tel"
                   name={`org_parti__tlf_${n}`}
                   id={`org_parti__tlf_${n}`}
                   placeholder="0000-0000000"
                   maxLength={12}
                   required={required}
-                  className="rounded border border-line bg-white px-2.5 py-2 text-[12.5px] outline-none"
                 />
               </Field>
             </FormRow>

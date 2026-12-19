@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import { useFieldArray, useForm, useWatch } from "react-hook-form"
 import { useSearchParams } from "react-router-dom"
 import { useAuth } from "../../context/auth"
@@ -13,20 +13,28 @@ import {
   PrmauFormRow,
   RadioItem,
 } from "../formPrimitives"
+import { FormTabs } from "../FormTabs"
 import { FormActions } from "./FormActions"
 import { FormBody } from "./FormBody"
 import { FormContainer } from "./FormContainer"
 import { FormSection } from "./FormSection"
-import { FormSelect } from "./FormSelect"
-import { FormTabs } from "./FormTabs"
 import { FormHeader } from "./FormHeader"
+import { PrmauGeoBase, PrmauNumericCodeField } from "../PrmauGeoFields"
+import { PrmauChoiceGrid } from "./PrmauChoiceGrid"
 import { FormStatus } from "../FormStatus"
+import { OcupanteSelect } from "./OcupanteSelect"
 import { useFormSubmit } from "./useFormSubmit"
 import { usePrmauTabs } from "./usePrmauTabs"
-import { buildCodigoCatastralSocio, LARGO_CODIGO_CATASTRAL_SOCIO } from "./codigoCatastral"
+import { usePrmauParroquias } from "./usePrmauParroquias"
+import {
+  ESTADO_FIJO,
+  MUNICIPIO_FIJO,
+  buildCodigoCatastralSocio,
+  LARGO_CODIGO_CATASTRAL_SOCIO,
+} from "./codigoCatastral"
+import { codigoDeCatalogo, crearManejadorNumerico } from "./formUtils"
 
 import { FaXmark } from "react-icons/fa6" 
-import { getParroquias } from "../../api/catalogos"
 import { submitSocioeconomico } from "../../api/prmau"
 
 const tabList = [
@@ -50,9 +58,6 @@ const tabList = [
 
 const MAX_INTEGRANTES = 20
 
-/* Unicos registros existentes en los catalogos de la base de datos. */
-const ESTADO_FIJO = { codigo: "01", nombre: "DISTRITO CAPITAL" }
-const MUNICIPIO_FIJO = { codigo: "001", nombre: "LIBERTADOR" }
 const AMBIENTE_FIJO = "U01"
 
 const createOcupante = () => ({
@@ -93,6 +98,36 @@ const normalizeOcupante = (row) =>
     OCUPANTE_FIELDS.map((field) => [field, String(row?.[field] ?? "").trim()])
   )
 
+const PARENTESCO_OPTIONS = [
+  ["", "-- Seleccionar --"],
+  ["Jefe(a) del hogar", "Jefe(a) del hogar"],
+  ["Cónyuge", "Cónyuge"],
+  ["Hijo(a)", "Hijo(a)"],
+  ["Nieto(a)", "Nieto(a)"],
+  ["Madre/Padre", "Madre/Padre"],
+  ["Suegro(a)", "Suegro(a)"],
+  ["Hermano(a)", "Hermano(a)"],
+  ["Sobrino(a)", "Sobrino(a)"],
+  ["Primo(a)", "Primo(a)"],
+  ["Yerno/Nuera", "Yerno/Nuera"],
+  ["Otro", "Otro"],
+]
+const SEXO_OPTIONS = [["M", "M"], ["F", "F"]]
+const NACIONALIDAD_OPTIONS = [["Venezolano", "Venezolano"], ["Extranjero", "Extranjero"]]
+const ESTADO_CIVIL_OPTIONS = [
+  ["Soltero(a)", "Soltero(a)"],
+  ["Casado(a)", "Casado(a)"],
+  ["Concubino(a)", "Concubino(a)"],
+  ["Otro", "Otro"],
+]
+const NIVEL_ESTUDIO_OPTIONS = [
+  ["Ninguno", "Ninguno"],
+  ["Básico", "Básico"],
+  ["Diversificado", "Diversificado"],
+  ["Universitario", "Universitario"],
+]
+const TRABAJA_OPTIONS = [["si", "si"], ["no", "no"]]
+
 export const FormSocio = () => {
 
     /*  como funciona el codigo catastral?
@@ -115,8 +150,7 @@ export const FormSocio = () => {
     */ 
     const { user } = useAuth()
   const { activeTab, bodyRef, setSectionRef, goToTab } = usePrmauTabs("DGUI")
-  const [parroquias, setParroquias] = useState([])
-  const [catalogError, setCatalogError] = useState(false)
+  const { parroquias, catalogError } = usePrmauParroquias()
 
   /* El modal "Ver registros" abre este formulario con el id de la ficha de
      vulnerabilidad: ?control_vfisica=N. Se usa como valor inicial del campo
@@ -189,24 +223,6 @@ export const FormSocio = () => {
     name: "ocupantes",
   })
 
-  /* Estado y municipio son fijos: solo hay una fila de cada uno en la BD.
-     Parroquia se carga una sola vez; sector y manzana los escribe el usuario. */
-  useEffect(() => {
-    let cancelled = false
-
-    const loadParroquias = async () => {
-      try {
-        const data = await getParroquias()
-        if (!cancelled) setParroquias(data)
-      } catch {
-        if (!cancelled) setCatalogError(true)
-      }
-    }
-
-    loadParroquias()
-    return () => { cancelled = true }
-  }, [])
-
   /* Al cambiar la parroquia se limpian sector y manzana para evitar que el
      codigo catastral quede armado con datos de otra ubicacion. */
   const handleParroquiaChange = (event) => {
@@ -215,29 +231,21 @@ export const FormSocio = () => {
     setValue("manzana", "")
   }
 
-  const handleNumericChange = (registerProps, maxLength) => (event) => {
-    event.target.value = event.target.value.replace(/\D/g, "").slice(0, maxLength)
-    registerProps.onChange(event)
-  }
-
-  const handleSectorChange = handleNumericChange(sectorRegister, 3)
-  const handleManzanaChange = handleNumericChange(manzanaRegister, 3)
-  const handleParcelaChange = handleNumericChange(parcelaRegister, 3)
-  const handleSubparcelaChange = handleNumericChange(subparcelaRegister, 3)
-  const handleNivelChange = handleNumericChange(nivelRegister, 2)
-  const handleUnidadChange = handleNumericChange(unidadRegister, 2)
+  const handleSectorChange = crearManejadorNumerico(sectorRegister, 3)
+  const handleManzanaChange = crearManejadorNumerico(manzanaRegister, 3)
+  const handleParcelaChange = crearManejadorNumerico(parcelaRegister, 3)
+  const handleSubparcelaChange = crearManejadorNumerico(subparcelaRegister, 3)
+  const handleNivelChange = crearManejadorNumerico(nivelRegister, 2)
+  const handleUnidadChange = crearManejadorNumerico(unidadRegister, 2)
 
   const handleReset = () => {
     reset()
   }
 
-  const codigoDe = (lista, id) =>
-    lista.find((item) => String(item.id) === String(id))?.codigo
-
   const codigoCatastral = buildCodigoCatastralSocio({
     estado: ESTADO_FIJO.codigo,
     municipio: MUNICIPIO_FIJO.codigo,
-    parroquia: codigoDe(parroquias, parroquiaId),
+    parroquia: codigoDeCatalogo(parroquias, parroquiaId),
     ambito: AMBIENTE_FIJO,
     sector: sectorId,
     manzana: manzanaId,
@@ -294,7 +302,7 @@ export const FormSocio = () => {
 
             <FormHeader title="REGISTRO SOCIOECONÓMICO (IMGRAD)"/>
 
-            <FormTabs tabList={tabList} activeTab={activeTab} onTabChange={goToTab}/>
+            <FormTabs tabList={tabList} activeTab={activeTab} onTabChange={goToTab} hoverInactive/>
 
             <FormBody bodyRef={bodyRef}>
 
@@ -328,26 +336,11 @@ export const FormSocio = () => {
                     ) : null}
 
                     <PrmauFormRow>
-                        <FormGroup
-                            inputName="estado"
-                            label={"Estado"}
-                            value={ESTADO_FIJO.nombre}
-                            isReadOnly
-                        />
-                        <FormGroup
-                            inputName="municipio"
-                            label={"Municipio"}
-                            value={MUNICIPIO_FIJO.nombre}
-                            isReadOnly
-                        />
-                        <FormSelect
-                            {...parroquiaRegister}
-                            inputName="parroquia"
-                            label="Parroquia"
-                            optionList={parroquias}
-                            value={parroquiaId}
-                            onChange={handleParroquiaChange}
-                            required
+                        <PrmauGeoBase
+                            parroquiaRegister={parroquiaRegister}
+                            parroquias={parroquias}
+                            parroquiaId={parroquiaId}
+                            onParroquiaChange={handleParroquiaChange}
                         />
                         <FormGroup
                             inputName="ambito"
@@ -357,79 +350,54 @@ export const FormSocio = () => {
                         />
                     </PrmauFormRow>
                     <PrmauFormRow>
-                        <FormGroup
-                            {...sectorRegister}
+                        <PrmauNumericCodeField
                             inputName="sector"
                             label={"Sector"}
+                            registerProps={sectorRegister}
                             value={sectorId}
                             onChange={handleSectorChange}
-                            maxLength={3}
-                            inputMode="numeric"
-                            inputPlaceholder="001"
-                            pattern="[0-9]{1,3}"
-                            isRequired
                         />
-                        <FormGroup
-                            {...manzanaRegister}
+                        <PrmauNumericCodeField
                             inputName="manzana"
                             label={"Manzana"}
+                            registerProps={manzanaRegister}
                             value={manzanaId}
                             onChange={handleManzanaChange}
-                            maxLength={3}
-                            inputMode="numeric"
-                            inputPlaceholder="001"
-                            pattern="[0-9]{1,3}"
-                            isRequired
                         />
-                        <FormGroup
-                            {...parcelaRegister}
+                        <PrmauNumericCodeField
                             inputName="parcela"
                             label={"Parcela"}
+                            registerProps={parcelaRegister}
                             value={parcela}
                             onChange={handleParcelaChange}
-                            maxLength={3}
-                            inputMode="numeric"
-                            inputPlaceholder="001"
-                            pattern="[0-9]{1,3}"
-                            isRequired
                         />
-                        <FormGroup
-                            {...subparcelaRegister}
+                        <PrmauNumericCodeField
                             inputName="subparcela"
                             label={"Sub-parcela"}
+                            registerProps={subparcelaRegister}
                             value={subparcela}
                             onChange={handleSubparcelaChange}
-                            maxLength={3}
-                            inputMode="numeric"
-                            inputPlaceholder="001"
-                            pattern="[0-9]{1,3}"
-                            isRequired
                         />
-                        <FormGroup
-                            {...nivelRegister}
+                        <PrmauNumericCodeField
                             inputName="nivel"
                             label={"Nivel"}
+                            registerProps={nivelRegister}
                             value={nivel}
                             onChange={handleNivelChange}
                             maxLength={2}
-                            inputMode="numeric"
                             inputPlaceholder="01"
                             pattern="[0-9]{1,2}"
-                            isRequired
                         />
-                        <FormGroup
-                            {...unidadRegister}
+                        <PrmauNumericCodeField
                             inputName="unidad"
                             label={"Unidad"}
+                            registerProps={unidadRegister}
                             value={unidad}
                             onChange={handleUnidadChange}
                             maxLength={2}
-                            inputMode="numeric"
                             inputPlaceholder="01"
                             pattern="[0-9]{1,2}"
-                            isRequired
                         />
-
                     </PrmauFormRow>
 
                     <PrmauFormRow>
@@ -489,55 +457,23 @@ export const FormSocio = () => {
                                 <td> <input {...register(`${base}.apellidos_nombres`)} type="text" className="w-full" placeholder="Jefe(a) de hogar"/> </td>
                                 <td> <input {...register(`${base}.ci`)} type="number" className="w-full" placeholder="C.I."/> </td>
                                 <td> 
-                                    <select {...register(`${base}.parentesco`)}>
-                                        <option value="">-- Seleccionar --</option>
-                                        <option value={"Jefe(a) del hogar"}>Jefe(a) del hogar</option>
-                                        <option value={"Cónyuge"}>Cónyuge</option>
-                                        <option value={"Hijo(a)"}>Hijo(a)</option>
-                                        <option value={"Nieto(a)"}>Nieto(a)</option>
-                                        <option value={"Madre/Padre"}>Madre/Padre</option>
-                                        <option value={"Suegro(a)"}>Suegro(a)</option>
-                                        <option value={"Hermano(a)"}>Hermano(a)</option>
-                                        <option value={"Sobrino(a)"}>Sobrino(a)</option>
-                                        <option value={"Primo(a)"}>Primo(a)</option>
-                                        <option value={"Yerno/Nuera"}>Yerno/Nuera</option>
-                                        <option value={"Otro"}>Otro</option>
-                                    </select> 
+                                    <OcupanteSelect registration={register(`${base}.parentesco`)} options={PARENTESCO_OPTIONS} />
                                 </td>
                                 <td> 
-                                    <select {...register(`${base}.sexo`)}>
-                                        <option value="M">M</option>
-                                        <option value="F">F</option>
-                                    </select> 
+                                    <OcupanteSelect registration={register(`${base}.sexo`)} options={SEXO_OPTIONS} />
                                 </td>
                                 <td> <input {...register(`${base}.anio_nac`)} type="date"/> </td>
                                 <td> 
-                                    <select {...register(`${base}.nacionalidad`)}>
-                                        <option value="Venezolano">Venezolano</option>
-                                        <option value="Extranjero">Extranjero</option>
-                                    </select>
+                                    <OcupanteSelect registration={register(`${base}.nacionalidad`)} options={NACIONALIDAD_OPTIONS} />
                                 </td>
                                 <td>
-                                    <select {...register(`${base}.estado_civil`)}>
-                                        <option value="Soltero(a)">Soltero(a)</option>
-                                        <option value="Casado(a)">Casado(a)</option>
-                                        <option value="Concubino(a)">Concubino(a)</option>
-                                        <option value="Otro">Otro</option>
-                                    </select>
+                                    <OcupanteSelect registration={register(`${base}.estado_civil`)} options={ESTADO_CIVIL_OPTIONS} />
                                 </td>
                                 <td>
-                                    <select {...register(`${base}.nivel_estudio`)}>
-                                        <option value="Ninguno">Ninguno</option>
-                                        <option value="Básico">Básico</option>
-                                        <option value="Diversificado">Diversificado</option>
-                                        <option value="Universitario">Universitario</option>
-                                    </select>
+                                    <OcupanteSelect registration={register(`${base}.nivel_estudio`)} options={NIVEL_ESTUDIO_OPTIONS} />
                                 </td>
                                 <td>
-                                    <select {...register(`${base}.trabaja`)}>
-                                        <option value="si">si</option>
-                                        <option value="no">no</option>
-                                    </select>
+                                    <OcupanteSelect registration={register(`${base}.trabaja`)} options={TRABAJA_OPTIONS} />
                                 </td>
                                 <td>
                                     <button
@@ -623,28 +559,40 @@ export const FormSocio = () => {
                     </FormCheckboxGrid>
 
                     <FormSectionSubTitle text={"6. ¿Cuántas personas en su hogar tienen trabajo remunerado?"} />
-                    <FormCheckboxGrid>
-                        <CheckboxItem {...register("ft_personas_trabajo_remunerado")} inputType="radio" inputName={"ft_personas_trabajo_remunerado"} label={"a- Una persona"}/>
-                        <CheckboxItem {...register("ft_personas_trabajo_remunerado")} inputType="radio" inputName={"ft_personas_trabajo_remunerado"} label={"b- Dos personas"}/>
-                        <CheckboxItem {...register("ft_personas_trabajo_remunerado")} inputType="radio" inputName={"ft_personas_trabajo_remunerado"} label={"c- Tres personas o más"}/>
-                        <CheckboxItem {...register("ft_personas_trabajo_remunerado")} inputType="radio" inputName={"ft_personas_trabajo_remunerado"} label={"d- Ninguno"}/>
-                    </FormCheckboxGrid>
+                    <PrmauChoiceGrid
+                        inputName="ft_personas_trabajo_remunerado"
+                        registration={register("ft_personas_trabajo_remunerado")}
+                        options={[
+                            "a- Una persona",
+                            "b- Dos personas",
+                            "c- Tres personas o más",
+                            "d- Ninguno",
+                        ]}
+                        type="radio"
+                    />
 
                     <FormSectionSubTitle text={"7. ¿Cuál fue el monto total del ingreso del hogar el mes pasado?"}/>
-                    <FormCheckboxGrid>
-                        <CheckboxItem {...register("ft_ingreso_hogar")} inputType="radio" inputName={"ft_ingreso_hogar"} label={"a- Menos de un salario mínimo"}/>
-                        <CheckboxItem {...register("ft_ingreso_hogar")} inputType="radio" inputName={"ft_ingreso_hogar"} label={"b- Un salario mínimo"}/>
-                        <CheckboxItem {...register("ft_ingreso_hogar")} inputType="radio" inputName={"ft_ingreso_hogar"} label={"c- De uno a dos salarios mínimos"}/>
-                        <CheckboxItem {...register("ft_ingreso_hogar")} inputType="radio" inputName={"ft_ingreso_hogar"} label={"d- De dos a cuatro salarios mínimos"}/>
-                        <CheckboxItem {...register("ft_ingreso_hogar")} inputType="radio" inputName={"ft_ingreso_hogar"} label={"e- Más de cuatro salarios mínimos"}/>
-                        <CheckboxItem {...register("ft_ingreso_hogar")} inputType="radio" inputName={"ft_ingreso_hogar"} label={"f- Ninguno"}/>
-                    </FormCheckboxGrid>
+                    <PrmauChoiceGrid
+                        inputName="ft_ingreso_hogar"
+                        registration={register("ft_ingreso_hogar")}
+                        options={[
+                            "a- Menos de un salario mínimo",
+                            "b- Un salario mínimo",
+                            "c- De uno a dos salarios mínimos",
+                            "d- De dos a cuatro salarios mínimos",
+                            "e- Más de cuatro salarios mínimos",
+                            "f- Ninguno",
+                        ]}
+                        type="radio"
+                    />
 
                     <FormSectionSubTitle text={"8. ¿En la vivienda se realiza alguna(s) actividad(es) económica(s)?"}/>
-                    <FormCheckboxGrid>
-                        <CheckboxItem {...register("ft_actividad_economica_vivienda")} inputType="radio" inputName={"ft_actividad_economica_vivienda"} label={"a- Sí"} />
-                        <CheckboxItem {...register("ft_actividad_economica_vivienda")} inputType="radio" inputName={"ft_actividad_economica_vivienda"} label={"b- No"} />
-                    </FormCheckboxGrid>
+                    <PrmauChoiceGrid
+                        inputName="ft_actividad_economica_vivienda"
+                        registration={register("ft_actividad_economica_vivienda")}
+                        options={["a- Sí", "b- No"]}
+                        type="radio"
+                    />
                 </FormSection>
 
                 {/* 4. */}
@@ -655,30 +603,41 @@ export const FormSocio = () => {
                     <FormSectionSubTitle text={"Aspectos que pueden incidir en una situación de riesgo:"} />
 
                     <FormSectionMiniSubTitle text={"De la Vivienda"} />
-                    <FormCheckboxGrid>
-                        <RadioItem {...register("riesgo_vivienda")} inputName={"riesgo_vivienda"} label={"¿Fisuras o grietas en las paredes?"} />
-                        <RadioItem {...register("riesgo_vivienda")} inputName={"riesgo_vivienda"} label={"¿Columnas fracturadas?"} />
-                        <RadioItem {...register("riesgo_vivienda")} inputName={"riesgo_vivienda"} label={"¿Vigas fracturadas?"} />
-                        <RadioItem {...register("riesgo_vivienda")} inputName={"riesgo_vivienda"} label={"Presencia en los alrededores de otras viviendas, calles, escaleras, muros, etc. en situación de riesgo que puedan afectarla"} />
-                        <RadioItem {...register("riesgo_vivienda")} inputName={"riesgo_vivienda"} label={"¿Hundimiento del piso?"} />
+                    <PrmauChoiceGrid
+                        inputName="riesgo_vivienda"
+                        registration={register("riesgo_vivienda")}
+                        options={[
+                            "¿Fisuras o grietas en las paredes?",
+                            "¿Columnas fracturadas?",
+                            "¿Vigas fracturadas?",
+                            "Presencia en los alrededores de otras viviendas, calles, escaleras, muros, etc. en situación de riesgo que puedan afectarla",
+                            "¿Hundimiento del piso?",
+                        ]}
+                        type="radio"
+                    >
                         <FormGroup {...register("riesgo_vivienda_otros")} inputName={"riesgo_vivienda_otros"} label={"Otros (especificar):"} />
-                    </FormCheckboxGrid>
+                    </PrmauChoiceGrid>
 
                     <FormSectionMiniSubTitle text={"Del Terreno"} />
-                    <FormCheckboxGrid>
-                        <RadioItem {...register("riesgo_terreno")} inputName={"riesgo_terreno"} label={"¿Existen o han existido hundimientos del terreno?"} />
-                        <RadioItem {...register("riesgo_terreno")} inputName={"riesgo_terreno"} label={"¿Existen o han existido deslizamientos del terreno?"} />
-                        <RadioItem {...register("riesgo_terreno")} inputName={"riesgo_terreno"} label={"¿Está al borde, sobre o al pie de un talud?"} />
-                        <RadioItem {...register("riesgo_terreno")} inputName={"riesgo_terreno"} label={"¿Tiene botes de aguas en la cercanía (blancas y/o negras)?"} />
-                        <RadioItem {...register("riesgo_terreno")} inputName={"riesgo_terreno"} label={"¿Existen árboles o postes en la cercanía que estén inclinados?"} />
-
+                    <PrmauChoiceGrid
+                        inputName="riesgo_terreno"
+                        registration={register("riesgo_terreno")}
+                        options={[
+                            "¿Existen o han existido hundimientos del terreno?",
+                            "¿Existen o han existido deslizamientos del terreno?",
+                            "¿Está al borde, sobre o al pie de un talud?",
+                            "¿Tiene botes de aguas en la cercanía (blancas y/o negras)?",
+                            "¿Existen árboles o postes en la cercanía que estén inclinados?",
+                        ]}
+                        type="radio"
+                    >
                         <FormCheckboxGrid>
                             <label>Drenajes o quebradas en la cercanía:</label>
                             <RadioItem {...register("drenajes_quebradas")} inputName={"drenajes_quebradas"} label={"A menos de 10 m."} />
                             <RadioItem {...register("drenajes_quebradas")} inputName={"drenajes_quebradas"} label={"de 10 a 20 m."} />
                             <RadioItem {...register("drenajes_quebradas")} inputName={"drenajes_quebradas"} label={"de 20 a 40 m."} />
                         </FormCheckboxGrid>
-                    </FormCheckboxGrid>
+                    </PrmauChoiceGrid>
 
                     <FormSectionMiniSubTitle text={"Dictamen / Nivel de Riesgo Evaluado:"} />
                     <FormCheckboxGrid>

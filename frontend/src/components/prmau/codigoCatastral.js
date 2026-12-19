@@ -26,6 +26,10 @@ const ANCHOS_SOCIO = {
 export const LARGO_CODIGO_CATASTRAL = 26;
 export const LARGO_CODIGO_CATASTRAL_SOCIO = 36;
 
+/* Unicos registros existentes en los catalogos de la base de datos. */
+export const ESTADO_FIJO = { codigo: "01", nombre: "DISTRITO CAPITAL" };
+export const MUNICIPIO_FIJO = { codigo: "001", nombre: "LIBERTADOR" };
+
 const normalizar = (valor, ancho) => {
     if (valor === undefined || valor === null) return "";
     const texto = String(valor).trim();

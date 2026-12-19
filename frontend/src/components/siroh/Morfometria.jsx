@@ -12,9 +12,23 @@
      se deja con fila "sin datos". */
 
 import { useState } from "react";
-import { EmptyRow, TabBtn } from "./helpers";
+import { EmptyRow } from "./helpers";
+import { FormTabs } from "../FormTabs";
 import { Field, FormRow, SectionTitle } from "../formPrimitives";
 import SectionCard from "../SectionCard";
+
+const TABS = [
+  {
+    key: "mo-carga",
+    id: "btn-mo-carga",
+    label: "Módulo A) Procesamiento Secuencial",
+  },
+  {
+    key: "mo-banco",
+    id: "btn-mo-banco",
+    label: "Módulo B) Banco de Morfometría",
+  },
+];
 
 const Morfometria = () => {
   const [tab, setTab] = useState("mo-carga");
@@ -30,14 +44,7 @@ const Morfometria = () => {
       title="Estudios de Parámetros de Forma y Relieve"
       subtitle="Cálculo de Variables Geométricas en Cuerpos de Agua"
     >
-      <div className="flex gap-[5px] overflow-x-auto border-b-2 border-line bg-[#e2e8f0] px-[5px] pt-[5px] rounded-t-md mb-5">
-        <TabBtn id="btn-mo-carga" active={tab === "mo-carga"} onClick={() => setTab("mo-carga")}>
-          Módulo A) Procesamiento Secuencial
-        </TabBtn>
-        <TabBtn id="btn-mo-banco" active={tab === "mo-banco"} onClick={() => setTab("mo-banco")}>
-          Módulo B) Banco de Morfometría
-        </TabBtn>
-      </div>
+      <FormTabs tabList={TABS} activeTab={tab} onTabChange={setTab} />
 
       <div id="view-mo-carga" className={tab === "mo-carga" ? "" : "hidden"}>
         <form id="form-morfometria" onSubmit={handleSubmit}>

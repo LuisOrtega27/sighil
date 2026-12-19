@@ -1,9 +1,8 @@
-import { FormTabs } from "./FormTabs"
+import { FormTabs } from "../FormTabs"
 import { FormContainer } from "./FormContainer"
 import { FormSection } from "./FormSection"
 import {
     CheckboxItem,
-    FormCheckboxGrid,
     FormGroup,
     FormSectionSubTitle,
     FormSectionTitle,
@@ -12,16 +11,24 @@ import {
 import { FormBody } from "./FormBody"
 import { FormActions } from "./FormActions"
 import { FormHeader } from "./FormHeader"
-import { FormSelect } from "./FormSelect"
+import { PrmauGeoBase, PrmauNumericCodeField } from "../PrmauGeoFields"
+import { PrmauChoiceGrid } from "./PrmauChoiceGrid"
 import { FormStatus } from "../FormStatus"
 import { useFormSubmit } from "./useFormSubmit"
 import { usePrmauTabs } from "./usePrmauTabs"
-import { buildCodigoCatastral } from "./codigoCatastral"
+import {
+    ESTADO_FIJO,
+    MUNICIPIO_FIJO,
+    buildCodigoCatastral,
+} from "./codigoCatastral"
+import {
+    codigoDeCatalogo,
+    crearManejadorNumerico,
+} from "./formUtils"
+import { usePrmauParroquias } from "./usePrmauParroquias"
 
-import { useEffect, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { useAuth } from "../../context/auth";
-import { getParroquias } from "../../api/catalogos"
 import { submitVulnerabilidad } from "../../api/prmau"
 
 // links de navegacion para el formalario
@@ -52,10 +59,6 @@ const tabList = [
     },
 ]
 
-/* Unicos registros existentes en los catalogos de la base de datos. */
-const ESTADO_FIJO = { codigo: "01", nombre: "DISTRITO CAPITAL" }
-const MUNICIPIO_FIJO = { codigo: "001", nombre: "LIBERTADOR" }
-
 export const FormVulne = () => {
     
     /*  como funciona el codigo catastral?
@@ -74,8 +77,7 @@ export const FormVulne = () => {
     */ 
    const {user} = useAuth();
     const { activeTab, bodyRef, setSectionRef, goToTab } = usePrmauTabs("DGSO")
-    const [parroquias, setParroquias] = useState([])
-    const [catalogError, setCatalogError] = useState(false)
+    const { parroquias, catalogError } = usePrmauParroquias()
 
 
     const {
@@ -112,24 +114,6 @@ export const FormVulne = () => {
         pattern: /^[0-9]{1,3}$/,
     })
 
-    /* Estado y municipio son fijos: solo hay una fila de cada uno en la BD.
-       Parroquia se carga una sola vez; sector y manzana los escribe el usuario. */
-    useEffect(() => {
-        let cancelled = false
-
-        const loadParroquias = async () => {
-            try {
-                const data = await getParroquias()
-                if (!cancelled) setParroquias(data)
-            } catch {
-                if (!cancelled) setCatalogError(true)
-            }
-        }
-
-        loadParroquias()
-        return () => { cancelled = true }
-    }, [])
-
     /* Al cambiar la parroquia se limpian sector y manzana para evitar que el
        codigo catastral quede armado con datos de otra ubicacion. */
     const handleParroquiaChange = (event) => {
@@ -138,26 +122,18 @@ export const FormVulne = () => {
         setValue("manzana", "")
     }
 
-    const handleNumericChange = (registerProps, maxLength) => (event) => {
-        event.target.value = event.target.value.replace(/\D/g, "").slice(0, maxLength)
-        registerProps.onChange(event)
-    }
-
-    const handleSectorChange = handleNumericChange(sectorRegister, 3)
-    const handleManzanaChange = handleNumericChange(manzanaRegister, 3)
-    const handleParcelaChange = handleNumericChange(parcelaRegister, 3)
+    const handleSectorChange = crearManejadorNumerico(sectorRegister, 3)
+    const handleManzanaChange = crearManejadorNumerico(manzanaRegister, 3)
+    const handleParcelaChange = crearManejadorNumerico(parcelaRegister, 3)
 
     const handleReset = () => {
         reset()
     }
 
-    const codigoDe = (lista, id) =>
-        lista.find((item) => String(item.id) === String(id))?.codigo
-
     const codigoCatastral = buildCodigoCatastral({
         estado: ESTADO_FIJO.codigo,
         municipio: MUNICIPIO_FIJO.codigo,
-        parroquia: codigoDe(parroquias, parroquiaId),
+        parroquia: codigoDeCatalogo(parroquias, parroquiaId),
         sector: sectorId,
         manzana: manzanaId,
         parcela,
@@ -186,7 +162,7 @@ export const FormVulne = () => {
 
             <FormHeader title="REGISTRO DE VULNERABILIDAD FÍSICA (IMGRAD)"/>
 
-            <FormTabs tabList={tabList} activeTab={activeTab} onTabChange={goToTab}/> {/* Navegacion del formulario */}
+            <FormTabs tabList={tabList} activeTab={activeTab} onTabChange={goToTab} hoverInactive/> {/* Navegacion del formulario */}
             
             <FormBody bodyRef={bodyRef}>
 
@@ -213,67 +189,35 @@ export const FormVulne = () => {
                     
                     <PrmauFormRow>
 
-                        <FormGroup
-                            inputName="estado"
-                            label={"Estado"}
-                            value={ESTADO_FIJO.nombre}
-                            isReadOnly
+                        <PrmauGeoBase
+                            parroquiaRegister={parroquiaRegister}
+                            parroquias={parroquias}
+                            parroquiaId={parroquiaId}
+                            onParroquiaChange={handleParroquiaChange}
                         />
 
-                        <FormGroup
-                            inputName="municipio"
-                            label={"Municipio"}
-                            value={MUNICIPIO_FIJO.nombre}
-                            isReadOnly
-                        />
-
-                        <FormSelect
-                            {...parroquiaRegister}
-                            inputName="parroquia"
-                            label="Parroquia"
-                            optionList={parroquias}
-                            value={parroquiaId}
-                            onChange={handleParroquiaChange}
-                            required
-                        />
-
-                        <FormGroup
-                            {...sectorRegister}
+                        <PrmauNumericCodeField
                             inputName="sector"
                             label={"Sector"}
+                            registerProps={sectorRegister}
                             value={sectorId}
                             onChange={handleSectorChange}
-                            maxLength={3}
-                            inputMode="numeric"
-                            inputPlaceholder="001"
-                            pattern="[0-9]{1,3}"
-                            isRequired
                         />
 
-                        <FormGroup
-                            {...manzanaRegister}
+                        <PrmauNumericCodeField
                             inputName="manzana"
                             label={"Manzana"}
+                            registerProps={manzanaRegister}
                             value={manzanaId}
                             onChange={handleManzanaChange}
-                            maxLength={3}
-                            inputMode="numeric"
-                            inputPlaceholder="001"
-                            pattern="[0-9]{1,3}"
-                            isRequired
                         />
 
-                        <FormGroup
-                            {...parcelaRegister}
+                        <PrmauNumericCodeField
                             inputName="parcela"
                             label={"Parcela"}
+                            registerProps={parcelaRegister}
                             value={parcela}
                             onChange={handleParcelaChange}
-                            maxLength={3}
-                            inputMode="numeric"
-                            inputPlaceholder="001"
-                            pattern="[0-9]{1,3}"
-                            isRequired
                         />
                     </PrmauFormRow>
 
@@ -302,11 +246,12 @@ export const FormVulne = () => {
 
                     <FormSectionSubTitle text={"Condicion"}/>
 
-                    <FormCheckboxGrid>
-                        {/* Hay que cambiar la base de datos */}
-                        <CheckboxItem {...register("condicion_ocupante")} inputType="radio" inputName="condicion_ocupante" label={"Propietario"}/>
-                        <CheckboxItem {...register("condicion_ocupante")} inputType="radio" inputName="condicion_ocupante" label={"Inquilino / Ausente"}/>
-                    </FormCheckboxGrid>
+                    <PrmauChoiceGrid
+                        inputName="condicion_ocupante"
+                        registration={register("condicion_ocupante")}
+                        options={["Propietario", "Inquilino / Ausente"]}
+                        type="radio"
+                    />
                     
                 </FormSection>
 
@@ -315,25 +260,33 @@ export const FormVulne = () => {
                     <FormSectionTitle text={"2. Situación de la Parcela y Amenazas Ambientales"}/>
 
                     <FormSectionSubTitle text={"Emplazamiento de la Parcela en el Terreno:"}/>
-                    <FormCheckboxGrid>
-                        <CheckboxItem {...register("emplazamiento_parcela")} inputName={"emplazamiento_parcela"} label={"Al Borde del Talud"}/>
-                        <CheckboxItem {...register("emplazamiento_parcela")} inputName={"emplazamiento_parcela"} label={"Sobre el Talud"}/>
-                        <CheckboxItem {...register("emplazamiento_parcela")} inputName={"emplazamiento_parcela"} label={"Al Pie del Talud"}/>
-                    </FormCheckboxGrid>
+                    <PrmauChoiceGrid
+                        inputName="emplazamiento_parcela"
+                        registration={register("emplazamiento_parcela")}
+                        options={[
+                            "Al Borde del Talud",
+                            "Sobre el Talud",
+                            "Al Pie del Talud",
+                        ]}
+                    />
 
                     <FormSectionSubTitle text={"Factores de Riesgo e Inestabilidad del Entorno:"}/>
-                    <FormCheckboxGrid>
-                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Deslizamientos o Derrumbes Recientes"}/>
-                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Árboles y/o Postes Inclinados"}/>
-                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Grietas y Hundimientos en Calles/Escaleras"}/>
-                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Grietas y Hundimientos en el Terreno"}/>
-                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Botes de Agua (Blanca y/o Servida)"}/>
-                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Terreno Húmedo (Sobresaturado)"}/>
-                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Socavación (Por Acción Humana)"}/>
-                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Procesos Erosivos Activos"}/>
-                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Cauces o Quebradas Adyacentes"}/>
-                        <CheckboxItem {...register("factores_riesgo")} inputName={"factores_riesgo"} label={"Botaderos de Basura en las Cercanías"}/>
-                    </FormCheckboxGrid>
+                    <PrmauChoiceGrid
+                        inputName="factores_riesgo"
+                        registration={register("factores_riesgo")}
+                        options={[
+                            "Deslizamientos o Derrumbes Recientes",
+                            "Árboles y/o Postes Inclinados",
+                            "Grietas y Hundimientos en Calles/Escaleras",
+                            "Grietas y Hundimientos en el Terreno",
+                            "Botes de Agua (Blanca y/o Servida)",
+                            "Terreno Húmedo (Sobresaturado)",
+                            "Socavación (Por Acción Humana)",
+                            "Procesos Erosivos Activos",
+                            "Cauces o Quebradas Adyacentes",
+                            "Botaderos de Basura en las Cercanías",
+                        ]}
+                    />
 
                     <FormSectionSubTitle text={"Observaciones:"}/>
                     <PrmauFormRow>
@@ -381,45 +334,65 @@ export const FormVulne = () => {
                     <FormSectionTitle text={"4. Tipología de Materiales y Sistema Constructivo"}/>
 
                     <FormSectionSubTitle text={"Paredes"}/>
-                    <FormCheckboxGrid>
-                        <CheckboxItem {...register("paredes")} inputName={"paredes"} label={"Zinc"}/>
-                        <CheckboxItem {...register("paredes")} inputName={"paredes"} label={"Madera"}/>
-                        <CheckboxItem {...register("paredes")} inputName={"paredes"} label={"Bahareque / Adobe"}/>
-                        <CheckboxItem {...register("paredes")} inputName={"paredes"} label={"Cartón"}/>
-                        <CheckboxItem {...register("paredes")} inputName={"paredes"} label={"Bloques Cemento / Arcilla"}/>
+                    <PrmauChoiceGrid
+                        inputName="paredes"
+                        registration={register("paredes")}
+                        options={[
+                            "Zinc",
+                            "Madera",
+                            "Bahareque / Adobe",
+                            "Cartón",
+                            "Bloques Cemento / Arcilla",
+                        ]}
+                    >
                         <FormGroup {...register("paredes_otros")} inputName={"paredes_otros"} label={"Otros (especificar)"}/>
-                    </FormCheckboxGrid>
+                    </PrmauChoiceGrid>
                     
                     <FormSectionSubTitle text={"Techo / Entre Piso"}/>
-                    <FormCheckboxGrid>
-                        <CheckboxItem {...register("techo")} inputName={"techo"} label={"Paja / Bambú"}/>
-                        <CheckboxItem {...register("techo")} inputName={"techo"} label={"Zinc y/o Acerolit"}/>
-                        <CheckboxItem {...register("techo")} inputName={"techo"} label={"Tabelones"}/>
-                        <CheckboxItem {...register("techo")} inputName={"techo"} label={"Losa Acero"}/>
-                        <CheckboxItem {...register("techo")} inputName={"techo"} label={"Madera"}/>
+                    <PrmauChoiceGrid
+                        inputName="techo"
+                        registration={register("techo")}
+                        options={[
+                            "Paja / Bambú",
+                            "Zinc y/o Acerolit",
+                            "Tabelones",
+                            "Losa Acero",
+                            "Madera",
+                        ]}
+                    >
                         <FormGroup {...register("techo_otros")} inputName={"techo_otros"} label={"Otros (especificar)"}/>
-                    </FormCheckboxGrid>
+                    </PrmauChoiceGrid>
 
                     
                     <FormSectionSubTitle text={"Columnas"}/>
-                    <FormCheckboxGrid>
-                        <CheckboxItem {...register("columnas")} inputName={"columnas"} label={"Acero"}/>
-                        <CheckboxItem {...register("columnas")} inputName={"columnas"} label={"Concreto Armado"}/>
-                        <CheckboxItem {...register("columnas")} inputName={"columnas"} label={"Madera"}/>
-                        <CheckboxItem {...register("columnas")} inputName={"columnas"} label={"Prefabricado"}/>
-                        <CheckboxItem {...register("columnas")} inputName={"columnas"} label={"Ninguno"}/>
+                    <PrmauChoiceGrid
+                        inputName="columnas"
+                        registration={register("columnas")}
+                        options={[
+                            "Acero",
+                            "Concreto Armado",
+                            "Madera",
+                            "Prefabricado",
+                            "Ninguno",
+                        ]}
+                    >
                         <FormGroup {...register("columnas_otros")} inputName={"columnas_otros"} label={"Otros (especificar)"}/>
-                    </FormCheckboxGrid>
+                    </PrmauChoiceGrid>
                     
                     <FormSectionSubTitle text={"Vigas"}/>
-                    <FormCheckboxGrid>
-                        <CheckboxItem {...register("vigas")} inputName={"vigas"} label={"Acero"}/>
-                        <CheckboxItem {...register("vigas")} inputName={"vigas"} label={"Concreto Armado"}/>
-                        <CheckboxItem {...register("vigas")} inputName={"vigas"} label={"Madera"}/>
-                        <CheckboxItem {...register("vigas")} inputName={"vigas"} label={"Prefabricado"}/>
-                        <CheckboxItem {...register("vigas")} inputName={"vigas"} label={"Ninguno"}/>
+                    <PrmauChoiceGrid
+                        inputName="vigas"
+                        registration={register("vigas")}
+                        options={[
+                            "Acero",
+                            "Concreto Armado",
+                            "Madera",
+                            "Prefabricado",
+                            "Ninguno",
+                        ]}
+                    >
                         <FormGroup {...register("vigas_otros")} inputName={"vigas_otros"} label={"Otros (especificar)"}/>
-                    </FormCheckboxGrid>
+                    </PrmauChoiceGrid>
                     
                     <FormSectionSubTitle text={"Observaciones:"}/>
                     <PrmauFormRow>
@@ -437,23 +410,27 @@ export const FormVulne = () => {
                     <FormSectionTitle text="5. Daños Estructurales, Equipamiento y Evaluación Final"/>
 
                     <FormSectionSubTitle text="Patologías y Daños Visibles en la Edificación"/>
-                    <FormCheckboxGrid>
-                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Grietas Diagonales en Paredes"}/>
-                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Grietas Horizontales en Paredes"}/>
-                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Presencia de Humedad Activa"}/>
-                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Filtraciones en Losas/Techos"}/>
-                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Presenta Hundimientos en Pisos"}/>
-                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Presenta Grietas en Pisos"}/>
-                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Puertas/Ventanas Trabadas (Descuadre)"}/>
-                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Desniveles Piso-Terreno / Columnas Expuestas"}/>
-                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Fundaciones Visibles (Erosión)"}/>
-                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Techo con Vigas en Ambos Sentidos"}/>
-                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Vigas con Daño / Elementos Arqueados"}/>
-                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Columnas con Espesor Adecuado (25x25cm)"}/>
-                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Continuidad de Columnas en todos los Niveles"}/>
-                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Columnas con Daños / Agrietamientos"}/>
-                        <CheckboxItem {...register("patologias")} inputName={"patologias"} label={"Efecto de Columna Corta"}/>
-                    </FormCheckboxGrid>
+                    <PrmauChoiceGrid
+                        inputName="patologias"
+                        registration={register("patologias")}
+                        options={[
+                            "Grietas Diagonales en Paredes",
+                            "Grietas Horizontales en Paredes",
+                            "Presencia de Humedad Activa",
+                            "Filtraciones en Losas/Techos",
+                            "Presenta Hundimientos en Pisos",
+                            "Presenta Grietas en Pisos",
+                            "Puertas/Ventanas Trabadas (Descuadre)",
+                            "Desniveles Piso-Terreno / Columnas Expuestas",
+                            "Fundaciones Visibles (Erosión)",
+                            "Techo con Vigas en Ambos Sentidos",
+                            "Vigas con Daño / Elementos Arqueados",
+                            "Columnas con Espesor Adecuado (25x25cm)",
+                            "Continuidad de Columnas en todos los Niveles",
+                            "Columnas con Daños / Agrietamientos",
+                            "Efecto de Columna Corta",
+                        ]}
+                    />
                     
                 </FormSection>
 
@@ -462,11 +439,12 @@ export const FormVulne = () => {
                     <FormSectionTitle text={"6. Equipamientos y Servicios"} />
 
                     <FormSectionSubTitle text={"Tanque de almacenamiento"} />
-                    <FormCheckboxGrid>
-                        <CheckboxItem {...register("tanque_almacenamiento")} inputType="radio" inputName={"tanque_almacenamiento"} label={"Subterraneo"} />
-                        <CheckboxItem {...register("tanque_almacenamiento")} inputType="radio" inputName={"tanque_almacenamiento"} label={"Elevado"} />
-                        <CheckboxItem {...register("tanque_almacenamiento")} inputType="radio" inputName={"tanque_almacenamiento"} label={"Pozo septico"} />
-                    </FormCheckboxGrid>
+                    <PrmauChoiceGrid
+                        inputName="tanque_almacenamiento"
+                        registration={register("tanque_almacenamiento")}
+                        options={["Subterraneo", "Elevado", "Pozo septico"]}
+                        type="radio"
+                    />
 
                     <FormSectionSubTitle text={"Observaciones"} />
                     <PrmauFormRow>

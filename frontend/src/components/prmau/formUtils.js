@@ -13,3 +13,13 @@ export const formToPayload = (form) => {
     }
     return out
 }
+
+/* Busca el codigo de catalogo por id (usado al armar el codigo catastral). */
+export const codigoDeCatalogo = (lista, id) =>
+    lista.find((item) => String(item.id) === String(id))?.codigo
+
+/* Permite solo digitos y limita la longitud antes de delegar en react-hook-form. */
+export const crearManejadorNumerico = (registerProps, maxLength) => (event) => {
+    event.target.value = event.target.value.replace(/\D/g, "").slice(0, maxLength)
+    registerProps.onChange(event)
+}

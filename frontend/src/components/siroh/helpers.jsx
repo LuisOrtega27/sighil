@@ -28,18 +28,6 @@ export const ImgRadioItem = ({ id, name, value, src, alt }) => (
   </div>
 );
 
-/* Boton de sub-pestanas (antes: a.tab-btn / button.tab-btn) */
-export const TabBtn = ({ id, active = false, onClick, children }) => (
-  <button
-    type="button"
-    id={id}
-    onClick={onClick}
-    className={`cursor-pointer whitespace-nowrap rounded-t-[5px] border-none bg-[#cbd5e1] px-3.5 py-2.5 text-[11px] font-bold uppercase text-[#475569] ${active ? "border-b-2 border-white bg-white text-primary" : ""}`}
-  >
-    {children}
-  </button>
-);
-
 /* Fila de tabla "sin datos" (los originales se poblaban desde JS inexistente) */
 export const EmptyRow = ({ colSpan, children }) => (
   <tr>
