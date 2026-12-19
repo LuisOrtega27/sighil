@@ -588,7 +588,7 @@ const RANK_TONES = {
 };
 
 const BAR_ROW = "mb-[7px] flex items-center gap-2 text-[11.5px]";
-const BAR_NAME = "w-[170px] flex-none truncate text-muted";
+const BAR_NAME = "w-42 flex-none truncate text-muted";
 const BAR_TRACK = "h-[9px] flex-1 overflow-hidden rounded-md bg-slate-100";
 const BAR_FILL = "block h-full rounded-md";
 const BAR_TONE = {
@@ -645,7 +645,7 @@ const ColmatacionChart = ({ items }) => {
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(max * t));
 
   return (
-    <svg className="block h-[170px] w-full" viewBox="0 0 360 170" role="img" aria-label="Niveles de colmatación">
+    <svg className="block h-42 w-full" viewBox="0 0 360 170" role="img" aria-label="Niveles de colmatación">
       <line className={AXIS_LINE} x1="34" y1="10" x2="34" y2="140" />
       <line className={AXIS_LINE} x1="34" y1="140" x2="350" y2="140" />
       {ticks.map((t) => {
@@ -847,7 +847,7 @@ export default function Dashboard({ sub = "resumen", onSubChange }) {
   return (
     <div className="text-sm text-ink">
 
-      <div className={`mb-[18px] flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-200 bg-surface px-3.5 py-3 ${CARD_SHADOW}`}>
+      <div className={`mb-4 flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-200 bg-surface px-3.5 py-3 ${CARD_SHADOW}`}>
         <label htmlFor="db-parroquia" className={FILTER_LABEL}>Parroquia</label>
         <select id="db-parroquia" value={filtros.parroquia} onChange={(e) => setFiltro("parroquia", e.target.value)} className={FILTER_FIELD}>
           <option value="">Todas</option>
@@ -897,7 +897,7 @@ export default function Dashboard({ sub = "resumen", onSubChange }) {
           value={filtros.busqueda}
           onChange={(e) => setFiltro("busqueda", e.target.value)}
           placeholder="Buscar ficha / persona / parroquia..."
-          className={`${FILTER_FIELD} min-w-[220px]`}
+          className={`${FILTER_FIELD} min-w-55`}
         />
         <span className="ml-auto text-[11px] font-semibold text-muted">Periodo: {rango.start} → {rango.end}</span>
 
@@ -905,7 +905,7 @@ export default function Dashboard({ sub = "resumen", onSubChange }) {
         <button className={BTN_GHOST} type="button" onClick={limpiarFiltros}>Limpiar</button>
       </div>
 
-      <section className="mb-[18px] grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2.5" aria-label="Indicadores">
+      <section className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2.5" aria-label="Indicadores">
         <div className={KPI_CARD}>
           <span className={`${KPI_BAR} bg-secondary`} />
           <div className={KPI_LABEL}>Fichas diarias</div>
@@ -1221,7 +1221,7 @@ export default function Dashboard({ sub = "resumen", onSubChange }) {
         <section className={PANEL}>
           <h3 className={PANEL_TITLE}>Detalle de fichas <span className={PANEL_HINT}>{filtrados.length} registro(s)</span></h3>
           <div className="overflow-x-auto">
-            <table className={`${TABLE} min-w-[980px]`}>
+            <table className={`${TABLE} min-w-245`}>
               <thead>
                 <tr>
                   <th className={TH}>ID</th>
