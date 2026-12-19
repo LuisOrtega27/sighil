@@ -24,6 +24,7 @@ que ya no aporte.
 - `Sidebar.jsx` es contenedor visual; cada página maneja rutas/submenús/acciones.
 - Modales delegan overlay/Escape/backdrop/cabecera en `Modal`; mensajes de envío usan `FormStatus` (box/text) y campos de Perfil/Admin usan `FormField`.
 - Formularios: `FormTabs` unifica tabs de SIROH/PRMAU/Morfometría; SIROH usa `SirohFormControls`/`SirohOptionsGroup`; PRMAU usa `PrmauChoiceGrid`, `PrmauGeoFields`, `usePrmauParroquias` y `OcupanteSelect`; `ESTADO_FIJO`/`MUNICIPIO_FIJO` viven en `codigoCatastral.js`.
+- Dashboard SIROH: layout 100% Tailwind con constantes autocontenidas; se eliminó `dashboard.css`. Se conservan los `id` de los filtros (`db-*`).
 
 ## Aprendizajes y errores a evitar
 - En `ficha_eoh` la columna es `user_id`, no `usuario_id`.

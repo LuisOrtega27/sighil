@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGHIL — Saneamiento Hídrico: Planificación y Metas 2026</title>
+  <style>
+    /* =====================================================================
+       VARIABLES DE DISEÑO INSTITUCIONAL SIGHIL / IMGRAD
+       ===================================================================== */
+    :root {
+      --sidebar-bg: #0b294b;
+      --sidebar-bg-deep: #071b33;
+      --sidebar-hover: #133b69;
+      --sidebar-active: #1d63b8;
+      --sidebar-sub-active: rgba(29, 99, 184, 0.36);
+      --sidebar-text: #dbeafe;
+      --sidebar-muted: #93c5fd;
+      --sidebar-border: rgba(147, 197, 253, 0.16);
+
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-muted: #f8fafc;
+      --bg-subtle: #e2e8f0;
+      --border-color: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --primary: #0f4c81;
+      --primary-dark: #09355c;
+      --accent: #0284c7;
+      --teal: #0f766e;
+      --amber: #b45309;
+      --crimson: #b91c1c;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 40px rgba(7, 27, 51, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    /* =====================================================================
+       LAYOUT PRINCIPAL: MENÚ LATERAL + CONTENIDO
+       ===================================================================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      width: 276px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-bg-deep) 100%);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--sidebar-border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-brand {
+      padding: 18px 16px 14px;
+      text-align: center;
+      border-bottom: 1px solid var(--sidebar-border);
+    }
+
+    .sidebar-brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: #ffffff;
+    }
+
+    .sidebar-brand-sub {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      color: var(--sidebar-muted);
+      text-transform: uppercase;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .nav-list {
+      padding: 12px 10px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--sidebar-text);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-item-btn:hover {
+      background: var(--sidebar-hover);
+      color: #ffffff;
+    }
+
+    .nav-item-btn.parent-open {
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+
+    .nav-item-btn.active-module {
+      background: var(--sidebar-active);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(29, 99, 184, 0.35);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .nav-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.92;
+    }
+
+    .nav-chevron {
+      font-size: 11px;
+      opacity: 0.8;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-chevron.rotated {
+      transform: rotate(180deg);
+    }
+
+    .submenu {
+      margin: 2px 0 6px 18px;
+      padding-left: 12px;
+      border-left: 1.5px solid rgba(147, 197, 253, 0.32);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .submenu.collapsed {
+      display: none;
+    }
+
+    .sub-item-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .sub-item-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .sub-item-btn.active {
+      background: var(--sidebar-sub-active);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: inset 2px 0 0 #60a5fa;
+    }
+
+    .sub-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(96, 165, 250, 0.22);
+      color: #bfdbfe;
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       ÁREA PRINCIPAL DE CONTENIDO
+       ===================================================================== */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 20px 24px 48px;
+    }
+
+    .main-container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .mobile-topbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--sidebar-bg);
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mobile-menu-btn {
+      background: var(--sidebar-active);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 27, 51, 0.55);
+      z-index: 35;
+    }
+
+    .sidebar-backdrop.open {
+      display: block;
+    }
+
+    /* =====================================================================
+       ENCABEZADO DE VISTA
+       ===================================================================== */
+    .page-header {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .breadcrumb {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.2px;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .meta-tag {
+      background: var(--bg-muted);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .meta-tag strong {
+      color: var(--text-primary);
+    }
+
+    /* =====================================================================
+       RESUMEN GENERAL ANUAL (3 CATEGORÍAS PRINCIPALES)
+       ===================================================================== */
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .section-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 980px) {
+      .categories-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cat-box {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: var(--bg-muted);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cat-box-header {
+      padding: 11px 14px;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12.5px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cat-box-header.priorizados { background: var(--primary); }
+    .cat-box-header.atencion { background: var(--teal); }
+    .cat-box-header.beneficiados { background: #1e40af; }
+
+    .cat-metrics {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .metric-row {
+      background: var(--bg-surface);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .metric-row.highlight {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .metric-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .metric-row.highlight .metric-label {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .metric-value {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-unit {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 2px;
+    }
+
+    /* =====================================================================
+       TARJETAS TRIMESTRALES INTERACTIVAS
+       ===================================================================== */
+    .quarters-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 1100px) {
+      .quarters-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 620px) {
+      .quarters-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quarter-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      text-align: left;
+    }
+
+    .quarter-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+    }
+
+    .quarter-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.14);
+      background: #f8fbff;
+    }
+
+    .q-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .q-badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .q-months {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .q-total-cuerpos {
+      text-align: right;
+    }
+
+    .q-total-num {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .q-total-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .q-mini-list {
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 9px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+    }
+
+    .q-mini-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-secondary);
+    }
+
+    .q-mini-row strong {
+      color: var(--text-primary);
+    }
+
+    .q-cta-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .q-cta-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    /* =====================================================================
+       PANEL DE DETALLE TRIMESTRAL INTERACTIVO
+       ===================================================================== */
+    .detail-panel {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--primary);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 20px;
+    }
+
+    .detail-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+
+    .detail-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-edit-quarter {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #d97706;
+      background: #f59e0b;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);
+      transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-edit-quarter:hover {
+      background: #d97706;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.32);
+    }
+
+    .btn-edit-quarter svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .detail-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .detail-subtitle {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .q-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .q-switch-btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-muted);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .q-switch-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .q-switch-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .detail-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .summary-subcard {
+      background: var(--bg-muted);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .summary-subcard h4 {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+    }
+
+    .kv-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .kv-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .kv-item span:last-child {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .detail-grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .detail-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .subblock-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    thead th {
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-color);
+      text-align: left;
+    }
+
+    thead th.num, tbody td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text-primary);
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tfoot td {
+      background: #eff6ff;
+      font-weight: 800;
+      padding: 9px 10px;
+      border-top: 1.5px solid #bfdbfe;
+      color: var(--primary-dark);
+    }
+
+    .cuerpos-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .filter-input,
+    .filter-select {
+      height: 35px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .filter-input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .cuerpos-list {
+      max-height: 390px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+    }
+
+    .cuerpo-row {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cuerpo-row:last-child {
+      border-bottom: none;
+    }
+
+    .cuerpo-parroquia {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary);
+    }
+
+    .cuerpo-nombres {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .empty-state {
+      padding: 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    /* =====================================================================
+       VISTA PLACEHOLDER PARA OTROS SUBMENÚS DE LA DEMO
+       ===================================================================== */
+    .alt-view-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .alt-view-box h2 {
+      font-size: 17px;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .alt-view-box p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .btn-return {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       VISTA DESTINO EN CONSTRUCCIÓN: EDICIÓN DE PLANIFICACIÓN TRIMESTRAL
+       ===================================================================== */
+    .edit-shell {
+      background: var(--bg-surface);
+      border: 1.5px solid #f59e0b;
+      border-top: 5px solid #f59e0b;
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .edit-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+
+    .edit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+
+    .edit-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 16px 0 20px;
+    }
+
+    .edit-info-card {
+      background: var(--bg-muted);
+      border: 1px dashed var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .edit-info-card span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .edit-info-card strong {
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .btn-back-detail {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-back-detail:hover {
+      background: var(--primary-dark);
+    }
+
+    @media (max-width: 820px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .mobile-topbar {
+        display: flex;
+      }
+      .main-area {
+        padding: 14px 14px 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- ===================================================================
+         MENÚ LATERAL SIGHIL
+         =================================================================== -->
+    <aside id="sidebar" class="sidebar" aria-label="Menú principal SIGHIL">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-title">SIGHIL</div>
+        <div class="sidebar-brand-sub">Infraestructura Geográfica e Hidrológica</div>
+      </div>
+
+      <nav class="nav-list">
+        <!-- Dashboard (colapsado para mostrar el estado actual del menú) -->
+        <button type="button" class="nav-item-btn" data-menu-toggle="sub-dashboard">
+          <span class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-3"/>
+            </svg>
+            <span>Dashboard</span>
+          </span>
+          <span class="nav-chevron">▼</span>
+        </button>
+        <div id="sub-dashboard" class="submenu collapsed">
+          <button type="button" class="sub-item-btn" data-route="Resumen">Resumen</button>
+          <button type="button" class="sub-item-btn" data-route="Parroquias">Parroquias</button>
+          <button type="button" class="sub-item-btn" data-route="Personas">Personas</button>
+          <button type="button" class="sub-item-btn" data-route="Condición y tipología">Condición y tipología</button>
+          <button type="button" class="sub-item-btn" data-route="Características">Características</button>
+          <button type="button" class="sub-item-btn" data-route="Colmatación">Colmatación</button>
+          <button type="button" class="sub-item-btn" data-route="Detalle de fichas">Detalle de fichas</button>
+        </div>
+
+        <button type="button" class="nav-item-btn" data-route="Gestión territorial">
+          <span class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+            </svg>
+            <span>Gestión territorial</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-item-btn" data-route="Geoportal Hídrico">
+          <span class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+            </svg>
+            <span>Geoportal Hídrico</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-item-btn" data-route="SIROH (Obras)">
+          <span class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h6"/>
+            </svg>
+            <span>SIROH (Obras)</span>
+          </span>
+        </button>
+
+        <!-- Módulo Saneamiento Hídrico (EXPANDIDO por defecto) -->
+        <button type="button" id="btnSaneamientoParent" class="nav-item-btn active-module parent-open" data-menu-toggle="sub-saneamiento">
+          <span class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/>
+            </svg>
+            <span>Saneamiento Hídrico</span>
+          </span>
+          <span class="nav-chevron rotated">▼</span>
+        </button>
+        <div id="sub-saneamiento" class="submenu">
+          <button type="button" class="sub-item-btn" data-route="Registro diario">
+            <span>Registro diario</span>
+          </button>
+          <button type="button" class="sub-item-btn" data-route="Bitácora / Historial">
+            <span>Bitácora / Historial</span>
+          </button>
+          <button type="button" class="sub-item-btn active" data-route="Planificación y metas">
+            <span>Planificación y metas</span>
+            <span class="sub-pill">2026</span>
+          </button>
+        </div>
+
+        <button type="button" class="nav-item-btn" data-route="Meteorología Municipal">
+          <span class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17.5 19H9a7 7 0 116.71-9h1.79a4.5 4.5 0 110 9z"/><path d="M8 19v2"/><path d="M12 19v2"/><path d="M16 19v2"/>
+            </svg>
+            <span>Meteorología Municipal</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-item-btn" data-route="Hidrología Municipal">
+          <span class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0014 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 01-11.91 4.97"/>
+            </svg>
+            <span>Hidrología Municipal</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-item-btn" data-route="Morfometría Municipal">
+          <span class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3l8 18"/><path d="M12 3L4 21"/><circle cx="12" cy="9" r="2"/><path d="M5.5 16.5h13"/>
+            </svg>
+            <span>Morfometría Municipal</span>
+          </span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- ===================================================================
+         CONTENIDO PRINCIPAL
+         =================================================================== -->
+    <main class="main-area">
+      <div class="main-container">
+        <div class="mobile-topbar">
+          <span style="font-weight:800;font-size:14px;letter-spacing:0.6px;">SIGHIL · Saneamiento Hídrico</span>
+          <button type="button" id="btnMobileMenu" class="mobile-menu-btn">Menú</button>
+        </div>
+
+        <!-- VISTA ACTIVA: PLANIFICACIÓN Y METAS -->
+        <div id="viewPlanificacionMetas">
+          <header class="page-header">
+            <div>
+              <div class="breadcrumb">SIGHIL · Saneamiento Hídrico · Planificación y metas</div>
+              <h1 class="page-title">Plan de Priorización de Atención de Cuerpos de Agua 2026</h1>
+              <p class="page-subtitle">Alcaldía de Caracas · Instituto Municipal de Gestión de Riesgo y Administración de Desastres (IMGRAD)</p>
+            </div>
+            <div class="header-meta">
+              <span class="meta-tag"><strong>Edición:</strong> Versión Noviembre</span>
+              <span class="meta-tag"><strong>Cobertura:</strong> Anual + 4 Trimestres</span>
+            </div>
+          </header>
+
+          <!-- 1. RESUMEN GENERAL ANUAL -->
+          <section class="section-card" aria-labelledby="resumen-anual-title">
+            <div class="section-head">
+              <h2 id="resumen-anual-title" class="section-title">Resumen General Anual · Total Planificado 2026</h2>
+              <span class="section-desc">Consolidado anual de priorización, atención física y población beneficiada prevista</span>
+            </div>
+
+            <div class="categories-grid">
+              <!-- Categoría 1: Priorizados -->
+              <div class="cat-box">
+                <div class="cat-box-header priorizados">
+                  <span>Priorización Prevista</span>
+                  <span>Unidades</span>
+                </div>
+                <div class="cat-metrics">
+                  <div class="metric-row highlight">
+                    <span class="metric-label">Cuerpos de Agua</span>
+                    <span class="metric-value">885</span>
+                  </div>
+                  <div class="metric-row">
+                    <span class="metric-label">Ríos</span>
+                    <span class="metric-value">5</span>
+                  </div>
+                  <div class="metric-row">
+                    <span class="metric-label">Quebradas</span>
+                    <span class="metric-value">390</span>
+                  </div>
+                  <div class="metric-row">
+                    <span class="metric-label">Torrenteras</span>
+                    <span class="metric-value">490</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Categoría 2: Atención -->
+              <div class="cat-box">
+                <div class="cat-box-header atencion">
+                  <span>Atención Prevista</span>
+                  <span>Metas Físicas</span>
+                </div>
+                <div class="cat-metrics">
+                  <div class="metric-row">
+                    <span class="metric-label">Acarreo</span>
+                    <span class="metric-value">34.281<span class="metric-unit">m³</span></span>
+                  </div>
+                  <div class="metric-row">
+                    <span class="metric-label">Acopio</span>
+                    <span class="metric-value">25.420<span class="metric-unit">m³</span></span>
+                  </div>
+                  <div class="metric-row">
+                    <span class="metric-label">Desmalezamiento</span>
+                    <span class="metric-value">359.718<span class="metric-unit">m²</span></span>
+                  </div>
+                  <div class="metric-row">
+                    <span class="metric-label">Rastrillado</span>
+                    <span class="metric-value">393.185<span class="metric-unit">m²</span></span>
+                  </div>
+                  <div class="metric-row">
+                    <span class="metric-label">Distancia</span>
+                    <span class="metric-value">161.355<span class="metric-unit">m</span></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Categoría 3: Beneficiados -->
+              <div class="cat-box">
+                <div class="cat-box-header beneficiados">
+                  <span>Beneficiados Previstos</span>
+                  <span>Alcance Social</span>
+                </div>
+                <div class="cat-metrics">
+                  <div class="metric-row highlight">
+                    <span class="metric-label">Personas</span>
+                    <span class="metric-value">410.396</span>
+                  </div>
+                  <div class="metric-row">
+                    <span class="metric-label">Familias</span>
+                    <span class="metric-value">216.652</span>
+                  </div>
+                  <div class="metric-row">
+                    <span class="metric-label">Viviendas</span>
+                    <span class="metric-value">82.241</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. TARJETAS INTERACTIVAS TRIMESTRALES -->
+          <section class="section-card" aria-labelledby="trimestres-title">
+            <div class="section-head">
+              <h2 id="trimestres-title" class="section-title">Programación Trimestral Interactiva (2026)</h2>
+              <span class="section-desc">Haga clic en cualquier trimestre para inspeccionar su desglose parroquial, metas y cuerpos de agua</span>
+            </div>
+
+            <div id="quartersGrid" class="quarters-grid"></div>
+          </section>
+
+          <!-- 3. PANEL DE DETALLE TRIMESTRAL -->
+          <section id="detailPanel" class="detail-panel" aria-live="polite">
+            <div class="detail-topbar">
+              <div>
+                <h2 id="detailTitle" class="detail-title">Detalle Trimestral</h2>
+                <p id="detailSubtitle" class="detail-subtitle">Desglose por parroquia, metas físicas, beneficiados y cuerpos de agua priorizados</p>
+              </div>
+              <div class="detail-actions-bar">
+                <div id="quarterSwitcher" class="q-switcher" role="tablist" aria-label="Alternar trimestre"></div>
+                <button
+                  type="button"
+                  id="btnEditQuarter"
+                  class="btn-edit-quarter"
+                  title="Abrir ventana de edición para el trimestre seleccionado"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                  </svg>
+                  <span>Editar planificación trimestral</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Metas de Actividad y Beneficiados del Trimestre -->
+            <div id="detailSummaryStrip" class="detail-summary-strip"></div>
+
+            <!-- Dos columnas: Tabla Parroquial + Listado de Cuerpos de Agua -->
+            <div class="detail-grid-2">
+              <div>
+                <div class="subblock-title">
+                  <span>Cuerpos de Agua Priorizados por Parroquia</span>
+                  <span id="parroquiaCountBadge" class="section-desc"></span>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Parroquia</th>
+                        <th class="num">Río</th>
+                        <th class="num">Quebrada</th>
+                        <th class="num">Torrentera</th>
+                        <th class="num">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody id="parroquiaTableBody"></tbody>
+                    <tfoot id="parroquiaTableFoot"></tfoot>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <div class="subblock-title">
+                  <span>Cuerpos de Agua Priorizados por Parroquia</span>
+                  <span id="cuerposFilterCount" class="section-desc"></span>
+                </div>
+
+                <div class="cuerpos-toolbar">
+                  <input
+                    type="text"
+                    id="cuerpoSearchInput"
+                    class="filter-input"
+                    placeholder="Buscar quebrada, torrentera o parroquia..."
+                    aria-label="Buscar cuerpo de agua o parroquia"
+                  />
+                  <select
+                    id="parroquiaFilterSelect"
+                    class="filter-select"
+                    aria-label="Filtrar por parroquia"
+                  >
+                    <option value="">Todas las parroquias</option>
+                  </select>
+                </div>
+
+                <div id="cuerposListContainer" class="cuerpos-list"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- VISTA DESTINO EN CONSTRUCCIÓN: EDICIÓN TRIMESTRAL -->
+        <div id="viewEditQuarter" class="edit-shell" style="display:none;" aria-live="polite">
+          <div class="edit-header">
+            <div>
+              <span class="edit-badge">Ventana de edición · Módulo en desarrollo</span>
+              <h2 id="editQuarterTitle" class="page-title">Editar Planificación Trimestral</h2>
+              <p id="editQuarterSubtitle" class="page-subtitle">Preparado para la edición de metas físicas, beneficiados y cuerpos priorizados por parroquia</p>
+            </div>
+            <button type="button" id="btnBackFromEdit" class="btn-back-detail">
+              <span>← Volver al detalle trimestral</span>
+            </button>
+          </div>
+
+          <p style="font-size:13.5px;color:var(--text-secondary);">
+            Esta vista representa la nueva ventana destino vinculada al trimestre seleccionado. En la siguiente fase aquí se habilitarán los formularios editables para modificar cantidades por parroquia, actividades previstas y listado de cuerpos de agua.
+          </p>
+
+          <div id="editQuarterContextGrid" class="edit-preview-grid"></div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;">
+            <button type="button" id="btnBackFromEditBottom" class="btn-back-detail">
+              <span>← Regresar a Planificación y metas</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- VISTA ALTERNA PARA OTROS SUBMENÚS DE LA DEMO -->
+        <div id="viewAltPlaceholder" class="alt-view-box" style="display:none;">
+          <div class="breadcrumb" id="altBreadcrumb">SIGHIL · Saneamiento Hídrico</div>
+          <h2 id="altTitle">Sección en vista previa</h2>
+          <p id="altDescription">Esta vista previa está centrada en <strong>Planificación y metas</strong>. Puede regresar en cualquier momento para revisar los datos trimestrales de 2026.</p>
+          <button type="button" id="btnBackToPlan" class="btn-return">Volver a Planificación y metas</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         DATOS DEL PLAN DE PRIORIZACIÓN DE ATENCIÓN DE CUERPOS DE AGUA 2026
+         (Fuente: Láminas General y 1er a 4to Trimestre — Versión Noviembre)
+         ===================================================================== */
+      const PLAN_TRIMESTRES = [
+        {
+          id: "T1",
+          nombreCorto: "1er Trimestre",
+          titulo: "1er Trimestre · Enero – Febrero – Marzo",
+          meses: "Enero – Febrero – Marzo",
+          cuerposTotal: 238,
+          riosTotal: 3,
+          quebradasTotal: 120,
+          torrenterasTotal: 115,
+          atencion: {
+            acarreo: "4.973 m³",
+            acopio: "5.586 m³",
+            desmalezamiento: "38.985 m²",
+            rastrillado: "49.693 m²",
+            distancia: "71.067 m"
+          },
+          beneficiados: {
+            personas: "51.168",
+            familias: "34.112",
+            viviendas: "11.571"
+          },
+          parroquias: [
+            { parroquia: "SUCRE", rio: 0, quebrada: 21, torrentera: 35, total: 56 },
+            { parroquia: "ANTÍMANO", rio: 0, quebrada: 35, torrentera: 12, total: 47 },
+            { parroquia: "MACARAO", rio: 3, quebrada: 18, torrentera: 21, total: 42 },
+            { parroquia: "COCHE", rio: 0, quebrada: 9, torrentera: 10, total: 19 },
+            { parroquia: "LA VEGA", rio: 0, quebrada: 10, torrentera: 8, total: 18 },
+            { parroquia: "EL VALLE", rio: 0, quebrada: 6, torrentera: 9, total: 15 },
+            { parroquia: "LA PASTORA", rio: 0, quebrada: 6, torrentera: 5, total: 11 },
+            { parroquia: "CARICUAO", rio: 0, quebrada: 3, torrentera: 3, total: 6 },
+            { parroquia: "ALTAGRACIA", rio: 0, quebrada: 3, torrentera: 2, total: 5 },
+            { parroquia: "EL PARAÍSO", rio: 0, quebrada: 2, torrentera: 2, total: 4 },
+            { parroquia: "SAN BERNARDINO", rio: 0, quebrada: 2, torrentera: 1, total: 3 },
+            { parroquia: "SANTA ROSALÍA", rio: 0, quebrada: 1, torrentera: 2, total: 3 },
+            { parroquia: "SAN JUAN", rio: 0, quebrada: 1, torrentera: 1, total: 2 },
+            { parroquia: "EL RECREO", rio: 0, quebrada: 2, torrentera: 0, total: 2 },
+            { parroquia: "SAN JOSÉ", rio: 0, quebrada: 1, torrentera: 0, total: 1 },
+            { parroquia: "23 DE ENERO", rio: 0, quebrada: 0, torrentera: 3, total: 3 },
+            { parroquia: "SANTA TERESA", rio: 0, quebrada: 0, torrentera: 1, total: 1 }
+          ],
+          cuerposPorParroquia: [
+            { parroquia: "ANTIMANO", cuerpos: "La Maracucha, Las Represas, Las Delicias, El Zanjón, El Mamon, La Granma, El Fraile, El Carmen, Santa Ana, El Inos, La Vencedora, Las Árnicas, El Chispero, Tres Rosas." },
+            { parroquia: "CARICUAO", cuerpos: "Cambural, La Hacienda." },
+            { parroquia: "COCHE", cuerpos: "Divino Niño, Madre María, Turmerito, Las Mayas, Plata De Mortero, Simón Rodríguez." },
+            { parroquia: "LAS PASTORA", cuerpos: "Catuche, La Toma" },
+            { parroquia: "EL VALLE", cuerpos: "El Indio, La Laguna, Bloque 13, Caroní" },
+            { parroquia: "LA CANDELARIA", cuerpos: "Catuche" },
+            { parroquia: "MACARAO", cuerpos: "Agua China, Los Gochos, El Mamon, El Volcán, Los Pinos, El Caracol, Canal de Piedra, Nueva Era, Guanábano 2, Los Unidos." },
+            { parroquia: "SAN BERNARDINO", cuerpos: "Anauco" },
+            { parroquia: "SAN JOSÉ", cuerpos: "Caraballo" },
+            { parroquia: "SAN JUAN", cuerpos: "La Soledad" },
+            { parroquia: "SUCRE", cuerpos: "El Limón, Agua Salada, Guamacho, Araguaney, La Cruz, Luis Martinez, Paso Malo, Primera Entrada, Mariscal Sucre, Carabobo, Agua Salada, La Pica, José Gregorio, La Primavera, Las Casitas, Cambural, El Futuro, Vuelta La Gallera, La Cabuya, 19 De Abril, Cola de Pato, El Jabillo, Fuerza Del Futuro, Tanque I,II,III, Gual España, La Llanera, Mariano García, El Progreso, San José, Puma Rosa." },
+            { parroquia: "EL PARAÍSO", cuerpos: "Anaconda, Vista Hermosa II, La Yaguara." },
+            { parroquia: "EL RECREO", cuerpos: "Los García" },
+            { parroquia: "LA VEGA", cuerpos: "Juan Teherán, Paramaconi, Ali Primera." }
+          ]
+        },
+        {
+          id: "T2",
+          nombreCorto: "2do Trimestre",
+          titulo: "2do Trimestre · Abril – Mayo – Junio",
+          meses: "Abril – Mayo – Junio",
+          cuerposTotal: 215,
+          riosTotal: 1,
+          quebradasTotal: 90,
+          torrenterasTotal: 125,
+          atencion: {
+            acarreo: "2.574 m³",
+            acopio: "1.361 m³",
+            desmalezamiento: "51.777 m²",
+            rastrillado: "50.675 m²",
+            distancia: "52.146 m"
+          },
+          beneficiados: {
+            personas: "124.817",
+            familias: "65.518",
+            viviendas: "24.701"
+          },
+          parroquias: [
+            { parroquia: "ANTIMANO", rio: 0, quebrada: 12, torrentera: 12, total: 4 },
+            { parroquia: "CARICUAO", rio: 0, quebrada: 4, torrentera: 5, total: 5 },
+            { parroquia: "COCHE", rio: 0, quebrada: 3, torrentera: 7, total: 5 },
+            { parroquia: "LAS PASTORA", rio: 0, quebrada: 5, torrentera: 1, total: 7 },
+            { parroquia: "EL VALLE", rio: 0, quebrada: 3, torrentera: 5, total: 4 },
+            { parroquia: "SANTA ROSALIA", rio: 0, quebrada: 1, torrentera: 3, total: 0 },
+            { parroquia: "MACARAO", rio: 0, quebrada: 9, torrentera: 10, total: 3 },
+            { parroquia: "SAN BERNARDINO", rio: 0, quebrada: 13, torrentera: 0, total: 4 },
+            { parroquia: "SAN JOSE", rio: 0, quebrada: 7, torrentera: 0, total: 1 },
+            { parroquia: "SAN JUAN", rio: 0, quebrada: 4, torrentera: 6, total: 5 },
+            { parroquia: "SUCRE", rio: 0, quebrada: 20, torrentera: 72, total: 20 },
+            { parroquia: "EL PARAISO", rio: 0, quebrada: 3, torrentera: 3, total: 5 },
+            { parroquia: "EL RECREO", rio: 0, quebrada: 4, torrentera: 1, total: 3 },
+            { parroquia: "LA CANDELARIA", rio: 0, quebrada: 1, torrentera: 0, total: 1 },
+            { parroquia: "LA VEGA", rio: 0, quebrada: 1, torrentera: 0, total: 1 }
+          ],
+          cuerposPorParroquia: [
+            { parroquia: "ANTIMANO", cuerpos: "12 De Octubre, Buena Vista, La Paz, La Sequía, Las Árnicas, La Granma, La Ventana, El Algodonal, El Mamon, Las Delicias, El Manguito, Las Represas, La Maracucha, Los Monstruos, El Zanjón, La 60, Desedrenador La Represa, Miranda, Bucare, El Chispero." },
+            { parroquia: "CARICUAO", cuerpos: "El Mamon, La Gran Parada, Caricuao, Che Guevara, Cambural, La Hacienda, El Yaguaal, Ud4." },
+            { parroquia: "COCHE", cuerpos: "Madre María, Ciudad Tablita, Divino Niño, Mortero, Metropolitano II, La Laguna, 21 De Julio, El Refugio, Turmerito." },
+            { parroquia: "LAS PASTORA", cuerpos: "La Vaquera, Catuche, Tamajal, Belen." },
+            { parroquia: "EL VALLE", cuerpos: "El Indio, La Ceíbita, La Laguna, Vengas, Tamanaco, Bloque 13 Del Valle, El Chaparral." },
+            { parroquia: "SANTA ROSALIA", cuerpos: "La Vereda, Socorro, Los Alpes, 1° de Mayo." },
+            { parroquia: "MACARAO", cuerpos: "Los Pinos, Agua China, Arizona I-II-III, Bloqie 3 de Kennedy, Escaleras 5 De Julio, Guanabano, El Volcan, Santa Cruz, 5 de Mayo, Los Angelinos, Bloque 5 de Kennedy, Los Mujicas, Guarena." },
+            { parroquia: "SAN BERNARDINO", cuerpos: "Los Erasos, Gamboa, Anauco, Las Beatas" },
+            { parroquia: "SAN JOSÉ", cuerpos: "Cotiza, Jose Gregorio, Caraballo." },
+            { parroquia: "SAN JUAN", cuerpos: "Las Locas I-II-III-IV, 7 de Septiembre, 5 Mayo, Cajigal, La Prospera" },
+            { parroquia: "SUCRE", cuerpos: "El Limon, El Prado, Nuevo Día, Luis Martinez, Araguaney, 1era Pasarela, 19 de Abril, Manga Jova, Mary, Manantiales, Alta Vista, Los Cauchos, Los Mangos, Juan Garcia, Las Ruinas, Genove, Greogorio Rangel, La Jefatura, Erika, Los Cedritos, Mata De Caña, Renacer, La Mata, La Caña, La Pastora, Fiat, Ojo De Agua, Paramaconi, Puma Rosa, Punta Brava, San Antonio, El Mop, La Callecita, Andres Eloy Blanco, El Guasimo, Taparita, Pedro Elias Guitierrez, El Nazareno, Los Gochos, Yosvi, 2da Pasarela, Agua Salada, Saez, El Porvenir, El Saman, El Topo, Mulatal I, El Elevado, La Cruz, La Llanera, La Pica, Coromoto, San Onofre, El Manantial, Pichera, La Chapa, El Paso, Manuel Huerta, Planta Cantina, La Victoria, Calle C, La Cabulla, La Torre, Las Casitas, La Tercera De Las Casita, La Bolivariana, Santa Elena, Ruben Mariño, Segunda Entrada De La Autopista, Cajuro, Federico Quiroz." },
+            { parroquia: "EL PARAÍSO", cuerpos: "La Quebradita, Altos Del Pinar, Las Piñas, 21 de Julio, La Anaconda" },
+            { parroquia: "EL RECREO", cuerpos: "Honda, Chacaito, Chapellín, Lazareto." },
+            { parroquia: "LA CANDELARIA", cuerpos: "Catuche." },
+            { parroquia: "LA VEGA", cuerpos: "Juan Teherán" }
+          ]
+        },
+        {
+          id: "T3",
+          nombreCorto: "3er Trimestre",
+          titulo: "3er Trimestre · Julio – Agosto – Septiembre",
+          meses: "Julio – Agosto – Septiembre",
+          cuerposTotal: 217,
+          riosTotal: 2,
+          quebradasTotal: 90,
+          torrenterasTotal: 125,
+          atencion: {
+            acarreo: "6.300 m³",
+            acopio: "5.116 m³",
+            desmalezamiento: "84.121 m²",
+            rastrillado: "85.922 m²",
+            distancia: "79.490 m"
+          },
+          beneficiados: {
+            personas: "109.594",
+            familias: "48.904",
+            viviendas: "21.468"
+          },
+          parroquias: [
+            { parroquia: "ANTIMANO", rio: 0, quebrada: 27, torrentera: 13, total: 40 },
+            { parroquia: "ALTAGRACIA", rio: 0, quebrada: 1, torrentera: 0, total: 1 },
+            { parroquia: "CARICUAO", rio: 0, quebrada: 0, torrentera: 5, total: 5 },
+            { parroquia: "COCHE", rio: 1, quebrada: 3, torrentera: 7, total: 11 },
+            { parroquia: "EL VALLE", rio: 0, quebrada: 2, torrentera: 3, total: 5 },
+            { parroquia: "MACARAO", rio: 0, quebrada: 10, torrentera: 10, total: 20 },
+            { parroquia: "SAN BERNARDINO", rio: 0, quebrada: 4, torrentera: 0, total: 4 },
+            { parroquia: "LA PASTORA", rio: 0, quebrada: 10, torrentera: 1, total: 1 },
+            { parroquia: "SAN JOSÉ", rio: 0, quebrada: 1, torrentera: 0, total: 1 },
+            { parroquia: "SANTA ROSALIA", rio: 0, quebrada: 2, torrentera: 2, total: 4 },
+            { parroquia: "SUCRE", rio: 0, quebrada: 22, torrentera: 74, total: 96 },
+            { parroquia: "EL PARAÍSO", rio: 0, quebrada: 4, torrentera: 4, total: 8 },
+            { parroquia: "EL RECREO", rio: 0, quebrada: 3, torrentera: 0, total: 3 },
+            { parroquia: "SAN JUAN", rio: 0, quebrada: 0, torrentera: 5, total: 5 },
+            { parroquia: "SAN PEDRO", rio: 1, quebrada: 0, torrentera: 0, total: 1 },
+            { parroquia: "LA VEGA", rio: 0, quebrada: 1, torrentera: 1, total: 1 }
+          ],
+          cuerposPorParroquia: [
+            { parroquia: "ANTIMANO", cuerpos: "12 De Octubre, El Algodonal, La Maracucha, Montalbancito, El Manguito, El Zanjón, La Granma, La Mosther, Las Delicias, La Vencedora, Jaula de King Kong, San Rafael, El Inos, La 60, Buena Vista, La Sequia, El Chispero, Tres Rosas, Bucare, Miranda, Santa Ana, Hierba Nueva, Las Arnicas." },
+            { parroquia: "CARICUAO", cuerpos: "UD4, Bloque 28 UD2, UD9 Ruiz Pineda, 19 De Abril." },
+            { parroquia: "COCHE", cuerpos: "Madre María, Turmerito, Mortero, Ciudad Tablita, El Refugio, Divino Niño, Simón Rodriguez, Turmerito." },
+            { parroquia: "EL VALLE", cuerpos: "Vengas, El Indio, La Laguna, Bloque 13 del valle, Caroni." },
+            { parroquia: "MACARAO", cuerpos: "Los Angelinos, Los Mújica, Los Pinos, Agua China, 5 De Mayo, Canal de Piedra, Nueva Era, Santa Cruz, Los Gochos, El Mamon, Los Unidos, El Guanábano 2, El Caracol 2" },
+            { parroquia: "SAN BERNARDINO", cuerpos: "Gamboa, Las Beatas, Los Erazo, Anauco." },
+            { parroquia: "SAN JOSÉ", cuerpos: "Cotiza" },
+            { parroquia: "SAN JUAN", cuerpos: "Los Locas I Y II, 7 De Septiembre, 5 De Mayo, La Soledad." },
+            { parroquia: "SUCRE", cuerpos: "Caroata, La Coromoto, Santa Elena, Los Compadres, Araguaney, Cajuro, El Guasimo, El Mop, La Callecita, La Cruz, Punta Brava, San Antonio, San Onofre, El Topo, La Pica, Luis Martínez, Taparita, El Samán, Blandín, La Cruz, Cola De Pato, Mariscal Sucre, Carabobo, Las Casitas, Puma Rosa, La Cabuya, Cambural, Vuelta la Gallera, El Jabillo, Mariano García, Tanque I,II,III, Manga Joba, Agua Salada, El Progreso, San José, Los Cauchos, Alta Vista, Manantiales, El Elevado, Mulatal I, La Chapa, El Paso, Manuel Huerta, Planta Cantina, Cajuro, Federico Quiroz, El Porvenir, Juan García, Los Mangos I, Las Ruinas, Genove, Gregorio Rangel, La Jefatura." },
+            { parroquia: "EL PARAÍSO", cuerpos: "La Quebradita, La Yaguara, Altos Del Pinar, La Montañita, Las Piñas, Vista Hermosa II, 21 De Julio." },
+            { parroquia: "EL RECREO", cuerpos: "Honda, Canoas, Las Garcias." },
+            { parroquia: "LA VEGA", cuerpos: "Juan Teherán, Paramaconi I, Las Parcelas." },
+            { parroquia: "SANTA ROSALIA", cuerpos: "Anauco, Santa Eduvigis, 1ero de Mayo." },
+            { parroquia: "SAN PEDRO", cuerpos: "Rio Guaire" },
+            { parroquia: "ALTGRACIA", cuerpos: "Catuche." }
+          ]
+        },
+        {
+          id: "T4",
+          nombreCorto: "4to Trimestre",
+          titulo: "4to Trimestre · Octubre – Noviembre – Diciembre",
+          meses: "Octubre – Noviembre – Diciembre",
+          cuerposTotal: 215,
+          riosTotal: 1,
+          quebradasTotal: 90,
+          torrenterasTotal: 125,
+          atencion: {
+            acarreo: "2.574 m³",
+            acopio: "1.361 m³",
+            desmalezamiento: "51.777 m²",
+            rastrillado: "50.675 m²",
+            distancia: "52.146 m"
+          },
+          beneficiados: {
+            personas: "124.817",
+            familias: "65.518",
+            viviendas: "24.701"
+          },
+          parroquias: [
+            { parroquia: "ANTIMANO", rio: 0, quebrada: 12, torrentera: 12, total: 4 },
+            { parroquia: "CARICUAO", rio: 0, quebrada: 4, torrentera: 5, total: 5 },
+            { parroquia: "COCHE", rio: 0, quebrada: 3, torrentera: 7, total: 5 },
+            { parroquia: "LAS PASTORA", rio: 0, quebrada: 5, torrentera: 1, total: 7 },
+            { parroquia: "EL VALLE", rio: 0, quebrada: 3, torrentera: 5, total: 4 },
+            { parroquia: "SANTA ROSALIA", rio: 0, quebrada: 1, torrentera: 3, total: 0 },
+            { parroquia: "MACARAO", rio: 0, quebrada: 9, torrentera: 10, total: 3 },
+            { parroquia: "SAN BERNARDINO", rio: 0, quebrada: 13, torrentera: 0, total: 4 },
+            { parroquia: "SAN JOSE", rio: 0, quebrada: 7, torrentera: 0, total: 1 },
+            { parroquia: "SAN JUAN", rio: 0, quebrada: 4, torrentera: 6, total: 5 },
+            { parroquia: "SUCRE", rio: 0, quebrada: 20, torrentera: 72, total: 20 },
+            { parroquia: "EL PARAISO", rio: 0, quebrada: 3, torrentera: 3, total: 5 },
+            { parroquia: "EL RECREO", rio: 0, quebrada: 4, torrentera: 1, total: 3 },
+            { parroquia: "LA CANDELARIA", rio: 0, quebrada: 1, torrentera: 0, total: 1 },
+            { parroquia: "LA VEGA", rio: 0, quebrada: 1, torrentera: 0, total: 1 }
+          ],
+          cuerposPorParroquia: [
+            { parroquia: "ANTIMANO", cuerpos: "12 De Octubre, Buena Vista, La Paz, La Sequía, Las Árnicas, La Granma, La Ventana, El Algodonal, El Mamon, Las Delicias, El Manguito, Las Represas, La Maracucha, Los Monstruos, El Zanjón, La 60, Desedrenador La Represa, Miranda, Bucare, El Chispero." },
+            { parroquia: "CARICUAO", cuerpos: "El Mamon, La Gran Parada, Caricuao, Che Guevara, Cambural, La Hacienda, El Yaguaal, Ud4." },
+            { parroquia: "COCHE", cuerpos: "Madre María, Ciudad Tablita, Divino Niño, Mortero, Metropolitano II, La Laguna, 21 De Julio, El Refugio, Turmerito." },
+            { parroquia: "LAS PASTORA", cuerpos: "La Vaquera, Catuche, Tamajal, Belen." },
+            { parroquia: "EL VALLE", cuerpos: "El Indio, La Ceíbita, La Laguna, Vengas, Tamanaco, Bloque 13 Del Valle, El Chaparral." },
+            { parroquia: "SANTA ROSALIA", cuerpos: "La Vereda, Socorro, Los Alpes, 1° de Mayo." },
+            { parroquia: "MACARAO", cuerpos: "Los Pinos, Agua China, Arizona I-II-III, Bloqie 3 de Kennedy, Escaleras 5 De Julio, Guanabano, El Volcan, Santa Cruz, 5 de Mayo, Los Angelinos, Bloque 5 de Kennedy, Los Mujicas, Guarena." },
+            { parroquia: "SAN BERNARDINO", cuerpos: "Los Erasos, Gamboa, Anauco, Las Beatas" },
+            { parroquia: "SAN JOSÉ", cuerpos: "Cotiza, Jose Gregorio, Caraballo." },
+            { parroquia: "SAN JUAN", cuerpos: "Las Locas I-II-III-IV, 7 de Septiembre, 5 Mayo, Cajigal, La Prospera" },
+            { parroquia: "SUCRE", cuerpos: "El Limon, El Prado, Nuevo Día, Luis Martinez, Araguaney, 1era Pasarela, 19 de Abril, Manga Jova, Mary, Manantiales, Alta Vista, Los Cauchos, Los Mangos, Juan Garcia, Las Ruinas, Genove, Greogorio Rangel, La Jefatura, Erika, Los Cedritos, Mata De Caña, Renacer, La Mata, La Caña, La Pastora, Fiat, Ojo De Agua, Paramaconi, Puma Rosa, Punta Brava, San Antonio, El Mop, La Callecita, Andres Eloy Blanco, El Guasimo, Taparita, Pedro Elias Guitierrez, El Nazareno, Los Gochos, Yosvi, 2da Pasarela, Agua Salada, Saez, El Porvenir, El Saman, El Topo, Mulatal I, El Elevado, La Cruz, La Llanera, La Pica, Coromoto, San Onofre, El Manantial, Pichera, La Chapa, El Paso, Manuel Huerta, Planta Cantina, La Victoria, Calle C, La Cabulla, La Torre, Las Casitas, La Tercera De Las Casita, La Bolivariana, Santa Elena, Ruben Mariño, Segunda Entrada De La Autopista, Cajuro, Federico Quiroz." },
+            { parroquia: "EL PARAÍSO", cuerpos: "La Quebradita, La Yaguara, Altos Del Pinar, La Montañita, Las Piñas, Vista Hermosa II, 21 De Julio." },
+            { parroquia: "EL RECREO", cuerpos: "Honda, Canoas, Las Garcias." },
+            { parroquia: "LA CANDELARIA", cuerpos: "Catuche." },
+            { parroquia: "LA VEGA", cuerpos: "Juan Teherán" }
+          ]
+        }
+      ];
+
+      /* =====================================================================
+         ESTADO Y REFERENCIAS DEL DOM
+         ===================================================================== */
+      let selectedQuarterId = "T1";
+
+      const quartersGrid = document.getElementById("quartersGrid");
+      const quarterSwitcher = document.getElementById("quarterSwitcher");
+      const detailPanel = document.getElementById("detailPanel");
+      const detailTitle = document.getElementById("detailTitle");
+      const detailSubtitle = document.getElementById("detailSubtitle");
+      const detailSummaryStrip = document.getElementById("detailSummaryStrip");
+      const parroquiaTableBody = document.getElementById("parroquiaTableBody");
+      const parroquiaTableFoot = document.getElementById("parroquiaTableFoot");
+      const parroquiaCountBadge = document.getElementById("parroquiaCountBadge");
+      const cuerpoSearchInput = document.getElementById("cuerpoSearchInput");
+      const parroquiaFilterSelect = document.getElementById("parroquiaFilterSelect");
+      const cuerposListContainer = document.getElementById("cuerposListContainer");
+      const cuerposFilterCount = document.getElementById("cuerposFilterCount");
+
+      const viewPlanificacionMetas = document.getElementById("viewPlanificacionMetas");
+      const viewEditQuarter = document.getElementById("viewEditQuarter");
+      const editQuarterTitle = document.getElementById("editQuarterTitle");
+      const editQuarterSubtitle = document.getElementById("editQuarterSubtitle");
+      const editQuarterContextGrid = document.getElementById("editQuarterContextGrid");
+      const btnEditQuarter = document.getElementById("btnEditQuarter");
+      const btnBackFromEdit = document.getElementById("btnBackFromEdit");
+      const btnBackFromEditBottom = document.getElementById("btnBackFromEditBottom");
+      const viewAltPlaceholder = document.getElementById("viewAltPlaceholder");
+      const altBreadcrumb = document.getElementById("altBreadcrumb");
+      const altTitle = document.getElementById("altTitle");
+      const btnBackToPlan = document.getElementById("btnBackToPlan");
+
+      const sidebar = document.getElementById("sidebar");
+      const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+      const btnMobileMenu = document.getElementById("btnMobileMenu");
+
+      function getQuarterById(id) {
+        return PLAN_TRIMESTRES.find((q) => q.id === id) || PLAN_TRIMESTRES[0];
+      }
+
+      /* =====================================================================
+         RENDERIZADO DE TARJETAS TRIMESTRALES
+         ===================================================================== */
+      function renderQuarterCards() {
+        quartersGrid.innerHTML = PLAN_TRIMESTRES.map((q) => {
+          const isSelected = q.id === selectedQuarterId;
+          return `
+            <div
+              class="quarter-card ${isSelected ? "selected" : ""}"
+              role="button"
+              tabindex="0"
+              data-quarter-id="${q.id}"
+              aria-pressed="${isSelected}"
+            >
+              <div>
+                <div class="q-top">
+                  <div>
+                    <span class="q-badge">${q.nombreCorto}</span>
+                    <div class="q-months">${q.meses}</div>
+                  </div>
+                  <div class="q-total-cuerpos">
+                    <div class="q-total-num">${q.cuerposTotal}</div>
+                    <div class="q-total-lbl">Cuerpos</div>
+                  </div>
+                </div>
+
+                <div class="q-mini-list">
+                  <div class="q-mini-row">
+                    <span>Ríos / Queb. / Torr.</span>
+                    <strong>${q.riosTotal} / ${q.quebradasTotal} / ${q.torrenterasTotal}</strong>
+                  </div>
+                  <div class="q-mini-row">
+                    <span>Acarreo / Acopio</span>
+                    <strong>${q.atencion.acarreo} · ${q.atencion.acopio}</strong>
+                  </div>
+                  <div class="q-mini-row">
+                    <span>Desmal. / Rastr.</span>
+                    <strong>${q.atencion.desmalezamiento} · ${q.atencion.rastrillado}</strong>
+                  </div>
+                  <div class="q-mini-row">
+                    <span>Distancia</span>
+                    <strong>${q.atencion.distancia}</strong>
+                  </div>
+                  <div class="q-mini-row">
+                    <span>Personas / Viv.</span>
+                    <strong>${q.beneficiados.personas} · ${q.beneficiados.viviendas}</strong>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" class="q-cta-btn" data-open-detail="${q.id}">
+                Ver detalle trimestral
+              </button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      /* =====================================================================
+         RENDERIZADO DEL SWITCHER Y RESUMEN DEL TRIMESTRE SELECCIONADO
+         ===================================================================== */
+      function renderQuarterSwitcher() {
+        quarterSwitcher.innerHTML = PLAN_TRIMESTRES.map((q) => `
+          <button
+            type="button"
+            class="q-switch-btn ${q.id === selectedQuarterId ? "active" : ""}"
+            data-quarter-id="${q.id}"
+          >
+            ${q.nombreCorto}
+          </button>
+        `).join("");
+      }
+
+      function renderDetailSummary(q) {
+        detailTitle.textContent = `Detalle de Planificación — ${q.titulo}`;
+        detailSubtitle.textContent = `Priorización: ${q.cuerposTotal} cuerpos de agua (${q.riosTotal} ríos, ${q.quebradasTotal} quebradas, ${q.torrenterasTotal} torrenteras)`;
+
+        detailSummaryStrip.innerHTML = `
+          <div class="summary-subcard">
+            <h4>Priorizados del Trimestre</h4>
+            <div class="kv-list">
+              <div class="kv-item"><span>Cuerpos de Agua</span><span>${q.cuerposTotal}</span></div>
+              <div class="kv-item"><span>Ríos</span><span>${q.riosTotal}</span></div>
+              <div class="kv-item"><span>Quebradas</span><span>${q.quebradasTotal}</span></div>
+              <div class="kv-item"><span>Torrenteras</span><span>${q.torrenterasTotal}</span></div>
+            </div>
+          </div>
+
+          <div class="summary-subcard">
+            <h4>Atención Prevista del Trimestre</h4>
+            <div class="kv-list">
+              <div class="kv-item"><span>Acarreo</span><span>${q.atencion.acarreo}</span></div>
+              <div class="kv-item"><span>Acopio</span><span>${q.atencion.acopio}</span></div>
+              <div class="kv-item"><span>Desmalezamiento</span><span>${q.atencion.desmalezamiento}</span></div>
+              <div class="kv-item"><span>Rastrillado</span><span>${q.atencion.rastrillado}</span></div>
+              <div class="kv-item"><span>Distancia</span><span>${q.atencion.distancia}</span></div>
+            </div>
+          </div>
+
+          <div class="summary-subcard">
+            <h4>Beneficiados Previstos del Trimestre</h4>
+            <div class="kv-list">
+              <div class="kv-item"><span>Personas</span><span>${q.beneficiados.personas}</span></div>
+              <div class="kv-item"><span>Familias</span><span>${q.beneficiados.familias}</span></div>
+              <div class="kv-item"><span>Viviendas</span><span>${q.beneficiados.viviendas}</span></div>
+            </div>
+          </div>
+        `;
+      }
+
+      /* =====================================================================
+         RENDERIZADO DE TABLA PARROQUIAL Y LISTADO DE CUERPOS DE AGUA
+         ===================================================================== */
+      function renderParroquiasTable(q) {
+        parroquiaCountBadge.textContent = `${q.parroquias.length} parroquias en tabla`;
+
+        let sumRio = 0;
+        let sumQueb = 0;
+        let sumTorr = 0;
+        let sumTot = 0;
+
+        parroquiaTableBody.innerHTML = q.parroquias.map((row) => {
+          sumRio += row.rio;
+          sumQueb += row.quebrada;
+          sumTorr += row.torrentera;
+          sumTot += row.total;
+          return `
+            <tr>
+              <td><strong>${row.parroquia}</strong></td>
+              <td class="num">${row.rio}</td>
+              <td class="num">${row.quebrada}</td>
+              <td class="num">${row.torrentera}</td>
+              <td class="num"><strong>${row.total}</strong></td>
+            </tr>
+          `;
+        }).join("");
+
+        parroquiaTableFoot.innerHTML = `
+          <tr>
+            <td>TOTAL TABLA</td>
+            <td class="num">${sumRio}</td>
+            <td class="num">${sumQueb}</td>
+            <td class="num">${sumTorr}</td>
+            <td class="num">${sumTot}</td>
+          </tr>
+        `;
+      }
+
+      function populateParroquiaFilter(q) {
+        const currentValue = parroquiaFilterSelect.value;
+        const options = q.cuerposPorParroquia.map((item) => item.parroquia);
+        parroquiaFilterSelect.innerHTML =
+          '<option value="">Todas las parroquias</option>' +
+          options.map((p) => `<option value="${p}">${p}</option>`).join("");
+
+        if (options.includes(currentValue)) {
+          parroquiaFilterSelect.value = currentValue;
+        } else {
+          parroquiaFilterSelect.value = "";
+        }
+      }
+
+      function renderCuerposList(q) {
+        const queryText = (cuerpoSearchInput.value || "").trim().toLowerCase();
+        const selectedParroquia = parroquiaFilterSelect.value;
+
+        const filtrados = q.cuerposPorParroquia.filter((item) => {
+          const matchesParroquia = !selectedParroquia || item.parroquia === selectedParroquia;
+          const matchesText =
+            !queryText ||
+            item.parroquia.toLowerCase().includes(queryText) ||
+            item.cuerpos.toLowerCase().includes(queryText);
+          return matchesParroquia && matchesText;
+        });
+
+        cuerposFilterCount.textContent = `${filtrados.length} ${filtrados.length === 1 ? "parroquia" : "parroquias"}`;
+
+        if (filtrados.length === 0) {
+          cuerposListContainer.innerHTML = `
+            <div class="empty-state">No se encontraron cuerpos de agua que coincidan con el filtro aplicado.</div>
+          `;
+          return;
+        }
+
+        cuerposListContainer.innerHTML = filtrados.map((item) => `
+          <div class="cuerpo-row">
+            <div class="cuerpo-parroquia">${item.parroquia}</div>
+            <div class="cuerpo-nombres">${item.cuerpos}</div>
+          </div>
+        `).join("");
+      }
+
+      function selectQuarter(quarterId, shouldScroll = false) {
+        selectedQuarterId = quarterId;
+        const q = getQuarterById(quarterId);
+
+        renderQuarterCards();
+        renderQuarterSwitcher();
+        renderDetailSummary(q);
+        renderParroquiasTable(q);
+        populateParroquiaFilter(q);
+        renderCuerposList(q);
+
+        if (shouldScroll) {
+          detailPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+
+      /* =====================================================================
+         EVENTOS INTERACTIVOS
+         ===================================================================== */
+      quartersGrid.addEventListener("click", (e) => {
+        const btnDetail = e.target.closest("[data-open-detail]");
+        if (btnDetail) {
+          selectQuarter(btnDetail.getAttribute("data-open-detail"), true);
+          return;
+        }
+        const card = e.target.closest(".quarter-card");
+        if (card) {
+          selectQuarter(card.getAttribute("data-quarter-id"), true);
+        }
+      });
+
+      quartersGrid.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          const card = e.target.closest(".quarter-card");
+          if (card) {
+            e.preventDefault();
+            selectQuarter(card.getAttribute("data-quarter-id"), true);
+          }
+        }
+      });
+
+      quarterSwitcher.addEventListener("click", (e) => {
+        const btn = e.target.closest(".q-switch-btn");
+        if (btn) {
+          selectQuarter(btn.getAttribute("data-quarter-id"), false);
+        }
+      });
+
+      cuerpoSearchInput.addEventListener("input", () => {
+        renderCuerposList(getQuarterById(selectedQuarterId));
+      });
+
+      parroquiaFilterSelect.addEventListener("change", () => {
+        renderCuerposList(getQuarterById(selectedQuarterId));
+      });
+
+      function abrirEdicionTrimestral() {
+        const q = getQuarterById(selectedQuarterId);
+        editQuarterTitle.textContent = `Edición de Planificación — ${q.titulo}`;
+        editQuarterSubtitle.textContent = `Ruta destino preparada: /saneamiento-hidrico/planificacion/editar/${q.id.toLowerCase()}`;
+
+        editQuarterContextGrid.innerHTML = `
+          <div class="edit-info-card">
+            <span>Trimestre Seleccionado</span>
+            <strong>${q.nombreCorto} (${q.meses})</strong>
+          </div>
+          <div class="edit-info-card">
+            <span>Cuerpos de Agua Planificados</span>
+            <strong>${q.cuerposTotal} (${q.riosTotal} Ríos · ${q.quebradasTotal} Quebradas · ${q.torrenterasTotal} Torrenteras)</strong>
+          </div>
+          <div class="edit-info-card">
+            <span>Metas de Atención Base</span>
+            <strong>Acarreo ${q.atencion.acarreo} · Desmal. ${q.atencion.desmalezamiento}</strong>
+          </div>
+          <div class="edit-info-card">
+            <span>Parroquias Registradas</span>
+            <strong>${q.parroquias.length} parroquias en matriz</strong>
+          </div>
+        `;
+
+        viewPlanificacionMetas.style.display = "none";
+        viewAltPlaceholder.style.display = "none";
+        viewEditQuarter.style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function volverADetalleTrimestral() {
+        viewEditQuarter.style.display = "none";
+        viewAltPlaceholder.style.display = "none";
+        viewPlanificacionMetas.style.display = "block";
+        detailPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      btnEditQuarter.addEventListener("click", abrirEdicionTrimestral);
+      btnBackFromEdit.addEventListener("click", volverADetalleTrimestral);
+      btnBackFromEditBottom.addEventListener("click", volverADetalleTrimestral);
+
+      /* Menú lateral: acordeones y navegación entre submenús */
+      document.querySelectorAll("[data-menu-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-menu-toggle");
+          const submenu = document.getElementById(targetId);
+          const chevron = btn.querySelector(".nav-chevron");
+          if (!submenu) return;
+          const isCollapsed = submenu.classList.toggle("collapsed");
+          btn.classList.toggle("parent-open", !isCollapsed);
+          if (chevron) chevron.classList.toggle("rotated", !isCollapsed);
+        });
+      });
+
+      function activarPlanificacionEnMenu() {
+        document.querySelectorAll(".sub-item-btn").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-route") === "Planificación y metas");
+        });
+        const sanParent = document.getElementById("btnSaneamientoParent");
+        const sanSub = document.getElementById("sub-saneamiento");
+        if (sanParent) {
+          sanParent.classList.add("active-module", "parent-open");
+          const chev = sanParent.querySelector(".nav-chevron");
+          if (chev) chev.classList.add("rotated");
+        }
+        if (sanSub) sanSub.classList.remove("collapsed");
+
+        viewPlanificacionMetas.style.display = "block";
+        viewEditQuarter.style.display = "none";
+        viewAltPlaceholder.style.display = "none";
+      }
+
+      document.querySelectorAll("[data-route]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const route = btn.getAttribute("data-route");
+          if (route === "Planificación y metas") {
+            activarPlanificacionEnMenu();
+          } else {
+            document.querySelectorAll(".sub-item-btn").forEach((b) => b.classList.remove("active"));
+            if (btn.classList.contains("sub-item-btn")) {
+              btn.classList.add("active");
+            }
+            const isSaneamientoSub = btn.closest("#sub-saneamiento") !== null;
+            altBreadcrumb.textContent = isSaneamientoSub
+              ? `SIGHIL · Saneamiento Hídrico · ${route}`
+              : `SIGHIL · ${route}`;
+            altTitle.textContent = `${route} (Vista previa)`;
+            viewPlanificacionMetas.style.display = "none";
+            viewEditQuarter.style.display = "none";
+            viewAltPlaceholder.style.display = "block";
+          }
+
+          if (window.innerWidth <= 820) {
+            sidebar.classList.remove("open");
+            sidebarBackdrop.classList.remove("open");
+          }
+        });
+      });
+
+      btnBackToPlan.addEventListener("click", activarPlanificacionEnMenu);
+
+      btnMobileMenu.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+        sidebarBackdrop.classList.toggle("open");
+      });
+
+      sidebarBackdrop.addEventListener("click", () => {
+        sidebar.classList.remove("open");
+        sidebarBackdrop.classList.remove("open");
+      });
+
+      /* Inicialización */
+      selectQuarter("T1", false);
+    })();
+  </script>
+</body>
+</html>
