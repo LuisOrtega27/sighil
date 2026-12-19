@@ -39,6 +39,8 @@ import Sidebar, {
   SidebarSubLink,
 } from "../components/Sidebar";
 import TopNavbar from "../components/TopNavbar";
+import { ModalLoader } from "../components/Modal";
+import { SectionPage } from "../components/SectionPage";
 import Territorial from "../components/siroh/Territorial";
 import Geoportal from "../components/siroh/Geoportal";
 import SirohForm from "../components/siroh/SirohForm";
@@ -139,12 +141,6 @@ export const SIROH_ITEMS = [
     to: "/siroh/morfometria",
   },
 ];
-
-const SectionPage = ({ id, children }) => (
-  <div id={id} className="page-active h-full min-h-0">
-    {children}
-  </div>
-);
 
 /* La subvista del dashboard viaja en la URL (?sub=...). Si falta o no es
    valida, se normaliza para que el sidebar marque "Resumen" como activa. */
@@ -311,13 +307,7 @@ export const Siroh = () => {
         </div>
   
         {puedeEditarFicha && editFichaOpen && (
-          <Suspense
-            fallback={
-              <div className="fixed inset-0 z-2000 flex items-center justify-center bg-slate-950/70 text-sm text-white">
-                Cargando modal…
-              </div>
-            }
-          >
+          <Suspense fallback={<ModalLoader />}>
             <EditFichaModal
               onClose={handleEditFichaClose}
               onLoaded={handleOpenFicha}
@@ -326,13 +316,7 @@ export const Siroh = () => {
         )}
   
         {viewFichasOpen && (
-          <Suspense
-            fallback={
-              <div className="fixed inset-0 z-2000 flex items-center justify-center bg-slate-950/70 text-sm text-white">
-                Cargando modal…
-              </div>
-            }
-          >
+          <Suspense fallback={<ModalLoader />}>
             <ViewFichasModal
               // canOpen={puedeAbrirFicha}
               onClose={handleViewFichasClose}

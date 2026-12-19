@@ -20,7 +20,7 @@ import { FormSection } from "./FormSection"
 import { FormSelect } from "./FormSelect"
 import { FormTabs } from "./FormTabs"
 import { FormHeader } from "./FormHeader"
-import { SubmitStatus } from "./SubmitStatus"
+import { FormStatus } from "../FormStatus"
 import { useFormSubmit } from "./useFormSubmit"
 import { usePrmauTabs } from "./usePrmauTabs"
 import { buildCodigoCatastralSocio, LARGO_CODIGO_CATASTRAL_SOCIO } from "./codigoCatastral"
@@ -688,7 +688,7 @@ export const FormSocio = () => {
                         <CheckboxItem {...register("sin_riesgo_visible")} inputName={"sin_riesgo_visible"} label={"LA INSPECCIÓN VISUAL NO REFLEJA NINGÚN TIPO DE RIESGO"} />
                     </FormCheckboxGrid>
 
-                    <SubmitStatus status={submitStatus} />
+                    <FormStatus message={submitStatus.message} type={submitStatus.type} />
 
                     <FormActions disabled={submitting} submitDisabled={submitting || !codigoCatastral}/> {/* Submit BTN */}
                     

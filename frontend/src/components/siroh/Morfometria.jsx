@@ -14,6 +14,7 @@
 import { useState } from "react";
 import { EmptyRow, TabBtn } from "./helpers";
 import { Field, FormRow, SectionTitle } from "../formPrimitives";
+import SectionCard from "../SectionCard";
 
 const Morfometria = () => {
   const [tab, setTab] = useState("mo-carga");
@@ -25,12 +26,10 @@ const Morfometria = () => {
   };
 
   return (
-    <div className="mb-6 rounded-lg border-t-4 border-secondary bg-white p-[30px] shadow-[0_4px_6px_rgba(0,0,0,0.05)]">
-      <h2 className="mb-1 text-xl font-bold uppercase text-primary">Estudios de Parámetros de Forma y Relieve</h2>
-      <div className="mb-6 text-[12.5px] font-semibold uppercase tracking-[0.5px] text-[#64748b]">
-        Cálculo de Variables Geométricas en Cuerpos de Agua
-      </div>
-
+    <SectionCard
+      title="Estudios de Parámetros de Forma y Relieve"
+      subtitle="Cálculo de Variables Geométricas en Cuerpos de Agua"
+    >
       <div className="flex gap-[5px] overflow-x-auto border-b-2 border-line bg-[#e2e8f0] px-[5px] pt-[5px] rounded-t-md mb-5">
         <TabBtn id="btn-mo-carga" active={tab === "mo-carga"} onClick={() => setTab("mo-carga")}>
           Módulo A) Procesamiento Secuencial
@@ -106,7 +105,7 @@ const Morfometria = () => {
         </table>
         <div id="print-area" className="hidden border-2 border-black bg-white p-[30px] mt-5 font-['Courier_New',monospace]" />
       </div>
-    </div>
+    </SectionCard>
   );
 };
 

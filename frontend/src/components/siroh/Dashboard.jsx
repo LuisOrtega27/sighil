@@ -759,17 +759,9 @@ export default function Dashboard({ sub = "resumen", onSubChange }) {
   }, [filtrados]);
 
   const total = filtrados.length;
-  const [title, subtitle] = TAB_TITLES[activeTab];
 
   return (
     <div className="siroh-dashboard">
-      <div className="db-topbar">
-        <div>
-          <h2>{title}</h2>
-          <p>{subtitle}</p>
-        </div>
-        <span className="db-badge">Vistazo rápido · datos de ejemplo</span>
-      </div>
 
       <div className="db-filters">
         <label htmlFor="db-parroquia">Parroquia</label>

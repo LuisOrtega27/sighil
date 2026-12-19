@@ -11,6 +11,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { getVulnerabilidades } from "../../api/prmau";
+import Modal from "../Modal";
 
 const thCls = "whitespace-nowrap border-b border-slate-300 px-2.5 py-2 text-left text-[10px] font-bold uppercase tracking-wide text-slate-600";
 const tdCls = "whitespace-nowrap border-b border-slate-100 px-2.5 py-2 text-[11px] text-slate-700";
@@ -83,18 +84,6 @@ const ViewRegistrosVulneModal = ({ onClose, onSelect }) => {
     return () => { cancelled = true };
   }, []);
 
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
-
-  const handleBackdrop = (event) => {
-    if (event.target === event.currentTarget) onClose();
-  };
-
   /* El filtro es local: el endpoint devuelve el listado completo. */
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -107,37 +96,13 @@ const ViewRegistrosVulneModal = ({ onClose, onSelect }) => {
   }, [rows, query]);
 
   return (
-    <div
-      className="fixed inset-0 z-2000 flex items-center justify-center bg-slate-950/70 p-4"
-      onMouseDown={handleBackdrop}
+    <Modal
+      title="Registros de Vulnerabilidad Física"
+      titleId="view-registros-vulne-modal-title"
+      description="Selecciona un registro para completar el formulario socioeconómico vinculado. La columna Socioeconómico permite consultar los IDs de las fichas de ficha_se asociadas mediante control_vfisica y muestra el total de fichas."
+      onClose={onClose}
+      size="xl"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="view-registros-vulne-modal-title"
-        className="flex max-h-[92vh] w-full max-w-6xl flex-col rounded-xl bg-white p-6 shadow-2xl"
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 id="view-registros-vulne-modal-title" className="text-base font-bold text-slate-900">
-              Registros de Vulnerabilidad Física
-            </h2>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500">
-              Selecciona un registro para completar el formulario socioeconómico vinculado.
-              La columna Socioeconómico permite consultar los IDs de las fichas de
-              ficha_se asociadas mediante control_vfisica y muestra el total de fichas.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar"
-            className="rounded-lg px-2 py-1 text-lg leading-none text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-          >
-            ×
-          </button>
-        </div>
-
         <div className="mt-5">
           <label className="flex flex-col text-xs font-semibold text-slate-600">
             Buscar registro
@@ -234,8 +199,7 @@ const ViewRegistrosVulneModal = ({ onClose, onSelect }) => {
             {filtered.length} registro(s) mostrado(s).
           </p>
         )}
-      </div>
-    </div>
+    </Modal>
   );
 };
 

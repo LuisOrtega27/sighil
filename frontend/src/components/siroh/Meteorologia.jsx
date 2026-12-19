@@ -17,6 +17,7 @@
 import { INSTITUTION } from "../../config/institution";
 import { EmptyRow } from "./helpers";
 import { Field, FormRow } from "../formPrimitives";
+import SectionCard from "../SectionCard";
 
 const ESTACION_ESTATUS = [
   "ACTIVO",
@@ -45,12 +46,10 @@ const Meteorologia = ({ sub }) => {
     <>
       {/* ===================== ESTACIONES ===================== */}
       <div id="met-subview-estaciones" className={subCls("estaciones")}>
-        <div className="mb-6 rounded-lg border-t-4 border-secondary bg-white p-[30px] shadow-[0_4px_6px_rgba(0,0,0,0.05)]">
-          <h2 className="mb-1 text-xl font-bold uppercase text-primary">Catálogo e Inventario de la Red Pluviométrica</h2>
-          <div className="mb-6 text-[12.5px] font-semibold uppercase tracking-[0.5px] text-[#64748b]">
-            Estaciones Meteorológicas de Monitoreo Comunitario e Institucional
-          </div>
-
+        <SectionCard
+          title="Catálogo e Inventario de la Red Pluviométrica"
+          subtitle="Estaciones Meteorológicas de Monitoreo Comunitario e Institucional"
+        >
           <div className="overflow-x-auto">
             <table className="mb-[15px] mt-2.5 w-full border-collapse">
               <thead>
@@ -110,17 +109,15 @@ const Meteorologia = ({ sub }) => {
               </button>
             </form>
           </div>
-        </div>
+        </SectionCard>
       </div>
 
       {/* ===================== CARGA ===================== */}
       <div id="met-subview-carga" className={subCls("carga")}>
-        <div className="mb-6 rounded-lg border-t-4 border-secondary bg-white p-[30px] shadow-[0_4px_6px_rgba(0,0,0,0.05)]">
-          <h2 className="mb-1 text-xl font-bold uppercase text-primary">Ingesta y Carga de Valores Pluviométricos</h2>
-          <div className="mb-6 text-[12.5px] font-semibold uppercase tracking-[0.5px] text-[#64748b]">
-            Captura simultánea para la red de monitoreo en tiempo real
-          </div>
-
+        <SectionCard
+          title="Ingesta y Carga de Valores Pluviométricos"
+          subtitle="Captura simultánea para la red de monitoreo en tiempo real"
+        >
           <form onSubmit={handleCargaSubmit}>
             <FormRow className="mb-5 max-w-[300px]">
               <Field label="Fecha de Captura de Datos">
@@ -152,16 +149,15 @@ const Meteorologia = ({ sub }) => {
               💾 Inyectar Lecturas al Dashboard
             </button>
           </form>
-        </div>
+        </SectionCard>
       </div>
 
       {/* ===================== HISTORICO ===================== */}
       <div id="met-subview-historico" className={subCls("historico")}>
-        <div className="mb-6 rounded-lg border-t-4 border-secondary bg-white p-[30px] shadow-[0_4px_6px_rgba(0,0,0,0.05)]">
-          <h2 className="mb-1 text-xl font-bold uppercase text-primary">Historial y Registro Cronológico de Ingestas</h2>
-          <div className="mb-6 text-[12.5px] font-semibold uppercase tracking-[0.5px] text-[#64748b]">
-            Base de datos de lecturas registradas en la plataforma
-          </div>
+        <SectionCard
+          title="Historial y Registro Cronológico de Ingestas"
+          subtitle="Base de datos de lecturas registradas en la plataforma"
+        >
           <table className="mb-[15px] mt-2.5 w-full border-collapse">
             <thead>
               <tr>
@@ -178,18 +174,15 @@ const Meteorologia = ({ sub }) => {
               </EmptyRow>
             </tbody>
           </table>
-        </div>
+        </SectionCard>
       </div>
 
       {/* ===================== ANUAL ===================== */}
       <div id="met-subview-anual" className={subCls("anual")}>
-        <div className="mb-6 rounded-lg border-t-4 border-secondary bg-white p-[30px] shadow-[0_4px_6px_rgba(0,0,0,0.05)]">
-          <h2 className="mb-1 text-xl font-bold uppercase text-primary">
-            Matriz Pluviométrica Histórica Anual Consolidadas
-          </h2>
-          <div className="mb-6 text-[12.5px] font-semibold uppercase tracking-[0.5px] text-[#64748b]">
-            Acumulado mensual del Municipio {INSTITUTION.municipio} (mm) registrado desde el 2019
-          </div>
+        <SectionCard
+          title="Matriz Pluviométrica Histórica Anual Consolidadas"
+          subtitle={`Acumulado mensual del Municipio ${INSTITUTION.municipio} (mm) registrado desde el 2019`}
+        >
           <div className="overflow-x-auto">
             <table className={`mb-[15px] mt-2.5 w-full border-collapse text-center`}>
               <thead>
@@ -217,17 +210,15 @@ const Meteorologia = ({ sub }) => {
               </tbody>
             </table>
           </div>
-        </div>
+        </SectionCard>
       </div>
 
       {/* ===================== DASHBOARD ===================== */}
       <div id="met-subview-dashboard" className={subCls("dashboard")}>
-        <div className="mb-6 rounded-lg border-t-4 border-secondary bg-white p-[30px] shadow-[0_4px_6px_rgba(0,0,0,0.05)]">
-          <h2 className="mb-1 text-xl font-bold uppercase text-primary">Panel Integral Meteorológico</h2>
-          <div className="mb-6 text-[12.5px] font-semibold uppercase tracking-[0.5px] text-[#64748b]">
-            Dashboard Interactivo de Alerta Temprana - {INSTITUTION.organismoSigla}
-          </div>
-
+        <SectionCard
+          title="Panel Integral Meteorológico"
+          subtitle={`Dashboard Interactivo de Alerta Temprana - ${INSTITUTION.organismoSigla}`}
+        >
           <div className="mb-6 grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-4">
             <div className="rounded-md border-l-4 border-secondary bg-lightblue p-4 text-center">
               <p className="text-[11px] font-bold uppercase text-[#64748b]">Red Total de Equipos</p>
@@ -259,7 +250,7 @@ const Meteorologia = ({ sub }) => {
               distribución espacial de las lluvias de hoy.
             </div>
           </div>
-        </div>
+        </SectionCard>
       </div>
     </>
   );

@@ -17,6 +17,7 @@ import {
   parseUtmFields,
   utmToLatLng,
 } from "./utm";
+import Modal from "../Modal";
 
 /* Centro aproximado del Municipio Libertador (Caracas). */
 const MAP_CENTER = [10.4806, -66.9036];
@@ -137,18 +138,9 @@ const CoordinateMapModal = ({ onClose, onSelect, initialE = "", initialN = "" })
        su tamano una vez que ya tiene dimensiones reales. */
     const resizeTimer = setTimeout(() => map.invalidateSize(), 50);
 
-    const handleKeyDown = (event) => {
-      if (event.key !== "Escape") return;
-      /* En pantalla completa, Escape debe salir del fullscreen primero. */
-      if (document.fullscreenElement) return;
-      onClose();
-    };
-    document.addEventListener("keydown", handleKeyDown);
-
     return () => {
       clearTimeout(resizeTimer);
       clearTimeout(fullscreenResizeTimer);
-      document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("fullscreenchange", syncFullscreenButton);
 
       if (fullscreenButton) {
@@ -163,44 +155,24 @@ const CoordinateMapModal = ({ onClose, onSelect, initialE = "", initialN = "" })
       map.remove();
       markerRef.current = null;
     };
-  }, [onClose, onSelect, initialPoint]);
-
-  const handleBackdrop = (event) => {
-    if (event.target === event.currentTarget) onClose();
-  };
+  }, [onSelect, initialPoint]);
 
   return (
-    <div
-      className="fixed inset-0 z-[2000] flex items-center justify-center bg-slate-950/70 p-4"
-      onMouseDown={handleBackdrop}
+    <Modal
+      title="Seleccionar coordenadas UTM"
+      titleId="utm-map-modal-title"
+      description={
+        selected
+          ? "Punto actual marcado. Haz clic en el mapa para moverlo."
+          : "Haz clic en el mapa para obtener Este (E) y Norte (N) — Huso 19."
+      }
+      onClose={onClose}
+      closeLabel="Cerrar mapa"
+      /* En pantalla completa, Escape debe salir del fullscreen primero. */
+      closeOnEscape={() => !document.fullscreenElement}
+      size="lg"
+      variant="bar"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="utm-map-modal-title"
-        className="w-full max-w-4xl overflow-hidden rounded-2xl bg-white shadow-2xl"
-      >
-        <div className="flex items-center justify-between gap-4 border-b border-line bg-primary px-5 py-3 text-white">
-          <div>
-            <h2 id="utm-map-modal-title" className="text-sm font-bold">
-              Seleccionar coordenadas UTM
-            </h2>
-            <p className="text-[11px] text-slate-300">
-              {selected
-                ? "Punto actual marcado. Haz clic en el mapa para moverlo."
-                : "Haz clic en el mapa para obtener Este (E) y Norte (N) — Huso 19."}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar mapa"
-            className="rounded-lg px-3 py-1.5 text-lg leading-none text-white transition hover:bg-white/10"
-          >
-            ×
-          </button>
-        </div>
-
         <div ref={containerRef} className="h-[60vh] min-h-80 w-full" />
 
         <div className="flex flex-col gap-3 border-t border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
@@ -225,8 +197,7 @@ const CoordinateMapModal = ({ onClose, onSelect, initialE = "", initialN = "" })
             Cerrar
           </button>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 };
 

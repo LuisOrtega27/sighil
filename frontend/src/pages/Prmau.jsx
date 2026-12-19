@@ -32,6 +32,8 @@ import Sidebar, {
   SidebarSubButton,
 } from "../components/Sidebar";
 import TopNavbar from "../components/TopNavbar";
+import { ModalLoader } from "../components/Modal";
+import { SectionPage } from "../components/SectionPage";
 import { FormVulne } from "../components/prmau/FormVulne";
 import { FormSocio } from "../components/prmau/FormSocio";
 
@@ -61,12 +63,6 @@ export const PRMAU_ITEMS = [
     to: "/prmau/socioeconomico",
   },
 ];
-
-const SectionPage = ({ id, children }) => (
-  <div id={id} className="page-active h-full min-h-0">
-    {children}
-  </div>
-);
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const PRMAU_SECTION_ROUTES = [
@@ -166,13 +162,7 @@ export const Prmau = () => {
       </div>
 
       {viewRegistrosOpen && (
-        <Suspense
-          fallback={
-            <div className="fixed inset-0 z-2000 flex items-center justify-center bg-slate-950/70 text-sm text-white">
-              Cargando modal…
-            </div>
-          }
-        >
+        <Suspense fallback={<ModalLoader />}>
           <ViewRegistrosVulneModal
             onClose={handleViewRegistrosClose}
             onSelect={handleSelectRegistro}

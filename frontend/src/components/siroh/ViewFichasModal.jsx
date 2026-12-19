@@ -5,9 +5,10 @@
    todas las columnas de la ficha en una tabla con scroll horizontal.
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { searchInspecciones } from "../../api/siroh";
+import Modal from "../Modal";
 
 const EMPTY_FILTERS = { id: "", ficha_n: "", fecha: "" };
 
@@ -30,18 +31,6 @@ const ViewFichasModal = ({ onClose, onOpen, canOpen = true }) => {
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape" && !loading) onClose();
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [onClose, loading]);
-
-  const handleBackdrop = (event) => {
-    if (event.target === event.currentTarget && !loading) onClose();
-  };
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -84,36 +73,14 @@ const ViewFichasModal = ({ onClose, onOpen, canOpen = true }) => {
   );
 
   return (
-    <div
-      className="fixed inset-0 z-2000 flex items-center justify-center bg-slate-950/70 p-4"
-      onMouseDown={handleBackdrop}
+    <Modal
+      title="Ver fichas"
+      titleId="view-fichas-modal-title"
+      description="Busca registros anteriores por número (id), código (ficha_n) o fecha de transcripción. Los filtros se combinan con OR."
+      onClose={onClose}
+      closeDisabled={loading}
+      size="xl"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="view-fichas-modal-title"
-        className="flex max-h-[92vh] w-full max-w-6xl flex-col rounded-xl bg-white p-6 shadow-2xl"
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 id="view-fichas-modal-title" className="text-base font-bold text-slate-900">
-              Ver fichas
-            </h2>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500">
-              Busca registros anteriores por número (id), código (ficha_n) o fecha de transcripción. Los filtros se combinan con OR.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={loading}
-            aria-label="Cerrar"
-            className="rounded-lg px-2 py-1 text-lg leading-none text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-60"
-          >
-            ×
-          </button>
-        </div>
-
         <form
           onSubmit={handleSubmit}
           noValidate
@@ -234,8 +201,7 @@ const ViewFichasModal = ({ onClose, onOpen, canOpen = true }) => {
             {results.length} registro(s) — desplázate horizontalmente para ver todos los campos.
           </p>
         )}
-      </div>
-    </div>
+    </Modal>
   );
 };
 

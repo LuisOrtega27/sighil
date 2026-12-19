@@ -10,7 +10,8 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../context/auth";
 import { INSTITUTION } from "../config/institution";
-import { SaveMessage } from "../components/siroh/SaveMessage";
+import { FormStatus } from "../components/FormStatus";
+import { ModalLoader } from "../components/Modal";
 import { useSirohForm } from "../components/siroh/useSirohForm";
 import { useSirohEdit } from "../components/siroh/useSirohEdit";
 import canalRectangular from "../assets/imgs/canales/canales-rectangular.png";
@@ -203,8 +204,10 @@ export const SirohRawForm = () => {
                   >
                     {creating ? "Creando…" : inspeccionId && !soloLectura ? "Registro creado" : "Nuevo"}
                   </button>
-                  <SaveMessage
-                    message={saveMessage}
+                  <FormStatus
+                    variant="text"
+                    message={saveMessage?.texto}
+                    type={saveMessage?.tipo}
                     className="absolute left-1/2 top-full z-50 mt-1 w-56 -translate-x-1/2 rounded bg-white px-2 py-1 text-center text-[10px] shadow"
                   />
                 </li>
@@ -1087,7 +1090,7 @@ export const SirohRawForm = () => {
                     </button>
                     <button type="reset" className="btn_reset rounded bg-[#e2e8f0] px-6 py-2 font-bold text-ink transition hover:bg-[#cbd5e1] active:scale-95">REINICIAR</button>
                 </div>
-                <SaveMessage message={saveMessage} className="text-xs" />
+                <FormStatus variant="text" message={saveMessage?.texto} type={saveMessage?.tipo} className="text-xs" />
             </div>
 
         </form>
@@ -1095,13 +1098,7 @@ export const SirohRawForm = () => {
         
 
         {mapOpen && (
-          <Suspense
-            fallback={
-              <div className="fixed inset-0 z-2000 flex items-center justify-center bg-slate-950/70 text-sm text-white">
-                Cargando mapa…
-              </div>
-            }
-          >
+          <Suspense fallback={<ModalLoader>Cargando mapa…</ModalLoader>}>
             <CoordinateMapModal
               onClose={handleMapClose}
               onSelect={handleMapSelect}
@@ -1112,13 +1109,7 @@ export const SirohRawForm = () => {
         )}
 
         {demarcacionOpen && (
-          <Suspense
-            fallback={
-              <div className="fixed inset-0 z-2000 flex items-center justify-center bg-slate-950/70 text-sm text-white">
-                Cargando demarcación…
-              </div>
-            }
-          >
+          <Suspense fallback={<ModalLoader>Cargando demarcación…</ModalLoader>}>
             <DemarcacionModal
               onClose={handleDemarcacionClose}
               onApply={handleDemarcacionApply}
@@ -1128,13 +1119,7 @@ export const SirohRawForm = () => {
         )}
 
         {puedeEditarFicha && editFichaOpen && (
-          <Suspense
-            fallback={
-              <div className="fixed inset-0 z-2000 flex items-center justify-center bg-slate-950/70 text-sm text-white">
-                Cargando modal…
-              </div>
-            }
-          >
+          <Suspense fallback={<ModalLoader />}>
             <EditFichaModal
               onClose={handleEditFichaClose}
               onLoaded={handleEditFichaLoaded}

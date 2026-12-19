@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { getCuencas, getParroquias, getSubcuencas } from "../../api/catalogos";
+import Modal from "../Modal";
 
 /* id cuenca - codigo subcuenca - id parroquia - abreviatura - */
 const buildFichaPrefix = (cuencas, subcuencas, parroquias, cId, sId, pId) => {
@@ -85,14 +86,6 @@ const DemarcacionModal = ({ onClose, onApply, currentFicha = "" }) => {
     };
   }, [cuencaId]);
 
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
-
   const fichaPrefix = useMemo(
     () =>
       buildFichaPrefix(
@@ -122,35 +115,14 @@ const DemarcacionModal = ({ onClose, onApply, currentFicha = "" }) => {
     setParroquiaId(event.target.value);
   };
 
-  const handleBackdrop = (event) => {
-    if (event.target === event.currentTarget) onClose();
-  };
-
   return (
-    <div
-      className="fixed inset-0 z-[2000] flex items-center justify-center bg-slate-950/70 p-4"
-      onMouseDown={handleBackdrop}
+    <Modal
+      title="Seleccionar demarcación"
+      titleId="demarcacion-modal-title"
+      onClose={onClose}
+      size="md"
+      variant="bar"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="demarcacion-modal-title"
-        className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl"
-      >
-        <div className="flex items-center justify-between border-b border-line bg-primary px-5 py-3 text-white">
-          <h2 id="demarcacion-modal-title" className="text-sm font-bold">
-            Seleccionar demarcación
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar"
-            className="rounded-lg px-3 py-1.5 text-lg leading-none transition hover:bg-white/10"
-          >
-            ×
-          </button>
-        </div>
-
         <div className="space-y-4 p-5">
           <div>
             <label htmlFor="filter-cuenca" className="mb-1 text-[10.5px] font-bold uppercase text-[#475569]">
@@ -251,8 +223,7 @@ const DemarcacionModal = ({ onClose, onApply, currentFicha = "" }) => {
             Aplicar
           </button>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 };
 

@@ -22,6 +22,7 @@ import {
   RadioItem,
   SectionTitle,
 } from "../formPrimitives";
+import SectionCard from "../SectionCard";
 
 const Territorial = () => {
   const [cotaError, setCotaError] = useState(false);
@@ -44,12 +45,10 @@ const Territorial = () => {
   };
 
   return (
-    <div className="mb-6 rounded-lg border-t-4 border-secondary bg-white p-[30px] shadow-[0_4px_6px_rgba(0,0,0,0.05)]">
-      <h2 className="mb-1 text-xl font-bold uppercase text-primary">Gestion de Inventario de Cuerpos de Agua</h2>
-      <div className="mb-6 text-[12.5px] font-semibold uppercase tracking-[0.5px] text-[#64748b]">
-        Formulario Tecnico de Gestion de Cuerpos de Agua
-      </div>
-
+    <SectionCard
+      title="Gestion de Inventario de Cuerpos de Agua"
+      subtitle="Formulario Tecnico de Gestion de Cuerpos de Agua"
+    >
       <form id="form-hidro" onSubmit={handleSubmit}>
         {/* ---- 1 Identificación y Clasificación Básica ---- */}
         <div className="form-seccion">
@@ -278,7 +277,7 @@ const Territorial = () => {
           </button>
         </div>
       </form>
-    </div>
+    </SectionCard>
   );
 };
 

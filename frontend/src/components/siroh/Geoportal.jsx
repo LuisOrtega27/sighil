@@ -18,6 +18,7 @@
 
 import { useEffect } from "react";
 import { INSTITUTION } from "../../config/institution";
+import SectionCard from "../SectionCard";
 
 // TODO: mover a variables de entorno (VITE_GMAPS_KEY) cuando exista .env.
 const GMAPS_KEY =
@@ -35,12 +36,10 @@ const Geoportal = () => {
   }, []);
 
   return (
-    <div className="mb-6 rounded-lg border-t-4 border-secondary bg-white p-[30px] shadow-[0_4px_6px_rgba(0,0,0,0.05)]">
-      <h2 className="mb-1 text-xl font-bold uppercase text-primary">Consulta y Cruce de Datos Territoriales</h2>
-      <div className="mb-6 text-[12.5px] font-semibold uppercase tracking-[0.5px] text-[#64748b]">
-        Análisis espacial en tiempo real de la poligonal del Municipio {INSTITUTION.municipio}
-      </div>
-
+    <SectionCard
+      title="Consulta y Cruce de Datos Territoriales"
+      subtitle={`Análisis espacial en tiempo real de la poligonal del Municipio ${INSTITUTION.municipio}`}
+    >
       <div className="relative flex h-[500px] w-full flex-col items-center justify-center overflow-hidden rounded-md border-2 border-dashed border-line bg-[#e2e8f0]">
         <div className="relative z-[5] text-center text-[#475569]">
           <span className="text-[40px]">🗺️</span>
@@ -78,7 +77,7 @@ const Geoportal = () => {
           </label>
         </div>
       </div>
-    </div>
+    </SectionCard>
   );
 };
 

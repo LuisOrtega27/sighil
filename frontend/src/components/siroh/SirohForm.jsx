@@ -45,7 +45,8 @@ import {
   SectionTitle,
   SubTitle,
 } from "../formPrimitives";
-import { SaveMessage } from "./SaveMessage";
+import { FormStatus } from "../FormStatus";
+import { ModalLoader } from "../Modal";
 import { useSirohForm } from "./useSirohForm";
 import { useSirohEdit } from "./useSirohEdit";
 import { INSTITUTION } from "../../config/institution";
@@ -460,7 +461,7 @@ const SirohForm = () => {
                     ? "Registro creado"
                     : "Nuevo registro"}
               </button>
-              <SaveMessage message={saveMessage} className="mt-1 text-[10px]" />
+              <FormStatus variant="text" message={saveMessage?.texto} type={saveMessage?.tipo} className="mt-1 text-[10px]" />
             </Field>
           </FormRow>
 
@@ -1156,18 +1157,12 @@ const SirohForm = () => {
                 ? "No disponible en modo consulta"
                 : "💾 Registrar Inspección Completa en Base de Datos SIROH"}
           </button>
-          <SaveMessage message={saveMessage} className="mt-2 text-center text-xs" />
+          <FormStatus variant="text" message={saveMessage?.texto} type={saveMessage?.tipo} className="mt-2 text-center text-xs" />
         </div>
       </form>
 
       {mapOpen && (
-        <Suspense
-          fallback={
-            <div className="fixed inset-0 z-2000 flex items-center justify-center bg-slate-950/70 text-sm text-white">
-              Cargando mapa…
-            </div>
-          }
-        >
+        <Suspense fallback={<ModalLoader>Cargando mapa…</ModalLoader>}>
           <CoordinateMapModal
             onClose={handleMapClose}
             onSelect={handleMapSelect}

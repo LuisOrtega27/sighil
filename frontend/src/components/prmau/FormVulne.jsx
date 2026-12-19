@@ -13,7 +13,7 @@ import { FormBody } from "./FormBody"
 import { FormActions } from "./FormActions"
 import { FormHeader } from "./FormHeader"
 import { FormSelect } from "./FormSelect"
-import { SubmitStatus } from "./SubmitStatus"
+import { FormStatus } from "../FormStatus"
 import { useFormSubmit } from "./useFormSubmit"
 import { usePrmauTabs } from "./usePrmauTabs"
 import { buildCodigoCatastral } from "./codigoCatastral"
@@ -473,7 +473,7 @@ export const FormVulne = () => {
                         <FormGroup {...register("obs_equipamientos")} inputType={"textarea"} inputName={"obs_equipamientos"} />
                     </PrmauFormRow>
 
-                    <SubmitStatus status={submitStatus} />
+                    <FormStatus message={submitStatus.message} type={submitStatus.type} />
 
                     <FormActions disabled={submitting} submitDisabled={submitting || !codigoCatastral}/> {/* Submit BTN */} 
 

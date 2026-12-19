@@ -15,18 +15,17 @@
 import { useState } from "react";
 import { INSTITUTION } from "../../config/institution";
 import { CUENCAS } from "./options";
+import SectionCard from "../SectionCard";
 
 const Hidrologia = () => {
   const [selected, setSelected] = useState(null);
   const cuenca = CUENCAS.find((c) => c.id === selected);
 
   return (
-    <div className="mb-6 rounded-lg border-t-4 border-secondary bg-white p-[30px] shadow-[0_4px_6px_rgba(0,0,0,0.05)]">
-      <h2 className="mb-1 text-xl font-bold uppercase text-primary">Inventario y Caracterización Macro de Cuencas</h2>
-      <div className="mb-6 text-[12.5px] font-semibold uppercase tracking-[0.5px] text-[#64748b]">
-        Repositorio de expedientes digitales de las subcuencas del municipio
-      </div>
-
+    <SectionCard
+      title="Inventario y Caracterización Macro de Cuencas"
+      subtitle="Repositorio de expedientes digitales de las subcuencas del municipio"
+    >
       <div className="grid grid-cols-[1fr_2fr] gap-5">
         <div className="border-r border-line pr-[15px]">
           <h3 className="mb-2.5 text-xs font-bold uppercase text-primary">Subcuencas Disponibles</h3>
@@ -59,7 +58,7 @@ const Hidrologia = () => {
           </div>
         </div>
       </div>
-    </div>
+    </SectionCard>
   );
 };
 

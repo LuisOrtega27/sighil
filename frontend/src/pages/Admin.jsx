@@ -11,6 +11,7 @@ import {
     updateAdminUser,
 } from "../api/admin"
 import { ROLE_LABELS } from "../auth/permissions"
+import { FormField } from "../components/FormField"
 import TopNavbar from "../components/TopNavbar"
 import { PROFILE_AREAS } from "../config/profile"
 import { useAuth } from "../context/auth"
@@ -25,14 +26,6 @@ const RANGES = [
 const inputCls = "mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink outline-none transition-colors focus:border-secondary focus:ring-1 focus:ring-secondary"
 const thCls = "px-3 py-2 text-left text-[10px] font-bold uppercase tracking-wide text-slate-500"
 const tdCls = "px-3 py-2 text-xs text-slate-700"
-
-const AdminField = ({ label, error, children }) => (
-    <label className="flex flex-col text-[11px] font-semibold text-slate-600">
-        {label}
-        {children}
-        {error && <span className="mt-1 text-[10px] font-normal text-red-600">{error}</span>}
-    </label>
-)
 
 const formatDay = (key) => {
     if (!key) return "Sin fecha"
@@ -250,38 +243,38 @@ export const Admin = () => {
                                             {editingId === row.id ? (
                                                 <td colSpan={8} className="bg-slate-50 px-3 py-4">
                                                     <form onSubmit={onUpdate} noValidate className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                                                        <AdminField label="Nombre" error={errors.nombre?.message}>
+                                                        <FormField label="Nombre" error={errors.nombre?.message}>
                                                             <input type="text" maxLength={100} className={inputCls} {...register("nombre", { required: "Obligatorio", pattern: { value: /.{4,}/, message: "Mínimo 4 caracteres" } })} />
-                                                        </AdminField>
-                                                        <AdminField label="Apellido" error={errors.apellido?.message}>
+                                                        </FormField>
+                                                        <FormField label="Apellido" error={errors.apellido?.message}>
                                                             <input type="text" maxLength={50} className={inputCls} {...register("apellido", { required: "Obligatorio", pattern: { value: /.{4,}/, message: "Mínimo 4 caracteres" } })} />
-                                                        </AdminField>
-                                                        <AdminField label="Nombre de usuario" error={errors.username?.message}>
+                                                        </FormField>
+                                                        <FormField label="Nombre de usuario" error={errors.username?.message}>
                                                             <input type="text" maxLength={20} placeholder="usuario" className={inputCls} {...register("username", { validate: (value) => !value || /^[A-Za-z0-9._-]{3,20}$/.test(value) || "3-20: letras, números, . _ -" })} />
-                                                        </AdminField>
-                                                        <AdminField label="Cédula" error={errors.ci?.message}>
+                                                        </FormField>
+                                                        <FormField label="Cédula" error={errors.ci?.message}>
                                                             <input type="text" maxLength={10} className={inputCls} {...register("ci", { required: "Obligatoria", pattern: { value: /^\d{1,2}\.\d{3}\.\d{3}$/, message: "Formato 00.000.000" } })} />
-                                                        </AdminField>
-                                                        <AdminField label="Teléfono" error={errors.telefono?.message}>
+                                                        </FormField>
+                                                        <FormField label="Teléfono" error={errors.telefono?.message}>
                                                             <input type="text" maxLength={12} className={inputCls} {...register("telefono", { required: "Obligatorio", pattern: { value: /^\d{4}-\d{7}$/, message: "Formato 0000-0000000" } })} />
-                                                        </AdminField>
-                                                        <AdminField label="Correo" error={errors.correo?.message}>
+                                                        </FormField>
+                                                        <FormField label="Correo" error={errors.correo?.message}>
                                                             <input type="email" maxLength={50} className={inputCls} {...register("correo", { required: "Obligatorio", pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Correo inválido" } })} />
-                                                        </AdminField>
-                                                        <AdminField label="Área" error={errors.direccion_id?.message}>
+                                                        </FormField>
+                                                        <FormField label="Área" error={errors.direccion_id?.message}>
                                                             <select className={inputCls} {...register("direccion_id", { required: "Obligatoria" })}>
                                                                 {PROFILE_AREAS.map(({ id, label }) => (
                                                                     <option key={id} value={id}>{label}</option>
                                                                 ))}
                                                             </select>
-                                                        </AdminField>
-                                                        <AdminField label="Estatus" error={errors.estatus?.message}>
+                                                        </FormField>
+                                                        <FormField label="Estatus" error={errors.estatus?.message}>
                                                             <select className={inputCls} {...register("estatus", { required: "Obligatorio" })}>
                                                                 {ESTATUSES.map((estatus) => (
                                                                     <option key={estatus} value={estatus}>{estatus}</option>
                                                                 ))}
                                                             </select>
-                                                        </AdminField>
+                                                        </FormField>
                                                         <div className="flex items-end gap-2">
                                                             <button
                                                                 type="submit"
@@ -303,12 +296,12 @@ export const Admin = () => {
                                             ) : passwordId === row.id ? (
                                                 <td colSpan={8} className="bg-slate-50 px-3 py-4">
                                                     <form onSubmit={onPasswordSubmit} noValidate className="grid gap-3 sm:grid-cols-2">
-                                                        <AdminField label="Nueva clave" error={passwordErrors.contrasenaNueva?.message}>
+                                                        <FormField label="Nueva clave" error={passwordErrors.contrasenaNueva?.message}>
                                                             <input type="password" autoComplete="new-password" className={inputCls} {...registerPassword("contrasenaNueva", { required: "Obligatoria", minLength: { value: 6, message: "Mínimo 6 caracteres" } })} />
-                                                        </AdminField>
-                                                        <AdminField label="Confirmar clave" error={passwordErrors.confirmarContrasena?.message}>
+                                                        </FormField>
+                                                        <FormField label="Confirmar clave" error={passwordErrors.confirmarContrasena?.message}>
                                                             <input type="password" autoComplete="new-password" className={inputCls} {...registerPassword("confirmarContrasena", { required: "Obligatoria", validate: (value) => value === getPasswordValues("contrasenaNueva") || "Las claves no coinciden" })} />
-                                                        </AdminField>
+                                                        </FormField>
                                                         <div className="flex items-end gap-2 sm:col-span-2">
                                                             <button
                                                                 type="submit"

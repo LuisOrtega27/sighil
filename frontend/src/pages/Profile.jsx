@@ -6,20 +6,13 @@ import { toast } from "react-toastify"
 
 import { changePassword, getProfile, updateProfile } from "../api/profile"
 import { ROLE_LABELS } from "../auth/permissions"
+import { FormField } from "../components/FormField"
 import TopNavbar from "../components/TopNavbar"
 import { PROFILE_AREAS } from "../config/profile"
 import { useAuth } from "../context/auth"
 
 const inputCls = "mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-secondary focus:ring-1 focus:ring-secondary"
 const readonlyCls = "mt-1 w-full cursor-not-allowed rounded-lg border border-line bg-slate-100 px-3 py-2 text-sm text-muted"
-
-const ProfileField = ({ label, error, children }) => (
-  <label className="flex flex-col text-xs font-semibold text-slate-600">
-    {label}
-    {children}
-    {error && <span className="mt-1 text-[11px] font-normal text-red-600">{error}</span>}
-  </label>
-)
 
 export const Profile = () => {
   const { signOut, refreshUser } = useAuth()
@@ -127,27 +120,27 @@ export const Profile = () => {
 
               <form className="mt-6 space-y-5" onSubmit={onSubmit} noValidate>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <ProfileField label="Nombre">
+                  <FormField size="md" label="Nombre">
                     <input
                       type="text"
                       className={readonlyCls}
                       disabled
                       {...register("nombre")}
                     />
-                  </ProfileField>
+                  </FormField>
 
-                  <ProfileField label="Apellido">
+                  <FormField size="md" label="Apellido">
                     <input
                       type="text"
                       className={readonlyCls}
                       disabled
                       {...register("apellido")}
                     />
-                  </ProfileField>
+                  </FormField>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <ProfileField label="Cédula de Identidad">
+                  <FormField size="md" label="Cédula de Identidad">
                     <input
                       type="text"
                       placeholder="00.000.000"
@@ -156,9 +149,9 @@ export const Profile = () => {
                       disabled
                       {...register("ci")}
                     />
-                  </ProfileField>
+                  </FormField>
 
-                  <ProfileField label="Número de teléfono">
+                  <FormField size="md" label="Número de teléfono">
                     <input
                       type="text"
                       placeholder="0000-0000000"
@@ -167,11 +160,11 @@ export const Profile = () => {
                       disabled
                       {...register("telefono")}
                     />
-                  </ProfileField>
+                  </FormField>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <ProfileField label="Nombre de usuario" error={errors.username?.message}>
+                  <FormField size="md" label="Nombre de usuario" error={errors.username?.message}>
                     <input
                       type="text"
                       maxLength={20}
@@ -181,9 +174,9 @@ export const Profile = () => {
                         validate: (value) => !value || /^[A-Za-z0-9._-]{3,20}$/.test(value) || "3-20 caracteres: letras, números, . _ -",
                       })}
                     />
-                  </ProfileField>
+                  </FormField>
 
-                  <ProfileField label="Correo institucional" error={errors.correo?.message}>
+                  <FormField size="md" label="Correo institucional" error={errors.correo?.message}>
                     <input
                       type="email"
                       maxLength={50}
@@ -193,10 +186,10 @@ export const Profile = () => {
                         pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Introduce un correo válido" },
                       })}
                     />
-                  </ProfileField>
+                  </FormField>
                 </div>
 
-                <ProfileField label="Área o Departamento">
+                <FormField size="md" label="Área o Departamento">
                   <select
                     className={readonlyCls}
                     disabled
@@ -206,7 +199,7 @@ export const Profile = () => {
                       <option key={id} value={id}>{label}</option>
                     ))}
                   </select>
-                </ProfileField>
+                </FormField>
 
                 <div className="flex flex-wrap gap-3 pt-2">
                   <button
@@ -283,7 +276,7 @@ export const Profile = () => {
               </p>
 
               <form className="mt-6 grid gap-4 sm:grid-cols-3" onSubmit={onChangePassword} noValidate>
-                <ProfileField label="Clave actual" error={passwordErrors.contrasenaActual?.message}>
+                <FormField size="md" label="Clave actual" error={passwordErrors.contrasenaActual?.message}>
                   <input
                     type="password"
                     autoComplete="current-password"
@@ -292,9 +285,9 @@ export const Profile = () => {
                       required: { value: true, message: "Introduce tu clave actual" },
                     })}
                   />
-                </ProfileField>
+                </FormField>
 
-                <ProfileField label="Nueva clave" error={passwordErrors.contrasenaNueva?.message}>
+                <FormField size="md" label="Nueva clave" error={passwordErrors.contrasenaNueva?.message}>
                   <input
                     type="password"
                     autoComplete="new-password"
@@ -304,9 +297,9 @@ export const Profile = () => {
                       minLength: { value: 6, message: "Mínimo 6 caracteres" },
                     })}
                   />
-                </ProfileField>
+                </FormField>
 
-                <ProfileField label="Confirmar nueva clave" error={passwordErrors.confirmarContrasena?.message}>
+                <FormField size="md" label="Confirmar nueva clave" error={passwordErrors.confirmarContrasena?.message}>
                   <input
                     type="password"
                     autoComplete="new-password"
@@ -316,7 +309,7 @@ export const Profile = () => {
                       validate: (value) => value === getPasswordValues("contrasenaNueva") || "Las claves no coinciden",
                     })}
                   />
-                </ProfileField>
+                </FormField>
 
                 <div className="flex flex-wrap gap-3 pt-2 sm:col-span-3">
                   <button
