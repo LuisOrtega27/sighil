@@ -1220,6 +1220,7 @@ export default function Dashboard({ sub = "resumen", onSubChange }) {
       {activeTab === "detalle" && (
         <section className={PANEL}>
           <h3 className={PANEL_TITLE}>Detalle de fichas <span className={PANEL_HINT}>{filtrados.length} registro(s)</span></h3>
+          
           <div className="overflow-x-auto">
             <table className={`${TABLE} min-w-245`}>
               <thead>
