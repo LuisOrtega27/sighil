@@ -12,6 +12,7 @@ que ya no aporte.
 - Backend con catálogos, SIROH, PRMAU y admin; esquemas/migraciones en `backend/database/`.
 - Estilos con paleta institucional (`#0f2c59` / `#1d70b8` / `#f8fafc`) en `src/index.css`; SIROH/PRMAU usan `siroh.css`/`prmau.css`.
 - Componentes compartidos en `components/`: `Modal` (+`ModalLoader`), `FormStatus`, `FormField`, `SectionCard`, `SectionPage`, `FormTabs`, `PrmauGeoFields`; primitivas de formulario solo en `formPrimitives.jsx`.
+- Skill local `html-a-jsx` (`.agents/skills/html-a-jsx/SKILL.md`) para conversiones HTML→JSX fieles a convenciones del repo.
 
 ## Decisiones (y por qué)
 - Cookie `HttpOnly` + `SameSite=Lax` y proxy `/api` en dev: sesión de primera parte.
@@ -48,3 +49,6 @@ que ya no aporte.
 - Mover key de Maps a `frontend/.env`.
 - Conectar Territorial, Meteorología, Hidrología y Morfometría al backend.
 - Implementar `initMap` y el mapa real del Geoportal.
+
+- `RegistroLimpiezas.jsx` y `SaneamientoHidrico.jsx` adaptados a Tailwind/tokens compartidos (`formStyles`); se eliminaron sus `.css` dedicados. No están cableados en rutas/menú.
+-  integrado en SIROH: ruta  + item de menú "Diario de registro de limpiezas" (/) y permiso  agregado en  y espejo  (admin/editor/lector/transcriptor, como las otras secciones de consulta).

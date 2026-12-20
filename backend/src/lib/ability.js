@@ -27,6 +27,7 @@ export const defineAbilityFor = (role) => {
     can('access', 'SirohSection', { key: 'meteorologia' })
     can('access', 'SirohSection', { key: 'hidrologia' })
     can('access', 'SirohSection', { key: 'morfometria' })
+    can('access', 'SirohSection', { key: 'registro-limpiezas' })
   }
 
   // Alta (admin, editor, transcriptor)

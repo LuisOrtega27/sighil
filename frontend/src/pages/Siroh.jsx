@@ -17,6 +17,7 @@
 import { lazy, Suspense, useCallback, useState } from "react";
 import {
   FaArrowLeft,
+  FaBroom,
   FaChartColumn,
   FaClipboardList,
   FaCloudRain,
@@ -48,6 +49,7 @@ import Meteorologia from "../components/siroh/Meteorologia";
 import Hidrologia from "../components/siroh/Hidrologia";
 import Morfometria from "../components/siroh/Morfometria";
 import Dashboard from "../components/siroh/Dashboard";
+import RegistroLimpiezas from "../components/siroh/RegistroLimpiezas";
 import { DASHBOARD_SUB_LINKS, MET_SUB_LINKS } from "../components/siroh/options";
 
 const EditFichaModal = lazy(() => import("../components/siroh/EditFichaModal"));
@@ -115,6 +117,13 @@ export const SIROH_ITEMS = [
       { id: "sub-link-editar-ficha", label: "Editar ficha", type: "button" },
       { id: "sub-link-ficha-original", label: "Ficha original", to: "/siroh-raw-Form" },
     ],
+  },
+  {
+    key: "registro-limpiezas",
+    id: "link-registro-limpiezas",
+    label: "Diario de registro de limpiezas",
+    icon: FaBroom,
+    to: "/siroh/registro-limpiezas",
   },
   {
     key: "meteorologia",
@@ -187,6 +196,7 @@ export const SIROH_SECTION_ROUTES = [
   { key: "territorial", path: "territorial", element: (<SectionPage id="page-territorial"><Territorial /></SectionPage>) },
   { key: "geoportal", path: "geoportal", element: (<SectionPage id="page-geoportal"><Geoportal /></SectionPage>) },
   { key: "siroh", path: "siroh", element: (<SectionPage id="page-siroh"><SirohForm /></SectionPage>) },
+  { key: "registro-limpiezas", path: "registro-limpiezas", element: (<SectionPage id="page-registro-limpiezas"><RegistroLimpiezas /></SectionPage>) },
   { key: "meteorologia", path: "meteorologia", element: (<SectionPage id="page-meteorologia"><MeteorologiaRoute /></SectionPage>) },
   { key: "hidrologia", path: "hidrologia", element: (<SectionPage id="page-hidrologia"><Hidrologia /></SectionPage>) },
   { key: "morfometria", path: "morfometria", element: (<SectionPage id="page-morfometria"><Morfometria /></SectionPage>) },
