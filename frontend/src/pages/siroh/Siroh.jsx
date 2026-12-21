@@ -18,6 +18,7 @@ import { lazy, Suspense, useCallback, useState } from "react";
 import {
   FaArrowLeft,
   FaBroom,
+  FaWater,
   FaChartColumn,
   FaClipboardList,
   FaCloudRain,
@@ -50,6 +51,7 @@ import Hidrologia from "./sections/Hidrologia";
 import Morfometria from "./sections/Morfometria";
 import Dashboard from "./sections/Dashboard";
 import RegistroLimpiezas from "./sections/RegistroLimpiezas";
+import SaneamientoHidrico from "./sections/SaneamientoHidrico";
 import { DASHBOARD_SUB_LINKS, MET_SUB_LINKS } from "./components/options";
 
 const EditFichaModal = lazy(() => import("./components/EditFichaModal"));
@@ -126,6 +128,13 @@ export const SIROH_ITEMS = [
     to: "/siroh/registro-limpiezas",
   },
   {
+    key: "saneamiento-hidrico",
+    id: "link-saneamiento-hidrico",
+    label: "Saneamiento Hídrico",
+    icon: FaWater,
+    to: "/siroh/saneamiento-hidrico",
+  },
+  {
     key: "meteorologia",
     id: "link-meteorologia",
     label: "Meteorología Municipal",
@@ -197,6 +206,7 @@ export const SIROH_SECTION_ROUTES = [
   { key: "geoportal", path: "geoportal", element: (<SectionPage id="page-geoportal"><Geoportal /></SectionPage>) },
   { key: "siroh", path: "siroh", element: (<SectionPage id="page-siroh"><SirohForm /></SectionPage>) },
   { key: "registro-limpiezas", path: "registro-limpiezas", element: (<SectionPage id="page-registro-limpiezas"><RegistroLimpiezas /></SectionPage>) },
+  { key: "saneamiento-hidrico", path: "saneamiento-hidrico", element: (<SectionPage id="page-saneamiento-hidrico"><SaneamientoHidrico /></SectionPage>) },
   { key: "meteorologia", path: "meteorologia", element: (<SectionPage id="page-meteorologia"><MeteorologiaRoute /></SectionPage>) },
   { key: "hidrologia", path: "hidrologia", element: (<SectionPage id="page-hidrologia"><Hidrologia /></SectionPage>) },
   { key: "morfometria", path: "morfometria", element: (<SectionPage id="page-morfometria"><Morfometria /></SectionPage>) },

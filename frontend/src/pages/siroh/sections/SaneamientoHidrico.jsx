@@ -290,7 +290,7 @@ export default function SaneamientoHidrico() {
   const altIsSaneamientoSub = ["Registro diario", "Bitácora / Historial"].includes(altRoute);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5">
+    <div>
       <header className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 bg-primary px-5 py-2 text-[10px] font-semibold uppercase tracking-wider text-blue-100">
           <span>Alcaldía del Municipio Libertador · IMGRAD</span>

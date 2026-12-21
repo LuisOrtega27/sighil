@@ -29,6 +29,7 @@ export const defineAbilityFor = (role) => {
     can('access', 'SirohSection', { key: 'hidrologia' })
     can('access', 'SirohSection', { key: 'morfometria' })
     can('access', 'SirohSection', { key: 'registro-limpiezas' })
+    can('access', 'SirohSection', { key: 'saneamiento-hidrico' })
   }
 
   // Alta (admin, editor, transcriptor) - crear/completar fichas
