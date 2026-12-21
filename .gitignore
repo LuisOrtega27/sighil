@@ -26,3 +26,6 @@ dist-ssr
 
 # Enviroment variables
 .env
+
+# Backups de PostgreSQL (contienen datos personales y password hashes)
+backend/database/postgres/*.sql

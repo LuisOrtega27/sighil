@@ -20,10 +20,9 @@
       "postgres": {
         "type": "local",
         "command": [
-          "npx",
-          "-y",
-          "@modelcontextprotocol/server-postgres",
-          "{env:POSTGRES_URL}"
+          "bash",
+          "-lc",
+          "url=$(grep '^POSTGRES_URL=' backend/.env | cut -d= -f2-); exec npx -y @modelcontextprotocol/server-postgres \"$url\""
         ]
       }
     }
