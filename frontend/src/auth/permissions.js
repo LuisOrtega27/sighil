@@ -1,20 +1,21 @@
 /* Roles del sistema (fuente de verdad compartida con ability.js y backend).
-   Roles: 1 = administrador, 2 = editor, 3 = lector, 4 = visitante,
-   5 = transcriptor (crea registros, pero no edita los existentes).
-   La autorizacion de rutas/acciones se define con CASL en auth/ability.js. */
+   Mapeo a roles_sistema (Postgres): 1=ADMIN, 5=SH_ADMIN, 6=SH_EDITOR,
+   7=SH_LECTOR, 8=SH_TRANSCRIPTOR, 9=SH_VISITANTE. */
 
 export const ROLES = Object.freeze({
   ADMIN: 1,
-  EDITOR: 2,
-  LECTOR: 3,
-  VISITANTE: 4,
-  TRANSCRIPTOR: 5,
+  SH_ADMIN: 5,
+  EDITOR: 6,
+  LECTOR: 7,
+  TRANSCRIPTOR: 8,
+  VISITANTE: 9,
 })
 
 export const ROLE_LABELS = Object.freeze({
   [ROLES.ADMIN]: "Administrador",
-  [ROLES.EDITOR]: "Editor",
-  [ROLES.LECTOR]: "Lector",
-  [ROLES.VISITANTE]: "Visitante",
-  [ROLES.TRANSCRIPTOR]: "Transcriptor",
+  [ROLES.SH_ADMIN]: "Admin. SH",
+  [ROLES.EDITOR]: "Editor SH",
+  [ROLES.LECTOR]: "Lector SH",
+  [ROLES.TRANSCRIPTOR]: "Transcriptor SH",
+  [ROLES.VISITANTE]: "Visitante SH",
 })

@@ -1,7 +1,13 @@
 import pg from "pg";
 import dotenv from "dotenv";
 
-dotenv.config();
+/* Ruta absoluta a backend/.env (independiente del cwd) y `override: true`
+   para que un POSTGRES_URL obsoleto exportado en el shell o el sistema no
+   opaque la conexion configurada en el proyecto. */
+dotenv.config({
+    path: new URL("../.env", import.meta.url),
+    override: true,
+});
 
 const { Pool } = pg;
 
@@ -105,10 +111,11 @@ const query = async (text, params = []) => {
     const command = commandOf(sql);
 
     /* mysql2 expone el id generado en `insertId`; en Postgres se obtiene con
-       RETURNING. Solo se agrega cuando la consulta no lo trae explícitamente. */
+       RETURNING. Se usa `RETURNING *` porque la PK puede llamarse `id` o
+       `id_usuario` según la tabla. */
     let finalSql = sql;
     if (command === "INSERT" && !/\bRETURNING\b/i.test(finalSql)) {
-        finalSql = `${finalSql.replace(/;\s*$/, "")} RETURNING id`;
+        finalSql = `${finalSql.replace(/;\s*$/, "")} RETURNING *`;
     }
 
     const result = await pool.query(finalSql, values);
@@ -117,10 +124,15 @@ const query = async (text, params = []) => {
         return [result.rows, result.fields];
     }
 
+    const inserted = result.rows?.[0];
+    const insertId = command === "INSERT"
+        ? inserted?.id ?? inserted?.id_usuario ?? Object.values(inserted ?? {})[0] ?? null
+        : null;
+
     return [
         {
             affectedRows: result.rowCount ?? 0,
-            insertId: result.rows?.[0]?.id ?? null,
+            insertId,
             changedRows: result.rowCount ?? 0,
         },
         result.fields,

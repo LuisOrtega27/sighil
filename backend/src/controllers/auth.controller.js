@@ -1,9 +1,8 @@
 import pool from "../database.js";
 import bcrypt from "bcryptjs";
 
-
 import createAccessToken from "../lib/jwt.js";
-
+import { formatCi, normalizeCi, toPublicUser } from "../lib/userMap.js";
 
 /* Opciones compartidas por todas las respuestas que escriben/borran la cookie.
    Con httpOnly el token no es legible desde JS (js-cookie ya no se usa). */
@@ -38,31 +37,35 @@ const register = async (req,res)=>{
         return res.status(400).json({message: `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres`})
     }
 
+    const ciNumber = normalizeCi(ci);
+    if (!ciNumber) return res.status(400).json({message: "La cédula es inválida"});
+
     try {
-        // La consulta devuelve [rows]; una cuenta pendiente NO debe autenticarse.
         const [found] = await pool.query(
-            "SELECT id FROM usuarios WHERE ci = ? OR correo = ?",
-            [ci, correo]
+            "SELECT id_usuario FROM usuarios_sistema WHERE cedula = ? OR correo_electronico = ?",
+            [ciNumber, correo]
         );
         if(found.length) return res.status(409).json({message: "El usuario ya existe"});
 
         const passwordHash = await bcrypt.hash(contrasena, 10);
+        /* Registro auto-servicio: queda pendiente de verificación y sin rol
+           efectivo de operación (rol CIUDADANO=4) hasta que un admin lo revise. */
         await pool.query(
-            `INSERT INTO usuarios
-                (rol_id, nombre, apellido, direccion_id, ci, correo, telefono, contrasena, estatus)
-             VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, 'pendiente')`,
-            [nombre, apellido, direccion_id, ci, correo, telefono, passwordHash]
+            `INSERT INTO usuarios_sistema
+                (id_rol, cedula, nombres, apellidos, correo_electronico, password_hash, estado_activo, verificado, telefono, usuario, direccion_dept_id)
+             VALUES (?, ?, ?, ?, ?, ?, true, false, ?, NULL, ?)`,
+            [4, ciNumber, nombre, apellido, correo, passwordHash, telefono, direccion_id]
         );
 
         res.status(200).json({message: "Solicitud de registro enviada"})
 
     } catch (error) {
         console.log(error.message);
-        res.status(500).json({message: error.message})
+        if (error.code === "23505") {
+            return res.status(409).json({message: "El usuario ya existe"});
+        }
+        res.status(500).json({message: "internal server error"})
     }
-    
-    
-    
 }
 
 const login = async (req,res)=>{
@@ -76,31 +79,38 @@ const login = async (req,res)=>{
     try {
         
         const [rows] = await pool.query(
-            `SELECT * FROM usuarios
-              WHERE (correo = ? OR username = ?) AND estatus = 'activado'`,
+            `SELECT id_usuario AS id,
+                    id_rol AS rol_id,
+                    nombres AS nombre,
+                    apellidos AS apellido,
+                    usuario AS username,
+                    cedula::text AS ci,
+                    correo_electronico AS correo,
+                    telefono,
+                    direccion_dept_id AS direccion_id,
+                    CASE
+                        WHEN estado_activo = false THEN 'desactivado'
+                        WHEN verificado = true THEN 'activado'
+                        ELSE 'pendiente'
+                    END AS estatus,
+                    password_hash
+               FROM usuarios_sistema
+              WHERE (correo_electronico = ? OR usuario = ?)
+                AND estado_activo = true
+                AND verificado = true`,
             [identificador, identificador]
         );
         const userFound = rows[0];
         if(!userFound) return res.status(401).json({message: "Usuario no encontrado o no activado"})
     
-        const isMatch = await bcrypt.compare(contrasena, userFound.contrasena);
+        const isMatch = await bcrypt.compare(contrasena, userFound.password_hash ?? "");
         if(!isMatch) return res.status(400).json({message: "Contraseña incorrecta"})
     
         const token = await createAccessToken({id: userFound.id})
     
         res.cookie("token", token, cookieOptions(remember));
-        res.status(200).json({
-            id: userFound.id,
-            rol_id: userFound.rol_id,
-            nombre: userFound.nombre,
-            apellido: userFound.apellido,
-            username: userFound.username,
-            ci: userFound.ci,
-            correo: userFound.correo,
-            telefono: userFound.telefono,
-            direccion_id: userFound.direccion_id,
-            estatus: userFound.estatus,
-        })
+        const { password_hash, ...safeUser } = userFound;
+        res.status(200).json({ ...safeUser, ci: formatCi(safeUser.ci) ?? safeUser.ci })
         
     } catch (error) {
         console.log(error)
@@ -114,23 +124,12 @@ const login = async (req,res)=>{
 const me = (req,res)=>{
     if(!req.user) return res.status(200).json(null)
 
-    const {id, rol_id, nombre, apellido, username, ci, correo, telefono, direccion_id, estatus} = req.user
-    res.status(200).json({id, rol_id, nombre, apellido, username, ci, correo, telefono, direccion_id, estatus})
+    res.status(200).json(toPublicUser(req.user))
 }
 
-const logout = (req,res)=>{
-    res.clearCookie("token", {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
-    })
-    res.status(200).json({message: "User logout"});
+const logout = (req, res)=>{
+    res.clearCookie("token", cookieOptions());
+    res.status(200).json({message: "logout successful"})
 }
 
-
-export {
-    register,
-    login,
-    me,
-    logout
-}
+export { register, login, logout, me }

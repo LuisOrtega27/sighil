@@ -1,8 +1,25 @@
 import bcrypt from "bcryptjs";
 import pool from "../database.js";
+import { formatCi, normalizeCi, toPublicUser, USER_SELECT } from "../lib/userMap.js";
 
-/* Columnas visibles del perfil. Nunca se devuelve `contrasena` (ni el hash). */
-const PROFILE_COLUMNS = "id, nombre, apellido, username, ci, telefono, correo, direccion_id, rol_id, estatus";
+/* Nunca se devuelve `password_hash`. */
+const PROFILE_SELECT = `
+    SELECT u.id_usuario AS id,
+           u.nombres AS nombre,
+           u.apellidos AS apellido,
+           u.usuario AS username,
+           u.cedula::text AS ci,
+           u.telefono,
+           u.correo_electronico AS correo,
+           u.direccion_dept_id AS direccion_id,
+           u.id_rol AS rol_id,
+           CASE
+             WHEN u.estado_activo = false THEN 'desactivado'
+             WHEN u.verificado = true THEN 'activado'
+             ELSE 'pendiente'
+           END AS estatus
+      FROM usuarios_sistema u
+`;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USERNAME_PATTERN = /^[A-Za-z0-9._-]{3,20}$/;
@@ -11,13 +28,13 @@ const MIN_PASSWORD_LENGTH = 6;
 const getProfile = async (req, res) => {
     try {
         const [rows] = await pool.query(
-            `SELECT ${PROFILE_COLUMNS} FROM usuarios WHERE id = ?`,
+            `${PROFILE_SELECT} WHERE u.id_usuario = ?`,
             [req.user.id]
         );
 
         if (!rows.length) return res.status(404).json({ message: "user not found" });
 
-        res.status(200).json(rows[0]);
+        res.status(200).json(toPublicUser(rows[0]));
     } catch (error) {
         console.log(error.message);
         res.status(500).json({ message: "internal server error" });
@@ -45,7 +62,7 @@ const updateProfile = async (req, res) => {
 
     try {
         const [duplicates] = await pool.query(
-            "SELECT id FROM usuarios WHERE LOWER(correo) = ? AND id <> ?",
+            "SELECT id_usuario FROM usuarios_sistema WHERE LOWER(correo_electronico) = ? AND id_usuario <> ?",
             [correo, userId]
         );
         if (duplicates.length) {
@@ -54,7 +71,7 @@ const updateProfile = async (req, res) => {
 
         if (username) {
             const [usernames] = await pool.query(
-                "SELECT id FROM usuarios WHERE username = ? AND id <> ?",
+                "SELECT id_usuario FROM usuarios_sistema WHERE usuario = ? AND id_usuario <> ?",
                 [username, userId]
             );
             if (usernames.length) {
@@ -63,21 +80,21 @@ const updateProfile = async (req, res) => {
         }
 
         await pool.query(
-            `UPDATE usuarios
-                SET correo = ?, username = ?
-              WHERE id = ?`,
+            `UPDATE usuarios_sistema
+                SET correo_electronico = ?, usuario = ?
+              WHERE id_usuario = ?`,
             [correo, username, userId]
         );
 
         const [rows] = await pool.query(
-            `SELECT ${PROFILE_COLUMNS} FROM usuarios WHERE id = ?`,
+            `${PROFILE_SELECT} WHERE u.id_usuario = ?`,
             [userId]
         );
 
-        res.status(200).json(rows[0]);
+        res.status(200).json(toPublicUser(rows[0]));
     } catch (error) {
         console.log(error.message);
-        if (error.code === "ER_DUP_ENTRY") {
+        if (error.code === "23505") {
             return res.status(409).json({ message: "El correo o el nombre de usuario ya están registrados" });
         }
         res.status(500).json({ message: "internal server error" });
@@ -100,16 +117,15 @@ const changePassword = async (req, res) => {
     }
 
     try {
-        /* authRequired consulta la fila completa en cada request, así que el
-           hash vigente ya está disponible en req.user. */
-        const isMatch = await bcrypt.compare(contrasenaActual, req.user.contrasena ?? "");
+        /* authRequired carga el hash vigente en req.user. */
+        const isMatch = await bcrypt.compare(contrasenaActual, req.user.password_hash ?? "");
         if (!isMatch) {
             return res.status(400).json({ message: "La clave actual es incorrecta" });
         }
 
         const passwordHash = await bcrypt.hash(contrasenaNueva, 10);
         await pool.query(
-            "UPDATE usuarios SET contrasena = ? WHERE id = ?",
+            "UPDATE usuarios_sistema SET password_hash = ? WHERE id_usuario = ?",
             [passwordHash, req.user.id]
         );
 

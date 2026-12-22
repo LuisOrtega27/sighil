@@ -1,6 +1,6 @@
 /* Habilidad CASL: fuente unica de autorizacion por rol (frontend).
    Espejo de backend/src/lib/ability.js. Mantener ambas sincronizadas.
-   1. defineAbilityFor(role) construye la habilidad segun el rol (ROLES 1-5) con reglas can(accion, sujeto, condiciones).
+   1. defineAbilityFor(role) construye la habilidad segun el rol con reglas can(accion, sujeto, condiciones).
    2. 'access' controla rutas/secciones (Route/SirohSection); 'create' y 'edit' controlan fichas SIROH ('SirohFicha').
    3. detectSubjectType lee __caslSubjectType__ para autorizar objetos planos; emptyAbility() devuelve una habilidad sin permisos (sin sesion/cargando). */
 import { AbilityBuilder, createMongoAbility } from '@casl/ability'
@@ -11,7 +11,7 @@ export const defineAbilityFor = (role) => {
   const r = Number(role)
 
   // Todos los roles autenticados
-  if ([ROLES.ADMIN, ROLES.EDITOR, ROLES.LECTOR, ROLES.VISITANTE, ROLES.TRANSCRIPTOR].includes(r)) {
+  if ([ROLES.ADMIN, ROLES.SH_ADMIN, ROLES.EDITOR, ROLES.LECTOR, ROLES.VISITANTE, ROLES.TRANSCRIPTOR].includes(r)) {
     can('access', 'Route', { path: '/' })
     can('access', 'Route', { path: '/login' })
     can('access', 'Route', { path: '/perfil' })
@@ -22,7 +22,7 @@ export const defineAbilityFor = (role) => {
   }
 
   // Consulta (admin, editor, lector, transcriptor)
-  if ([ROLES.ADMIN, ROLES.EDITOR, ROLES.LECTOR, ROLES.TRANSCRIPTOR].includes(r)) {
+  if ([ROLES.ADMIN, ROLES.SH_ADMIN, ROLES.EDITOR, ROLES.LECTOR, ROLES.TRANSCRIPTOR].includes(r)) {
     can('access', 'SirohSection', { key: 'dashboard' })
     can('access', 'SirohSection', { key: 'territorial' })
     can('access', 'SirohSection', { key: 'meteorologia' })
@@ -33,7 +33,7 @@ export const defineAbilityFor = (role) => {
   }
 
   // Alta (admin, editor, transcriptor) - crear/completar fichas
-  if ([ROLES.ADMIN, ROLES.EDITOR, ROLES.TRANSCRIPTOR].includes(r)) {
+  if ([ROLES.ADMIN, ROLES.SH_ADMIN, ROLES.EDITOR, ROLES.TRANSCRIPTOR].includes(r)) {
     can('access', 'Route', { path: '/siroh-raw-Form' })
     can('access', 'Route', { path: '/prmau' })
     can('access', 'SirohSection', { key: 'siroh' })
@@ -41,12 +41,12 @@ export const defineAbilityFor = (role) => {
   }
 
   // Edicion de fichas existentes (admin, editor)
-  if ([ROLES.ADMIN, ROLES.EDITOR].includes(r)) {
+  if ([ROLES.ADMIN, ROLES.SH_ADMIN, ROLES.EDITOR].includes(r)) {
     can('edit', 'SirohFicha')
   }
 
   // Solo admin
-  if (r === ROLES.ADMIN) {
+  if (r === ROLES.ADMIN || r === ROLES.SH_ADMIN) {
     can('access', 'Route', { path: '/administracion' })
     can('manage', 'all')
   }

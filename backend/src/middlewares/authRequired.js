@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import dotenv from "dotenv"
 
 import pool from "../database.js";
+import { USER_SELECT } from "../lib/userMap.js";
 
 dotenv.config()
 
@@ -11,8 +12,20 @@ const TOKEN_SECRET = process.env.TOKEN_SECRET;
    invalido/expirado. Se comparte entre authRequired y optionalAuth. */
 const getUserFromToken = async (token) => {
     const decoded = jwt.verify(token, TOKEN_SECRET);
-    const [rows] = await pool.query("SELECT * FROM usuarios WHERE id = ?", [decoded.id]);
-    return rows[0] ?? null;
+    const [rows] = await pool.query(
+        `${USER_SELECT} WHERE u.id_usuario = ?`,
+        [decoded.id]
+    );
+    const row = rows[0];
+    if (!row) return null;
+    /* password_hash se conserva para changePassword (profile) que compara la
+       clave actual; no se expone en las respuestas porque los controllers
+       construyen respuestas explícitas. */
+    const [hashRows] = await pool.query(
+        "SELECT password_hash FROM usuarios_sistema WHERE id_usuario = ?",
+        [decoded.id]
+    );
+    return { ...row, password_hash: hashRows[0]?.password_hash ?? null };
 }
 
 const authRequired = async (req,res,next)=>{
