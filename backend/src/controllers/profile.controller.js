@@ -1,18 +1,18 @@
 import bcrypt from "bcryptjs";
 import pool from "../database.js";
-import { formatCi, normalizeCi, toPublicUser, USER_SELECT } from "../lib/userMap.js";
+import { toPublicUser, USER_SELECT } from "../lib/userMap.js";
 
 /* Nunca se devuelve `password_hash`. */
 const PROFILE_SELECT = `
-    SELECT u.id_usuario AS id,
-           u.nombres AS nombre,
-           u.apellidos AS apellido,
-           u.usuario AS username,
-           u.cedula::text AS ci,
+    SELECT u.id_usuario,
+           u.nombres,
+           u.apellidos,
+           u.usuario,
+           u.cedula,
            u.telefono,
-           u.correo_electronico AS correo,
-           u.direccion_dept_id AS direccion_id,
-           u.id_rol AS rol_id,
+           u.correo_electronico,
+           u.direccion_dept_id,
+           u.id_rol,
            CASE
              WHEN u.estado_activo = false THEN 'desactivado'
              WHEN u.verificado = true THEN 'activado'
@@ -29,7 +29,7 @@ const getProfile = async (req, res) => {
     try {
         const [rows] = await pool.query(
             `${PROFILE_SELECT} WHERE u.id_usuario = ?`,
-            [req.user.id]
+            [req.user.id_usuario]
         );
 
         if (!rows.length) return res.status(404).json({ message: "user not found" });
@@ -45,34 +45,34 @@ const getProfile = async (req, res) => {
    campo del body se ignora. El resto de datos, el rol y el estatus se
    gestionan en /api/admin. */
 const updateProfile = async (req, res) => {
-    const correo = typeof req.body?.correo === "string" ? req.body.correo.trim().toLowerCase() : "";
-    const rawUsername = typeof req.body?.username === "string" ? req.body.username.trim() : "";
-    const username = rawUsername || null;
-    const userId = req.user.id;
+    const correo_electronico = typeof req.body?.correo_electronico === "string" ? req.body.correo_electronico.trim().toLowerCase() : "";
+    const rawUsername = typeof req.body?.usuario === "string" ? req.body.usuario.trim() : "";
+    const usuario = rawUsername || null;
+    const userId = req.user.id_usuario;
 
-    if (!correo) {
+    if (!correo_electronico) {
         return res.status(400).json({ message: "El correo es obligatorio" });
     }
-    if (!EMAIL_PATTERN.test(correo)) {
+    if (!EMAIL_PATTERN.test(correo_electronico)) {
         return res.status(400).json({ message: "Introduce un correo válido" });
     }
-    if (username && !USERNAME_PATTERN.test(username)) {
+    if (usuario && !USERNAME_PATTERN.test(usuario)) {
         return res.status(400).json({ message: "El nombre de usuario debe tener entre 3 y 20 caracteres (letras, números, . _ -)" });
     }
 
     try {
         const [duplicates] = await pool.query(
             "SELECT id_usuario FROM usuarios_sistema WHERE LOWER(correo_electronico) = ? AND id_usuario <> ?",
-            [correo, userId]
+            [correo_electronico, userId]
         );
         if (duplicates.length) {
             return res.status(409).json({ message: "El correo ya está registrado" });
         }
 
-        if (username) {
+        if (usuario) {
             const [usernames] = await pool.query(
                 "SELECT id_usuario FROM usuarios_sistema WHERE usuario = ? AND id_usuario <> ?",
-                [username, userId]
+                [usuario, userId]
             );
             if (usernames.length) {
                 return res.status(409).json({ message: "El nombre de usuario ya está en uso" });
@@ -83,7 +83,7 @@ const updateProfile = async (req, res) => {
             `UPDATE usuarios_sistema
                 SET correo_electronico = ?, usuario = ?
               WHERE id_usuario = ?`,
-            [correo, username, userId]
+            [correo_electronico, usuario, userId]
         );
 
         const [rows] = await pool.query(
@@ -126,7 +126,7 @@ const changePassword = async (req, res) => {
         const passwordHash = await bcrypt.hash(contrasenaNueva, 10);
         await pool.query(
             "UPDATE usuarios_sistema SET password_hash = ? WHERE id_usuario = ?",
-            [passwordHash, req.user.id]
+            [passwordHash, req.user.id_usuario]
         );
 
         res.status(200).json({ message: "Contraseña actualizada correctamente" });

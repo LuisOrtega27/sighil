@@ -155,7 +155,7 @@ const updateInspeccion = async (req, res) => {
         if (esTranscriptor) {
             asignaciones += ", `finalizado` = 1";
             condicion += " AND user_id = ? AND finalizado = 0";
-            parametros.push(req.user.id);
+            parametros.push(req.user.id_usuario);
         }
 
         const [result] = await pool.query(

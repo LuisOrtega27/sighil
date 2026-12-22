@@ -264,7 +264,7 @@ export const FormSocio = () => {
 
       return {
         ...payload,
-        usuario_id: user.id,
+        usuario_id: user.id_usuario,
         cod_catastral: codigoCatastral,
         ocupantes,
         n_ocupantes: ocupantes.length,

@@ -60,8 +60,8 @@ export const Profile = () => {
   const onSubmit = handleSubmit(async (values) => {
     try {
       const updated = await updateProfile({
-        correo: values.correo,
-        username: values.username,
+        correo_electronico: values.correo_electronico,
+        usuario: values.usuario,
       })
       setProfile(updated)
       reset(updated)
@@ -87,7 +87,7 @@ export const Profile = () => {
   })
 
   const areaLabel = PROFILE_AREAS.find(
-    ({ id }) => Number(id) === Number(profile?.direccion_id)
+    ({ id }) => Number(id) === Number(profile?.direccion_dept_id)
   )?.label ?? "—"
 
   return (
@@ -125,7 +125,7 @@ export const Profile = () => {
                       type="text"
                       className={readonlyCls}
                       disabled
-                      {...register("nombre")}
+                      {...register("nombres")}
                     />
                   </FormField>
 
@@ -134,7 +134,7 @@ export const Profile = () => {
                       type="text"
                       className={readonlyCls}
                       disabled
-                      {...register("apellido")}
+                      {...register("apellidos")}
                     />
                   </FormField>
                 </div>
@@ -147,7 +147,7 @@ export const Profile = () => {
                       maxLength={10}
                       className={readonlyCls}
                       disabled
-                      {...register("ci")}
+                      {...register("cedula")}
                     />
                   </FormField>
 
@@ -164,24 +164,24 @@ export const Profile = () => {
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <FormField size="md" label="Nombre de usuario" error={errors.username?.message}>
+                  <FormField size="md" label="Nombre de usuario" error={errors.usuario?.message}>
                     <input
                       type="text"
                       maxLength={20}
                       placeholder="usuario"
                       className={inputCls}
-                      {...register("username", {
+                      {...register("usuario", {
                         validate: (value) => !value || /^[A-Za-z0-9._-]{3,20}$/.test(value) || "3-20 caracteres: letras, números, . _ -",
                       })}
                     />
                   </FormField>
 
-                  <FormField size="md" label="Correo institucional" error={errors.correo?.message}>
+                  <FormField size="md" label="Correo institucional" error={errors.correo_electronico?.message}>
                     <input
                       type="email"
                       maxLength={50}
                       className={inputCls}
-                      {...register("correo", {
+                      {...register("correo_electronico", {
                         required: { value: true, message: "El correo es obligatorio" },
                         pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Introduce un correo válido" },
                       })}
@@ -193,7 +193,7 @@ export const Profile = () => {
                   <select
                     className={readonlyCls}
                     disabled
-                    {...register("direccion_id")}
+                    {...register("direccion_dept_id")}
                   >
                     {PROFILE_AREAS.map(({ id, label }) => (
                       <option key={id} value={id}>{label}</option>
@@ -228,23 +228,23 @@ export const Profile = () => {
 
                 <div>
                   <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">ID de usuario</dt>
-                  <dd className="mt-0.5 font-mono font-extrabold text-slate-600">#{profile.id}</dd>
+                  <dd className="mt-0.5 font-mono font-extrabold text-slate-600">#{profile.id_usuario}</dd>
                 </div>
 
                 <div>
                   <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Usuario</dt>
                   <dd className="mt-0.5 font-semibold text-slate-800">
-                    {profile.nombre} {profile.apellido}
+                    {profile.nombres} {profile.apellidos}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Nombre de usuario</dt>
-                  <dd className="mt-0.5 font-mono font-semibold text-slate-800">{profile.username ?? "—"}</dd>
+                  <dd className="mt-0.5 font-mono font-semibold text-slate-800">{profile.usuario ?? "—"}</dd>
                 </div>
                 <div>
                   <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Rol</dt>
                   <dd className="mt-0.5 font-semibold text-slate-800">
-                    {ROLE_LABELS[profile.rol_id] ?? "—"}
+                    {ROLE_LABELS[profile.id_rol] ?? "—"}
                   </dd>
                 </div>
                 <div>

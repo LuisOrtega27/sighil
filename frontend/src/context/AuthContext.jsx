@@ -89,7 +89,7 @@ export const AuthProvider = ({children})=>{
     }
 
     // 1. El rol viene del usuario autenticado (restaurado por /me o por login).
-    const role = user?.rol_id ?? null
+    const role = user?.id_rol ?? null
     // 2. CASL: se construye la habilidad para ese rol (o una habilidad vacia si no hay sesion).
     // 3. Se memoiza por rol y se expone en el contexto para que guardas y UI consulten ability.can(...).
     const ability = useMemo(() => (role ? defineAbilityFor(role) : emptyAbility()), [role])

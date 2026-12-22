@@ -11,8 +11,8 @@ export const updateAdminUser = async (id, payload) => {
     return data;
 };
 
-export const changeAdminUserRole = async (id, rol_id) => {
-    const { data } = await client.patch(`/admin/users/${id}/role`, { rol_id });
+export const changeAdminUserRole = async (id, id_rol) => {
+    const { data } = await client.patch(`/admin/users/${id}/role`, { id_rol });
     return data;
 };
 

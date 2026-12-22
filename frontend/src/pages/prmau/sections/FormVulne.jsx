@@ -144,7 +144,7 @@ export const FormVulne = () => {
         submit: submitVulnerabilidad,
         buildPayload: (payload) => ({
             ...payload,
-            usuario_id: user.id,
+            usuario_id: user.id_usuario,
             cod_catastral: codigoCatastral,
         }),
         successMessage: (res) => `Formulario de vulnerabilidad enviado correctamente${res?.id ? ` (ID: ${res.id})` : ""}.`,

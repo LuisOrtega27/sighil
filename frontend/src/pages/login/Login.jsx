@@ -142,7 +142,7 @@ export const Login = () => {
                       type="text"
                       placeholder="usuario o correo@dominio.com"
                       maxLength={50}
-                      {...register("correo", {
+                      {...register("identificador", {
                         required: {
                           value: true,
                           message: "El usuario o correo es obligatorio",
@@ -172,7 +172,7 @@ export const Login = () => {
                       type="password"
                       placeholder="••••••••••••"
                       required
-                      {...register("contrasena", {
+                      {...register("password", {
                         required: {
                           value: true,
                           message: "La contraseña es obligatoria",
@@ -243,7 +243,7 @@ export const Login = () => {
                       pattern=".{4,}"
                       required
                       maxLength={100}
-                      {...register("nombre", {
+                      {...register("nombres", {
                         required: { value: true, message: "El nombre es obligatorio" },
                         pattern: {
                           value: /.{4,}/,
@@ -261,7 +261,7 @@ export const Login = () => {
                       pattern=".{4,}"
                       required
                       maxLength={50}
-                      {...register("apellido", {
+                      {...register("apellidos", {
                         required: { value: true, message: "El apellido es obligatorio" },
                         pattern: {
                           value: /.{4,}/,
@@ -282,12 +282,12 @@ export const Login = () => {
                       maxLength={10}
                       pattern="^\d{1,2}\.\d{3}\.\d{3}"
                       required
-                      {...register("ci", {
-                        required: { value: true, message: "C.I. is required" },
-                        maxLength: { value: 10, message: "10 characters max" },
+                      {...register("cedula", {
+                        required: { value: true, message: "La cédula es obligatoria" },
+                        maxLength: { value: 10, message: "Máximo 10 caracteres" },
                         pattern: {
                           value: /^\d{1,2}\.\d{3}\.\d{3}/,
-                          message: "value does not match the pattern",
+                          message: "El formato debe ser 00.000.000",
                         },
                       })}
                       className={`${inputBaseCls} font-mono`}
@@ -322,7 +322,7 @@ export const Login = () => {
                     placeholder="jperez@alcaldia.gob"
                     required
                     maxLength={50}
-                    {...register("correo", {
+                    {...register("correo_electronico", {
                       required: { value: true, message: "El correo es obligatorio" },
                       pattern: {
                         value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
@@ -337,7 +337,7 @@ export const Login = () => {
                   <label className={labelCls}>Área o departamento</label>
                   <select
                     required
-                    {...register("direccion_id", {
+                    {...register("direccion_dept_id", {
                       required: {
                         value: true,
                         message: "Selecciona un área o departamento",
@@ -360,7 +360,7 @@ export const Login = () => {
                       type="password"
                       placeholder="••••••••"
                       required
-                      {...register("contrasena", {
+                      {...register("password", {
                         required: {
                           value: true,
                           message: "La contraseña es obligatoria",
@@ -381,7 +381,7 @@ export const Login = () => {
                     <label className={labelCls}>Confirmar</label>
                     <input
                       type="password"
-                      name="confirmarContrasena"
+                      name="confirmar_password"
                       placeholder="••••••••"
                       required
                       className={`w-full rounded-lg border bg-surface px-3 py-2 text-xs text-ink outline-none transition-colors ${
@@ -390,7 +390,7 @@ export const Login = () => {
                           : "border-line focus:border-secondary"
                       }`}
                       onChange={(e) =>
-                        setPassMatch(e.target.value === getValues("contrasena"))
+                        setPassMatch(e.target.value === getValues("password"))
                       }
                     />
                   </div>

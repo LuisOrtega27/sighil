@@ -12,9 +12,10 @@ const TOKEN_SECRET = process.env.TOKEN_SECRET;
    invalido/expirado. Se comparte entre authRequired y optionalAuth. */
 const getUserFromToken = async (token) => {
     const decoded = jwt.verify(token, TOKEN_SECRET);
+    const userId = decoded.id_usuario ?? decoded.id;
     const [rows] = await pool.query(
         `${USER_SELECT} WHERE u.id_usuario = ?`,
-        [decoded.id]
+        [userId]
     );
     const row = rows[0];
     if (!row) return null;
@@ -23,7 +24,7 @@ const getUserFromToken = async (token) => {
        construyen respuestas explícitas. */
     const [hashRows] = await pool.query(
         "SELECT password_hash FROM usuarios_sistema WHERE id_usuario = ?",
-        [decoded.id]
+        [userId]
     );
     return { ...row, password_hash: hashRows[0]?.password_hash ?? null };
 }

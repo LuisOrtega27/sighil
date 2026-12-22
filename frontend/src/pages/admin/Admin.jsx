@@ -93,15 +93,15 @@ export const Admin = () => {
 
     const startEdit = (target) => {
         setPasswordId(null)
-        setEditingId(target.id)
+        setEditingId(target.id_usuario)
         reset({
-            nombre: target.nombre ?? "",
-            apellido: target.apellido ?? "",
-            username: target.username ?? "",
-            ci: target.ci ?? "",
+            nombres: target.nombres ?? "",
+            apellidos: target.apellidos ?? "",
+            usuario: target.usuario ?? "",
+            cedula: target.cedula ?? "",
             telefono: target.telefono ?? "",
-            correo: target.correo ?? "",
-            direccion_id: target.direccion_id ?? "",
+            correo_electronico: target.correo_electronico ?? "",
+            direccion_dept_id: target.direccion_dept_id ?? "",
             estatus: target.estatus ?? "pendiente",
         })
     }
@@ -113,7 +113,7 @@ export const Admin = () => {
 
     const startPassword = (target) => {
         setEditingId(null)
-        setPasswordId(target.id)
+        setPasswordId(target.id_usuario)
         resetPasswordForm()
     }
 
@@ -127,7 +127,7 @@ export const Admin = () => {
         setBusyId(editingId)
         try {
             const updated = await updateAdminUser(editingId, values)
-            setUsers((current) => current.map((row) => (row.id === editingId ? updated : row)))
+            setUsers((current) => current.map((row) => (row.id_usuario === editingId ? updated : row)))
             setEditingId(null)
             toast.success("Usuario actualizado correctamente")
         } catch (error) {
@@ -156,11 +156,11 @@ export const Admin = () => {
     })
 
     const handleRoleChange = async (target, rolId) => {
-        if (Number(target.rol_id) === Number(rolId)) return
-        setBusyId(target.id)
+        if (Number(target.id_rol) === Number(rolId)) return
+        setBusyId(target.id_usuario)
         try {
-            const updated = await changeAdminUserRole(target.id, rolId)
-            setUsers((current) => current.map((row) => (row.id === target.id ? updated : row)))
+            const updated = await changeAdminUserRole(target.id_usuario, rolId)
+            setUsers((current) => current.map((row) => (row.id_usuario === target.id_usuario ? updated : row)))
             toast.success("Rol actualizado correctamente")
         } catch (error) {
             toast.error(error.response?.data?.message ?? "No se pudo cambiar el rol")
@@ -170,11 +170,11 @@ export const Admin = () => {
     }
 
     const handleDelete = async (target) => {
-        if (!window.confirm(`¿Eliminar al usuario ${target.nombre} ${target.apellido}?`)) return
-        setBusyId(target.id)
+        if (!window.confirm(`¿Eliminar al usuario ${target.nombres} ${target.apellidos}?`)) return
+        setBusyId(target.id_usuario)
         try {
-            await deleteAdminUser(target.id)
-            setUsers((current) => current.filter((row) => row.id !== target.id))
+            await deleteAdminUser(target.id_usuario)
+            setUsers((current) => current.filter((row) => row.id_usuario !== target.id_usuario))
             toast.success("Usuario eliminado correctamente")
         } catch (error) {
             toast.error(error.response?.data?.message ?? "No se pudo eliminar el usuario")
@@ -239,30 +239,30 @@ export const Admin = () => {
                                 </thead>
                                 <tbody>
                                     {users.map((row) => (
-                                        <tr key={row.id} className="border-b border-slate-100">
-                                            {editingId === row.id ? (
+                                        <tr key={row.id_usuario} className="border-b border-slate-100">
+                                            {editingId === row.id_usuario ? (
                                                 <td colSpan={8} className="bg-slate-50 px-3 py-4">
                                                     <form onSubmit={onUpdate} noValidate className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                                                        <FormField label="Nombre" error={errors.nombre?.message}>
-                                                            <input type="text" maxLength={100} className={inputCls} {...register("nombre", { required: "Obligatorio", pattern: { value: /.{4,}/, message: "Mínimo 4 caracteres" } })} />
+                                                        <FormField label="Nombre" error={errors.nombres?.message}>
+                                                            <input type="text" maxLength={100} className={inputCls} {...register("nombres", { required: "Obligatorio", pattern: { value: /.{4,}/, message: "Mínimo 4 caracteres" } })} />
                                                         </FormField>
-                                                        <FormField label="Apellido" error={errors.apellido?.message}>
-                                                            <input type="text" maxLength={50} className={inputCls} {...register("apellido", { required: "Obligatorio", pattern: { value: /.{4,}/, message: "Mínimo 4 caracteres" } })} />
+                                                        <FormField label="Apellido" error={errors.apellidos?.message}>
+                                                            <input type="text" maxLength={50} className={inputCls} {...register("apellidos", { required: "Obligatorio", pattern: { value: /.{4,}/, message: "Mínimo 4 caracteres" } })} />
                                                         </FormField>
-                                                        <FormField label="Nombre de usuario" error={errors.username?.message}>
-                                                            <input type="text" maxLength={20} placeholder="usuario" className={inputCls} {...register("username", { validate: (value) => !value || /^[A-Za-z0-9._-]{3,20}$/.test(value) || "3-20: letras, números, . _ -" })} />
+                                                        <FormField label="Nombre de usuario" error={errors.usuario?.message}>
+                                                            <input type="text" maxLength={20} placeholder="usuario" className={inputCls} {...register("usuario", { validate: (value) => !value || /^[A-Za-z0-9._-]{3,20}$/.test(value) || "3-20: letras, números, . _ -" })} />
                                                         </FormField>
-                                                        <FormField label="Cédula" error={errors.ci?.message}>
-                                                            <input type="text" maxLength={10} className={inputCls} {...register("ci", { required: "Obligatoria", pattern: { value: /^\d{1,2}\.\d{3}\.\d{3}$/, message: "Formato 00.000.000" } })} />
+                                                        <FormField label="Cédula" error={errors.cedula?.message}>
+                                                            <input type="text" maxLength={10} className={inputCls} {...register("cedula", { required: "Obligatoria", pattern: { value: /^\d{1,2}\.\d{3}\.\d{3}$/, message: "Formato 00.000.000" } })} />
                                                         </FormField>
                                                         <FormField label="Teléfono" error={errors.telefono?.message}>
                                                             <input type="text" maxLength={12} className={inputCls} {...register("telefono", { required: "Obligatorio", pattern: { value: /^\d{4}-\d{7}$/, message: "Formato 0000-0000000" } })} />
                                                         </FormField>
-                                                        <FormField label="Correo" error={errors.correo?.message}>
-                                                            <input type="email" maxLength={50} className={inputCls} {...register("correo", { required: "Obligatorio", pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Correo inválido" } })} />
+                                                        <FormField label="Correo" error={errors.correo_electronico?.message}>
+                                                            <input type="email" maxLength={50} className={inputCls} {...register("correo_electronico", { required: "Obligatorio", pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Correo inválido" } })} />
                                                         </FormField>
-                                                        <FormField label="Área" error={errors.direccion_id?.message}>
-                                                            <select className={inputCls} {...register("direccion_id", { required: "Obligatoria" })}>
+                                                        <FormField label="Área" error={errors.direccion_dept_id?.message}>
+                                                            <select className={inputCls} {...register("direccion_dept_id", { required: "Obligatoria" })}>
                                                                 {PROFILE_AREAS.map(({ id, label }) => (
                                                                     <option key={id} value={id}>{label}</option>
                                                                 ))}
@@ -278,7 +278,7 @@ export const Admin = () => {
                                                         <div className="flex items-end gap-2">
                                                             <button
                                                                 type="submit"
-                                                                disabled={busyId === row.id}
+                                                                disabled={busyId === row.id_usuario}
                                                                 className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
                                                             >
                                                                 Guardar
@@ -293,7 +293,7 @@ export const Admin = () => {
                                                         </div>
                                                     </form>
                                                 </td>
-                                            ) : passwordId === row.id ? (
+                                            ) : passwordId === row.id_usuario ? (
                                                 <td colSpan={8} className="bg-slate-50 px-3 py-4">
                                                     <form onSubmit={onPasswordSubmit} noValidate className="grid gap-3 sm:grid-cols-2">
                                                         <FormField label="Nueva clave" error={passwordErrors.contrasenaNueva?.message}>
@@ -305,10 +305,10 @@ export const Admin = () => {
                                                         <div className="flex items-end gap-2 sm:col-span-2">
                                                             <button
                                                                 type="submit"
-                                                                disabled={busyId === row.id}
+                                                                disabled={busyId === row.id_usuario}
                                                                 className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
                                                             >
-                                                                {busyId === row.id ? "Guardando…" : "Guardar"}
+                                                                {busyId === row.id_usuario ? "Guardando…" : "Guardar"}
                                                             </button>
                                                             <button
                                                                 type="button"
@@ -323,16 +323,16 @@ export const Admin = () => {
                                             ) : (
                                                 <>
                                                     <td className={`${tdCls} font-semibold text-slate-900`}>
-                                                        {row.nombre} {row.apellido}
+                                                        {row.nombres} {row.apellidos}
                                                     </td>
-                                                    <td className={`${tdCls} font-mono`}>{row.username ?? "—"}</td>
-                                                    <td className={tdCls}>{row.correo}</td>
-                                                    <td className={`${tdCls} font-mono`}>{row.ci ?? "—"}</td>
+                                                    <td className={`${tdCls} font-mono`}>{row.usuario ?? "—"}</td>
+                                                    <td className={tdCls}>{row.correo_electronico}</td>
+                                                    <td className={`${tdCls} font-mono`}>{row.cedula ?? "—"}</td>
                                                     <td className={tdCls}>
                                                         <select
-                                                            aria-label={`Rol de ${row.nombre} ${row.apellido}`}
-                                                            value={row.rol_id}
-                                                            disabled={busyId === row.id || Number(row.id) === Number(user?.id)}
+                                                            aria-label={`Rol de ${row.nombres} ${row.apellidos}`}
+                                                            value={row.id_rol}
+                                                            disabled={busyId === row.id_usuario || Number(row.id_usuario) === Number(user?.id_usuario)}
                                                             onChange={(event) => handleRoleChange(row, event.target.value)}
                                                             className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-700 outline-none transition focus:border-sub disabled:opacity-60"
                                                         >
@@ -359,8 +359,8 @@ export const Admin = () => {
                                                             <button
                                                                 type="button"
                                                                 onClick={() => startPassword(row)}
-                                                                disabled={busyId === row.id || Number(row.id) === Number(user?.id)}
-                                                                title={Number(row.id) === Number(user?.id) ? "Cambia tu clave en Mi perfil" : undefined}
+                                                                disabled={busyId === row.id_usuario || Number(row.id_usuario) === Number(user?.id_usuario)}
+                                                                title={Number(row.id_usuario) === Number(user?.id_usuario) ? "Cambia tu clave en Mi perfil" : undefined}
                                                                 className="rounded-lg border border-slate-300 px-3 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-60"
                                                             >
                                                                 Clave
@@ -368,7 +368,7 @@ export const Admin = () => {
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleDelete(row)}
-                                                                disabled={busyId === row.id || Number(row.id) === Number(user?.id)}
+                                                                disabled={busyId === row.id_usuario || Number(row.id_usuario) === Number(user?.id_usuario)}
                                                                 className="rounded-lg bg-alert px-3 py-1.5 text-[11px] font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
                                                             >
                                                                 Eliminar

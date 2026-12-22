@@ -3,16 +3,16 @@
    derivado de (estado_activo, verificado). */
 
 export const USER_SELECT = `
-    SELECT u.id_usuario AS id,
-           u.nombres AS nombre,
-           u.apellidos AS apellido,
-           u.usuario AS username,
-           u.cedula::text AS ci,
+    SELECT u.id_usuario,
+           u.nombres,
+           u.apellidos,
+           u.usuario,
+           u.cedula,
            u.telefono,
-           u.correo_electronico AS correo,
-           u.direccion_dept_id AS direccion_id,
+           u.correo_electronico,
+           u.direccion_dept_id,
            d.nombre AS direccion,
-           u.id_rol AS rol_id,
+           u.id_rol,
            r.nombre_rol AS rol,
            CASE
              WHEN u.estado_activo = false THEN 'desactivado'
@@ -54,5 +54,6 @@ export const statusToFlags = (estatus) => {
 export const toPublicUser = (row) => {
     if (!row) return null;
     const { password_hash, estado_activo, verificado, ...rest } = row;
-    return { ...rest, ci: formatCi(rest.ci) ?? rest.ci };
+    // La cédula se expone formateada con el nombre de la columna.
+    return { ...rest, cedula: formatCi(rest.cedula) ?? rest.cedula };
 };

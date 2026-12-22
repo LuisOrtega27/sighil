@@ -28,34 +28,34 @@ const normalizeUsername = (value) => {
 };
 
 const normalizeUser = (body) => ({
-    nombre: typeof body?.nombre === "string" ? body.nombre.trim() : "",
-    apellido: typeof body?.apellido === "string" ? body.apellido.trim() : "",
-    username: normalizeUsername(body?.username),
-    ci: typeof body?.ci === "string" ? body.ci.trim() : "",
+    nombres: typeof body?.nombres === "string" ? body.nombres.trim() : "",
+    apellidos: typeof body?.apellidos === "string" ? body.apellidos.trim() : "",
+    usuario: normalizeUsername(body?.usuario),
+    cedula: typeof body?.cedula === "string" ? body.cedula.trim() : "",
     telefono: typeof body?.telefono === "string" ? body.telefono.trim() : "",
-    correo: typeof body?.correo === "string" ? body.correo.trim().toLowerCase() : "",
-    direccion_id: body?.direccion_id,
+    correo_electronico: typeof body?.correo_electronico === "string" ? body.correo_electronico.trim().toLowerCase() : "",
+    direccion_dept_id: body?.direccion_dept_id,
     estatus: typeof body?.estatus === "string" ? body.estatus.trim() : "",
 });
 
 const validateUserData = (values) => {
-    if (!values.nombre || !values.apellido || !values.ci || !values.telefono || !values.correo) {
+    if (!values.nombres || !values.apellidos || !values.cedula || !values.telefono || !values.correo_electronico) {
         return "Todos los campos personales son obligatorios";
     }
-    if (!CI_PATTERN.test(values.ci)) return "La cédula debe tener el formato 00.000.000";
+    if (!CI_PATTERN.test(values.cedula)) return "La cédula debe tener el formato 00.000.000";
     if (!PHONE_PATTERN.test(values.telefono)) return "El teléfono debe tener el formato 0000-0000000";
-    if (!EMAIL_PATTERN.test(values.correo)) return "Introduce un correo válido";
-    if (values.username && !USERNAME_PATTERN.test(values.username)) {
+    if (!EMAIL_PATTERN.test(values.correo_electronico)) return "Introduce un correo válido";
+    if (values.usuario && !USERNAME_PATTERN.test(values.usuario)) {
         return "El nombre de usuario debe tener entre 3 y 20 caracteres (letras, números, . _ -)";
     }
-    if (!isValidId(values.direccion_id)) return "Selecciona un área o departamento válido";
+    if (!isValidId(values.direccion_dept_id)) return "Selecciona un área o departamento válido";
     if (!ESTATUSES.has(values.estatus)) return "Estatus no válido";
     return null;
 };
 
-const ensureUnique = async (correo, ciNumber, excludeId = null) => {
-    const params = [correo, ciNumber];
-    let sql = "SELECT id_usuario AS id FROM usuarios_sistema WHERE (correo_electronico = ? OR cedula = ?)";
+const ensureUnique = async (correo_electronico, ciNumber, excludeId = null) => {
+    const params = [correo_electronico, ciNumber];
+    let sql = "SELECT id_usuario FROM usuarios_sistema WHERE (correo_electronico = ? OR cedula = ?)";
     if (excludeId !== null) {
         sql += " AND id_usuario <> ?";
         params.push(excludeId);
@@ -64,10 +64,10 @@ const ensureUnique = async (correo, ciNumber, excludeId = null) => {
     return rows.length === 0;
 };
 
-const ensureUsernameAvailable = async (username, excludeId = null) => {
-    if (!username) return true;
-    const params = [username];
-    let sql = "SELECT id_usuario AS id FROM usuarios_sistema WHERE usuario = ?";
+const ensureUsernameAvailable = async (usuario, excludeId = null) => {
+    if (!usuario) return true;
+    const params = [usuario];
+    let sql = "SELECT id_usuario FROM usuarios_sistema WHERE usuario = ?";
     if (excludeId !== null) {
         sql += " AND id_usuario <> ?";
         params.push(excludeId);
@@ -107,36 +107,36 @@ const getUser = async (req, res) => {
 
 const createUser = async (req, res) => {
     const values = normalizeUser(req.body);
-    const { rol_id: rolId, contrasena } = req.body ?? {};
+    const { id_rol: rolId, password } = req.body ?? {};
 
     const invalid = validateUserData(values);
     if (invalid) return res.status(400).json({ message: invalid });
     if (!isValidId(rolId)) return res.status(400).json({ message: "Rol no válido" });
-    if (typeof contrasena !== "string" || contrasena.length < MIN_PASSWORD_LENGTH) {
+    if (typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH) {
         return res.status(400).json({ message: `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres` });
     }
 
-    const ciNumber = normalizeCi(values.ci);
+    const ciNumber = normalizeCi(values.cedula);
     if (!ciNumber) return res.status(400).json({ message: "La cédula es inválida" });
 
     try {
         const [roles] = await pool.query("SELECT id_rol FROM roles_sistema WHERE id_rol = ?", [rolId]);
         if (!roles.length) return res.status(400).json({ message: "Rol no válido" });
-        if (!(await ensureUnique(values.correo, ciNumber))) {
+        if (!(await ensureUnique(values.correo_electronico, ciNumber))) {
             return res.status(409).json({ message: "El correo o la cédula ya están registrados" });
         }
-        if (!(await ensureUsernameAvailable(values.username))) {
+        if (!(await ensureUsernameAvailable(values.usuario))) {
             return res.status(409).json({ message: "El nombre de usuario ya está en uso" });
         }
 
-        const passwordHash = await bcrypt.hash(contrasena, 10);
+        const passwordHash = await bcrypt.hash(password, 10);
         const flags = statusToFlags(values.estatus);
         const [result] = await pool.query(
             `INSERT INTO usuarios_sistema
                 (id_rol, cedula, nombres, apellidos, correo_electronico, password_hash, estado_activo, verificado, telefono, usuario, direccion_dept_id)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [Number(rolId), ciNumber, values.nombre, values.apellido, values.correo, passwordHash,
-             flags.estado_activo, flags.verificado, values.telefono, values.username, Number(values.direccion_id)]
+            [Number(rolId), ciNumber, values.nombres, values.apellidos, values.correo_electronico, passwordHash,
+             flags.estado_activo, flags.verificado, values.telefono, values.usuario, Number(values.direccion_dept_id)]
         );
 
         res.status(201).json(await findUser(result.insertId));
@@ -157,17 +157,17 @@ const updateUser = async (req, res) => {
     const values = normalizeUser(req.body);
     const invalid = validateUserData(values);
     if (invalid) return res.status(400).json({ message: invalid });
-    const ciNumber = normalizeCi(values.ci);
+    const ciNumber = normalizeCi(values.cedula);
     if (!ciNumber) return res.status(400).json({ message: "La cédula es inválida" });
 
     try {
         const existing = await findUser(req.params.id);
         if (!existing) return res.status(404).json({ message: "user not found" });
 
-        if (!(await ensureUnique(values.correo, ciNumber, req.params.id))) {
+        if (!(await ensureUnique(values.correo_electronico, ciNumber, req.params.id))) {
             return res.status(409).json({ message: "El correo o la cédula ya están registrados" });
         }
-        if (!(await ensureUsernameAvailable(values.username, req.params.id))) {
+        if (!(await ensureUsernameAvailable(values.usuario, req.params.id))) {
             return res.status(409).json({ message: "El nombre de usuario ya está en uso" });
         }
 
@@ -177,8 +177,8 @@ const updateUser = async (req, res) => {
                 SET nombres = ?, apellidos = ?, usuario = ?, cedula = ?, telefono = ?, correo_electronico = ?,
                     direccion_dept_id = ?, estado_activo = ?, verificado = ?
               WHERE id_usuario = ?`,
-            [values.nombre, values.apellido, values.username, ciNumber, values.telefono, values.correo,
-             Number(values.direccion_id), flags.estado_activo, flags.verificado, Number(req.params.id)]
+            [values.nombres, values.apellidos, values.usuario, ciNumber, values.telefono, values.correo_electronico,
+             Number(values.direccion_dept_id), flags.estado_activo, flags.verificado, Number(req.params.id)]
         );
 
         res.status(200).json(await findUser(req.params.id));
@@ -196,7 +196,7 @@ const changeRole = async (req, res) => {
         return res.status(400).json({ message: "invalid user id" });
     }
 
-    const rolId = Number(req.body?.rol_id);
+    const rolId = Number(req.body?.id_rol);
     if (!isValidId(rolId)) return res.status(400).json({ message: "Rol no válido" });
 
     try {
@@ -207,7 +207,7 @@ const changeRole = async (req, res) => {
         const target = rows[0];
         if (!target) return res.status(404).json({ message: "user not found" });
 
-        const isSelf = Number(req.params.id) === Number(req.user.id);
+        const isSelf = Number(req.params.id) === Number(req.user.id_usuario);
         const wasAdmin = ADMIN_ROLES.includes(Number(target.id_rol));
         const willBeAdmin = ADMIN_ROLES.includes(rolId);
 
@@ -238,7 +238,7 @@ const changeUserPassword = async (req, res) => {
     if (!isValidId(req.params.id)) {
         return res.status(400).json({ message: "invalid user id" });
     }
-    if (Number(req.params.id) === Number(req.user.id)) {
+    if (Number(req.params.id) === Number(req.user.id_usuario)) {
         return res.status(403).json({ message: "Usa Mi perfil para cambiar tu propia clave" });
     }
 
@@ -277,7 +277,7 @@ const deleteUser = async (req, res) => {
         const target = rows[0];
         if (!target) return res.status(404).json({ message: "user not found" });
 
-        if (Number(req.params.id) === Number(req.user.id)) {
+        if (Number(req.params.id) === Number(req.user.id_usuario)) {
             return res.status(403).json({ message: "No puedes eliminar tu propio usuario" });
         }
         if (ADMIN_ROLES.includes(Number(target.id_rol))) {
