@@ -15,7 +15,7 @@ que ya no aporte.
 - Skill local `html-a-jsx` (`.agents/skills/html-a-jsx/SKILL.md`) para conversiones HTML→JSX fieles a convenciones del repo.
 - Backend con adaptador `pg` en `backend/src/database.js` (transitorio; traduce `?`/`??`/backticks/`DATE_FORMAT`/`ANY(ARRAY)`). Módulos de usuarios y SIROH EOH ya operan sobre tablas PG reales.
 - Postgres en localhost:5432 con clave alineada a `backend/.env`; MCP `postgres` conectado y verificado (v16.4, BD `imgrad_db`, usuario `postgres`).
-- Schemas DDL migrados en `backend/database/postgres/schemas/` (extraídos con `pg_dump --schema-only`): `sh_direccion_dept.sql`, `roles_sistema.sql`, `usuarios_sistema.sql`, `inspectores_imgrad.sql`.
+- Schemas DDL migrados en `backend/database/postgres/schemas/` (extraídos con `pg_dump --schema-only`): `sh_direccion_dept.sql`, `roles_sistema.sql`, `usuarios_sistema.sql`, `inspectores_imgrad.sql`. Diagrama ERD de tablas `sh_*` en `backend/database/postgres/sh_tablas_relaciones.drawio`.
 - Backup de `imgrad_db`: `backend/database/postgres/imgrad_db_2026-12-21.sql` (`--no-owner --no-privileges`, vía `docker exec mi_postgres_imgrad`). Datos de 31 tablas `public` verificados; extensiones se regeneran al restaurar. Ignorado en `.gitignore` (`backend/database/postgres/*.sql`). Guía: `GUIA_RESTAURACION_POSTGRES.md`.
 
 ## Decisiones (y por qué)
