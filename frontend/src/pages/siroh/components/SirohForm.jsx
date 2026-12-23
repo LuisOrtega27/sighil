@@ -521,6 +521,7 @@ const SirohForm = () => {
                 autoFocus
                 required
               />
+              <input type="hidden" name="sub_cuenca_id" value={subcuencaId || ""} readOnly />
 
               {fichaEditable && (
                 <p className="text-[10px] text-slate-500">
